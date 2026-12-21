@@ -3,6 +3,7 @@ package com.example.smartparking.util
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
 import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -49,8 +50,27 @@ object UpdateChecker {
 
     private const val TAG = "UpdateChecker"
 
-    val CURRENT_VERSION_CODE = 1
-    val CURRENT_VERSION_NAME = "1.0"
+    fun getInstalledVersionCode(context: Context): Int {
+        return try {
+            val packageInfo = context.packageManager.getPackageInfo(context.packageName, 0)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                packageInfo.longVersionCode.toInt()
+            } else {
+                @Suppress("DEPRECATION")
+                packageInfo.versionCode
+            }
+        } catch (e: Exception) {
+            5
+        }
+    }
+
+    fun getInstalledVersionName(context: Context): String {
+        return try {
+            context.packageManager.getPackageInfo(context.packageName, 0).versionName ?: "1.4"
+        } catch (e: Exception) {
+            "1.4"
+        }
+    }
 
     suspend fun publishUpdateConfigToCloud() = withContext(Dispatchers.IO) {
         try {
@@ -73,7 +93,10 @@ object UpdateChecker {
         }
     }
 
-    suspend fun checkForUpdate(): AppUpdateInfo = withContext(Dispatchers.IO) {
+    suspend fun checkForUpdate(context: Context): AppUpdateInfo = withContext(Dispatchers.IO) {
+        val installedCode = getInstalledVersionCode(context)
+        val installedName = getInstalledVersionName(context)
+
         try {
             val firestore = FirebaseFirestore.getInstance()
             val doc = firestore.collection("app_config")
@@ -82,18 +105,18 @@ object UpdateChecker {
                 .await()
 
             if (doc.exists()) {
-                val versionCode = doc.getLong("versionCode")?.toInt() ?: 5
-                val versionName = doc.getString("versionName") ?: "1.4"
+                val remoteCode = doc.getLong("versionCode")?.toInt() ?: installedCode
+                val remoteName = doc.getString("versionName") ?: installedName
                 val releaseNotes = doc.getString("releaseNotes") ?: "New updates available!"
                 val apkUrl = doc.getString("apkUrl") ?: ""
 
-                val hasUpdate = versionCode > CURRENT_VERSION_CODE
-                Log.d(TAG, "Check update result: hasUpdate=$hasUpdate (cloud=$versionCode vs local=$CURRENT_VERSION_CODE)")
+                val hasUpdate = remoteCode > installedCode
+                Log.d(TAG, "Check update result: hasUpdate=$hasUpdate (remoteCode=$remoteCode vs installedCode=$installedCode)")
 
                 return@withContext AppUpdateInfo(
                     hasUpdate = hasUpdate,
-                    latestVersionCode = versionCode,
-                    latestVersionName = versionName,
+                    latestVersionCode = remoteCode,
+                    latestVersionName = remoteName,
                     releaseNotes = releaseNotes,
                     apkUrl = apkUrl
                 )
@@ -104,8 +127,8 @@ object UpdateChecker {
 
         return@withContext AppUpdateInfo(
             hasUpdate = false,
-            latestVersionCode = CURRENT_VERSION_CODE,
-            latestVersionName = CURRENT_VERSION_NAME,
+            latestVersionCode = installedCode,
+            latestVersionName = installedName,
             releaseNotes = "",
             apkUrl = ""
         )

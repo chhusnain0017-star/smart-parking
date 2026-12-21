@@ -72,7 +72,7 @@ fun HomeScreen(
 
     LaunchedEffect(Unit) {
         CloudSyncManager.forceSync(context)
-        val info = UpdateChecker.checkForUpdate()
+        val info = UpdateChecker.checkForUpdate(context)
         if (info.hasUpdate) {
             availableUpdateInfo = info
         }

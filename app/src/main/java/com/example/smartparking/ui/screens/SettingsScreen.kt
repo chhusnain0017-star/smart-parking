@@ -279,14 +279,14 @@ fun SettingsScreen(
                     onClick = {
                         isCheckingUpdate = true
                         CoroutineScope(Dispatchers.Main).launch {
-                            val info = UpdateChecker.checkForUpdate()
+                            val info = UpdateChecker.checkForUpdate(context)
                             isCheckingUpdate = false
                             if (info.hasUpdate) {
                                 checkUpdateInfo = info
                             } else {
                                 Toast.makeText(
                                     context,
-                                    "You are using the latest version (v${UpdateChecker.CURRENT_VERSION_NAME})",
+                                    "You are using the latest version (v${UpdateChecker.getInstalledVersionName(context)})",
                                     Toast.LENGTH_SHORT
                                 ).show()
                             }
@@ -377,7 +377,7 @@ fun SettingsScreen(
             title = { Text("Smart Parking Tracker", fontWeight = FontWeight.Bold) },
             text = {
                 Column {
-                    Text("Version ${UpdateChecker.CURRENT_VERSION_NAME} (Build ${UpdateChecker.CURRENT_VERSION_CODE})")
+                    Text("Version ${UpdateChecker.getInstalledVersionName(context)} (Build ${UpdateChecker.getInstalledVersionCode(context)})")
                     Spacer(modifier = Modifier.height(6.dp))
                     Text("Enterprise-grade parking management and vehicle tracking solution built with modern Android Jetpack Compose, Room Database, CameraX, ML Kit, WhatsApp Integration, and Auto Cloud Sync.")
                 }
