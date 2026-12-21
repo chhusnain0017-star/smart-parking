@@ -341,10 +341,7 @@ fun HomeScreen(
     if (updateInfo != null) {
         NewUpdateDialog(
             updateInfo = updateInfo,
-            onUpdateClick = {
-                AppInAppUpdater.downloadAndInstallApk(context, updateInfo.apkUrl)
-                availableUpdateInfo = null
-            },
+            onUpdateClick = {},
             onDismiss = { availableUpdateInfo = null }
         )
     }

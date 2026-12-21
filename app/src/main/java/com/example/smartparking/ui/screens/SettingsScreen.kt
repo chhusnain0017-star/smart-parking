@@ -362,10 +362,7 @@ fun SettingsScreen(
     if (info != null) {
         NewUpdateDialog(
             updateInfo = info,
-            onUpdateClick = {
-                AppInAppUpdater.downloadAndInstallApk(context, info.apkUrl)
-                checkUpdateInfo = null
-            },
+            onUpdateClick = {},
             onDismiss = { checkUpdateInfo = null }
         )
     }

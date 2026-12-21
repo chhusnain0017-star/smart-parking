@@ -6,6 +6,7 @@ import android.net.Uri
 import android.os.Build
 import android.util.Log
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -17,19 +18,25 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.SystemUpdate
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -60,15 +67,15 @@ object UpdateChecker {
                 packageInfo.versionCode
             }
         } catch (e: Exception) {
-            5
+            6
         }
     }
 
     fun getInstalledVersionName(context: Context): String {
         return try {
-            context.packageManager.getPackageInfo(context.packageName, 0).versionName ?: "1.4"
+            context.packageManager.getPackageInfo(context.packageName, 0).versionName ?: "1.5"
         } catch (e: Exception) {
-            "1.4"
+            "1.5"
         }
     }
 
@@ -76,9 +83,9 @@ object UpdateChecker {
         try {
             val firestore = FirebaseFirestore.getInstance()
             val updateData = hashMapOf(
-                "versionCode" to 5,
-                "versionName" to "1.4",
-                "releaseNotes" to "Version 1.4: Multi-device live cloud sync & performance updates!",
+                "versionCode" to 6,
+                "versionName" to "1.5",
+                "releaseNotes" to "Version 1.5: In-App Download Manager with live progress & 1-tap direct installer!",
                 "apkUrl" to "https://taskflow.monster"
             )
 
@@ -87,7 +94,7 @@ object UpdateChecker {
                 .set(updateData)
                 .await()
 
-            Log.d(TAG, "Published app update config v1.4 to Firestore successfully")
+            Log.d(TAG, "Published app update config v1.5 to Firestore successfully")
         } catch (e: Exception) {
             Log.e(TAG, "Failed to publish update config to Firestore", e)
         }
@@ -153,8 +160,16 @@ fun NewUpdateDialog(
     onUpdateClick: () -> Unit,
     onDismiss: () -> Unit
 ) {
+    val context = LocalContext.current
+    val downloadState by AppInAppUpdater.downloadState.collectAsState()
+
     AlertDialog(
-        onDismissRequest = onDismiss,
+        onDismissRequest = {
+            if (downloadState !is DownloadState.Downloading) {
+                AppInAppUpdater.resetDownloadState()
+                onDismiss()
+            }
+        },
         title = {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(
@@ -195,6 +210,7 @@ fun NewUpdateDialog(
                     fontSize = 13.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
+
                 if (updateInfo.releaseNotes.isNotBlank()) {
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
@@ -209,20 +225,130 @@ fun NewUpdateDialog(
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
+
+                Spacer(modifier = Modifier.height(14.dp))
+
+                // LIVE IN-DIALOG DOWNLOAD PROGRESS BAR
+                when (val state = downloadState) {
+                    is DownloadState.Downloading -> {
+                        val percentage = (state.progress * 100).toInt()
+                        Column(modifier = Modifier.fillMaxWidth()) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    text = "Downloading APK...",
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                                Text(
+                                    text = "$percentage%",
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.Black,
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                            }
+                            Spacer(modifier = Modifier.height(6.dp))
+                            LinearProgressIndicator(
+                                progress = { state.progress },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(8.dp)
+                                    .clip(RoundedCornerShape(4.dp)),
+                                color = MaterialTheme.colorScheme.primary,
+                                trackColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.2f)
+                            )
+                        }
+                    }
+
+                    is DownloadState.Downloaded -> {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .background(Color(0xFFE8F5E9), RoundedCornerShape(8.dp))
+                                .padding(10.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.CheckCircle,
+                                contentDescription = null,
+                                tint = Color(0xFF00C853),
+                                modifier = Modifier.size(20.dp)
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(
+                                text = "APK Download Complete (100%). Ready to Install!",
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = Color(0xFF2E7D32)
+                            )
+                        }
+                    }
+
+                    is DownloadState.Error -> {
+                        Text(
+                            text = "Error: ${state.message}",
+                            fontSize = 12.sp,
+                            color = MaterialTheme.colorScheme.error
+                        )
+                    }
+
+                    DownloadState.Idle -> {}
+                }
             }
         },
         confirmButton = {
-            Button(
-                onClick = onUpdateClick,
-                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.secondary),
-                shape = RoundedCornerShape(8.dp)
-            ) {
-                Text("UPDATE NOW", fontWeight = FontWeight.Bold)
+            when (val state = downloadState) {
+                is DownloadState.Downloaded -> {
+                    Button(
+                        onClick = {
+                            AppInAppUpdater.promptApkInstallation(context, state.apkFile)
+                        },
+                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF00C853)),
+                        shape = RoundedCornerShape(8.dp)
+                    ) {
+                        Icon(Icons.Default.Download, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text("INSTALL NOW", fontWeight = FontWeight.Bold)
+                    }
+                }
+
+                is DownloadState.Downloading -> {
+                    Button(
+                        onClick = {},
+                        enabled = false,
+                        shape = RoundedCornerShape(8.dp)
+                    ) {
+                        Text("DOWNLOADING...", fontWeight = FontWeight.Bold)
+                    }
+                }
+
+                else -> {
+                    Button(
+                        onClick = {
+                            AppInAppUpdater.startApkDownload(context, updateInfo.apkUrl)
+                        },
+                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.secondary),
+                        shape = RoundedCornerShape(8.dp)
+                    ) {
+                        Text("UPDATE NOW", fontWeight = FontWeight.Bold)
+                    }
+                }
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text("Later")
+            if (downloadState !is DownloadState.Downloading) {
+                TextButton(
+                    onClick = {
+                        AppInAppUpdater.resetDownloadState()
+                        onDismiss()
+                    }
+                ) {
+                    Text("Later")
+                }
             }
         }
     )
