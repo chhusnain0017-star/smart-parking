@@ -9,11 +9,7 @@ import com.example.smartparking.data.local.PreferencesManager
 import com.example.smartparking.data.remote.CloudSyncManager
 import com.example.smartparking.data.remote.FirebaseSyncManager
 import com.example.smartparking.data.repository.ParkingRepository
-import com.example.smartparking.util.UpdateChecker
 import com.example.smartparking.worker.OverdueCheckWorker
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
 import java.util.concurrent.TimeUnit
 
 class SmartParkingApplication : Application() {
@@ -37,10 +33,6 @@ class SmartParkingApplication : Application() {
         FirebaseSyncManager.initialize(this)
         CloudSyncManager.startRealtimeCloudSync(this)
         setupOverdueWorker()
-
-        CoroutineScope(Dispatchers.IO).launch {
-            UpdateChecker.publishUpdateConfigToCloud()
-        }
     }
 
     private fun setupOverdueWorker() {

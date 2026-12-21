@@ -79,27 +79,6 @@ object UpdateChecker {
         }
     }
 
-    suspend fun publishUpdateConfigToCloud() = withContext(Dispatchers.IO) {
-        try {
-            val firestore = FirebaseFirestore.getInstance()
-            val updateData = hashMapOf(
-                "versionCode" to 6,
-                "versionName" to "1.5",
-                "releaseNotes" to "Version 1.5: In-App Download Manager with live progress & 1-tap direct installer!",
-                "apkUrl" to "https://taskflow.monster"
-            )
-
-            firestore.collection("app_config")
-                .document("update")
-                .set(updateData)
-                .await()
-
-            Log.d(TAG, "Published app update config v1.5 to Firestore successfully")
-        } catch (e: Exception) {
-            Log.e(TAG, "Failed to publish update config to Firestore", e)
-        }
-    }
-
     suspend fun checkForUpdate(context: Context): AppUpdateInfo = withContext(Dispatchers.IO) {
         val installedCode = getInstalledVersionCode(context)
         val installedName = getInstalledVersionName(context)
