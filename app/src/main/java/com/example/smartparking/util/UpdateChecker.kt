@@ -67,15 +67,15 @@ object UpdateChecker {
                 packageInfo.versionCode
             }
         } catch (e: Exception) {
-            6
+            7
         }
     }
 
     fun getInstalledVersionName(context: Context): String {
         return try {
-            context.packageManager.getPackageInfo(context.packageName, 0).versionName ?: "1.5"
+            context.packageManager.getPackageInfo(context.packageName, 0).versionName ?: "1.6"
         } catch (e: Exception) {
-            "1.5"
+            "1.6"
         }
     }
 
