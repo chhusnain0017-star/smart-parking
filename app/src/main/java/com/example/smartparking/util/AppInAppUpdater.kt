@@ -5,7 +5,9 @@ import android.content.Context
 import android.content.Intent
 import android.database.Cursor
 import android.net.Uri
+import android.os.Build
 import android.os.Environment
+import android.provider.Settings
 import android.util.Log
 import android.widget.Toast
 import androidx.core.content.FileProvider
@@ -44,7 +46,7 @@ object AppInAppUpdater {
             return
         }
 
-        val fileName = "SmartParkingUpdate_v1.5.apk"
+        val fileName = "SmartParkingUpdate.apk"
         val destinationFile = File(
             context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS),
             fileName
@@ -56,7 +58,6 @@ object AppInAppUpdater {
 
         CoroutineScope(Dispatchers.IO).launch {
             try {
-                // If url is direct HTTP/HTTPS link, perform coroutine stream download for live percentage progress
                 if (downloadUrl.startsWith("http")) {
                     downloadViaHttpStream(context, downloadUrl, destinationFile)
                 } else {
@@ -118,7 +119,7 @@ object AppInAppUpdater {
     private suspend fun downloadViaDownloadManager(context: Context, downloadUrl: String, destinationFile: File) {
         try {
             val request = DownloadManager.Request(Uri.parse(downloadUrl)).apply {
-                setTitle("Smart Parking Tracker v1.5 Update")
+                setTitle("Smart Parking Tracker Update")
                 setDescription("Downloading update file...")
                 setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
                 setDestinationUri(Uri.fromFile(destinationFile))
@@ -175,6 +176,26 @@ object AppInAppUpdater {
                 return
             }
 
+            // On Android 8.0 (Oreo) and above, verify if "Install Unknown Apps" permission is granted
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                if (!context.packageManager.canRequestPackageInstalls()) {
+                    Toast.makeText(
+                        context,
+                        "Please allow 'Install Unknown Apps' permission for Smart Parking Tracker",
+                        Toast.LENGTH_LONG
+                    ).show()
+
+                    val settingsIntent = Intent(
+                        Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                        Uri.parse("package:${context.packageName}")
+                    ).apply {
+                        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    }
+                    context.startActivity(settingsIntent)
+                    return
+                }
+            }
+
             val apkUri = FileProvider.getUriForFile(
                 context,
                 "${context.packageName}.fileprovider",
@@ -184,13 +205,14 @@ object AppInAppUpdater {
             val installIntent = Intent(Intent.ACTION_VIEW).apply {
                 setDataAndType(apkUri, "application/vnd.android.package-archive")
                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             }
 
             context.startActivity(installIntent)
         } catch (e: Exception) {
             Log.e(TAG, "Installation prompt failed", e)
-            Toast.makeText(context, "Failed to launch installer automatically.", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, "Failed to launch installer: ${e.localizedMessage}", Toast.LENGTH_LONG).show()
         }
     }
 }
