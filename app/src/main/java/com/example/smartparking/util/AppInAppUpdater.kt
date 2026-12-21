@@ -3,6 +3,7 @@ package com.example.smartparking.util
 import android.app.DownloadManager
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.database.Cursor
 import android.net.Uri
 import android.os.Build
@@ -172,47 +173,65 @@ object AppInAppUpdater {
     fun promptApkInstallation(context: Context, apkFile: File) {
         try {
             if (!apkFile.exists()) {
-                Toast.makeText(context, "Downloaded APK file missing.", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, "Downloaded APK file missing: ${apkFile.name}", Toast.LENGTH_LONG).show()
                 return
             }
 
-            // On Android 8.0 (Oreo) and above, verify if "Install Unknown Apps" permission is granted
+            // 1. Check if "Install Unknown Apps" permission is granted
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 if (!context.packageManager.canRequestPackageInstalls()) {
                     Toast.makeText(
                         context,
-                        "Please allow 'Install Unknown Apps' permission for Smart Parking Tracker",
+                        "Opening Settings: Please turn ON 'Allow from this source' for Smart Parking Tracker",
                         Toast.LENGTH_LONG
                     ).show()
 
-                    val settingsIntent = Intent(
-                        Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
-                        Uri.parse("package:${context.packageName}")
-                    ).apply {
-                        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    try {
+                        val settingsIntent = Intent(
+                            Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                            Uri.parse("package:${context.packageName}")
+                        ).apply {
+                            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                        }
+                        context.startActivity(settingsIntent)
+                    } catch (e: Exception) {
+                        val fallbackSettings = Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES).apply {
+                            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                        }
+                        context.startActivity(fallbackSettings)
                     }
-                    context.startActivity(settingsIntent)
                     return
                 }
             }
 
+            // 2. Generate FileProvider Content URI
             val apkUri = FileProvider.getUriForFile(
                 context,
                 "${context.packageName}.fileprovider",
                 apkFile
             )
 
+            // 3. Create ACTION_VIEW Package Archive Intent
             val installIntent = Intent(Intent.ACTION_VIEW).apply {
                 setDataAndType(apkUri, "application/vnd.android.package-archive")
                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                 addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP)
+            }
+
+            // 4. Explicitly grant read URI permission to system package installer activities
+            val resInfoList = context.packageManager.queryIntentActivities(installIntent, PackageManager.MATCH_DEFAULT_ONLY)
+            for (resolveInfo in resInfoList) {
+                val pkg = resolveInfo.activityInfo.packageName
+                context.grantUriPermission(pkg, apkUri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
             }
 
             context.startActivity(installIntent)
+
         } catch (e: Exception) {
-            Log.e(TAG, "Installation prompt failed", e)
-            Toast.makeText(context, "Failed to launch installer: ${e.localizedMessage}", Toast.LENGTH_LONG).show()
+            Log.e(TAG, "Installation prompt error", e)
+            Toast.makeText(context, "Installer Error: ${e.localizedMessage}", Toast.LENGTH_LONG).show()
         }
     }
 }
