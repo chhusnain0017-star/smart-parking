@@ -13,144 +13,198 @@
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
 </head>
-<body class="bg-slate-900 text-slate-100 font-sans antialiased min-h-screen">
+<body class="bg-slate-900 text-slate-100 font-sans antialiased min-h-screen flex flex-col justify-between">
 
-    <!-- Top Header Navigation -->
-    <header class="bg-slate-800 border-b border-slate-700 px-6 py-4 flex flex-wrap justify-between items-center shadow-lg">
-        <div class="flex items-center space-x-3">
-            <div class="bg-emerald-500 text-white p-2.5 rounded-xl flex items-center justify-center shadow-md">
-                <i class="fa-solid fa-square-parking text-2xl"></i>
+    <!-- LOGIN SCREEN -->
+    <div id="loginSection" class="min-h-screen flex items-center justify-center px-4 py-12 bg-slate-950">
+        <div class="max-w-md w-full bg-slate-900 border border-slate-800 rounded-3xl p-8 shadow-2xl space-y-6">
+            <div class="text-center space-y-2">
+                <div class="inline-flex items-center justify-center w-16 h-16 bg-emerald-500/10 text-emerald-400 rounded-2xl mb-2">
+                    <i class="fa-solid fa-square-parking text-3xl"></i>
+                </div>
+                <h2 class="text-2xl font-bold text-white tracking-tight">Manager Login</h2>
+                <p class="text-xs text-slate-400">Enter your credentials to access the Smart Parking Web Dashboard</p>
             </div>
-            <div>
-                <h1 class="text-xl font-bold tracking-tight text-white">Smart Parking Tracker</h1>
-                <p class="text-xs text-emerald-400 font-medium"><i class="fa-solid fa-circle text-[8px] animate-pulse mr-1"></i> Live Manager Web Dashboard</p>
-            </div>
-        </div>
-        <div class="text-right text-xs text-slate-400">
-            <p class="font-semibold text-slate-200">Firebase Project: <span class="text-emerald-400 font-mono">smartparking-3e511</span></p>
-            <p id="liveClock" class="mt-0.5 font-mono"></p>
-        </div>
-    </header>
 
-    <!-- Main Container -->
-    <main class="max-w-7xl mx-auto px-4 py-8 space-y-8">
-
-        <!-- Realtime Occupancy Cards -->
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <!-- Card 1: Currently Parked -->
-            <div class="bg-slate-800 border border-slate-700 rounded-2xl p-6 shadow-xl flex items-center justify-between">
+            <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-4">
                 <div>
-                    <p class="text-xs font-bold text-slate-400 uppercase tracking-wider">Currently Parked</p>
-                    <h3 id="statParked" class="text-4xl font-extrabold text-white mt-1">0</h3>
-                    <p class="text-xs text-emerald-400 mt-2 font-medium"><i class="fa-solid fa-car"></i> Active Vehicle Records</p>
+                    <label class="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-2">Login Email</label>
+                    <div class="relative">
+                        <input type="email" id="loginEmail" required placeholder="chhusnain0017@gmail.com"
+                               class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-emerald-500 pl-10">
+                        <i class="fa-solid fa-envelope absolute left-3.5 top-3.5 text-slate-500 text-sm"></i>
+                    </div>
                 </div>
-                <div class="w-14 h-14 bg-emerald-500/10 text-emerald-400 rounded-2xl flex items-center justify-center text-2xl">
-                    <i class="fa-solid fa-car-side"></i>
-                </div>
-            </div>
 
-            <!-- Card 2: Connected Devices -->
-            <div class="bg-slate-800 border border-slate-700 rounded-2xl p-6 shadow-xl flex items-center justify-between">
                 <div>
-                    <p class="text-xs font-bold text-slate-400 uppercase tracking-wider">Connected Mobile Devices</p>
-                    <h3 id="statDevices" class="text-4xl font-extrabold text-white mt-1">0</h3>
-                    <p class="text-xs text-blue-400 mt-2 font-medium"><i class="fa-solid fa-mobile-screen-button"></i> Registered Mobiles</p>
+                    <label class="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-2">Password</label>
+                    <div class="relative">
+                        <input type="password" id="loginPassword" required placeholder="••••••••"
+                               class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-emerald-500 pl-10">
+                        <i class="fa-solid fa-lock absolute left-3.5 top-3.5 text-slate-500 text-sm"></i>
+                    </div>
                 </div>
-                <div class="w-14 h-14 bg-blue-500/10 text-blue-400 rounded-2xl flex items-center justify-center text-2xl">
-                    <i class="fa-solid fa-mobile-retro"></i>
-                </div>
-            </div>
 
-            <!-- Card 3: Blocked Devices -->
-            <div class="bg-slate-800 border border-slate-700 rounded-2xl p-6 shadow-xl flex items-center justify-between">
-                <div>
-                    <p class="text-xs font-bold text-slate-400 uppercase tracking-wider">Blocked Devices</p>
-                    <h3 id="statBlocked" class="text-4xl font-extrabold text-white mt-1">0</h3>
-                    <p class="text-xs text-rose-400 mt-2 font-medium"><i class="fa-solid fa-ban"></i> Access Disabled</p>
+                <div id="loginError" class="hidden bg-rose-500/10 border border-rose-500/30 text-rose-400 text-xs p-3 rounded-xl text-center font-semibold">
+                    Invalid Login Email or Password!
                 </div>
-                <div class="w-14 h-14 bg-rose-500/10 text-rose-400 rounded-2xl flex items-center justify-center text-2xl">
-                    <i class="fa-solid fa-shield-halved"></i>
-                </div>
-            </div>
+
+                <button type="submit" class="w-full bg-emerald-500 hover:bg-emerald-600 text-white font-bold py-3.5 rounded-xl shadow-lg transition-all flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-right-to-bracket"></i> LOG IN TO DASHBOARD
+                </button>
+            </form>
         </div>
+    </div>
 
-        <!-- Section 1: Currently Parked Vehicles Table -->
-        <section class="bg-slate-800 border border-slate-700 rounded-2xl p-6 shadow-xl space-y-4">
-            <div class="flex flex-wrap justify-between items-center gap-4">
+    <!-- MAIN DASHBOARD CONTENT (Hidden until login) -->
+    <div id="dashboardSection" class="hidden min-h-screen flex flex-col justify-between">
+
+        <!-- Top Header Navigation -->
+        <header class="bg-slate-800 border-b border-slate-700 px-6 py-4 flex flex-wrap justify-between items-center shadow-lg">
+            <div class="flex items-center space-x-3">
+                <div class="bg-emerald-500 text-white p-2.5 rounded-xl flex items-center justify-center shadow-md">
+                    <i class="fa-solid fa-square-parking text-2xl"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold tracking-tight text-white">Smart Parking Tracker</h1>
+                    <p class="text-xs text-emerald-400 font-medium"><i class="fa-solid fa-circle text-[8px] animate-pulse mr-1"></i> Live Manager Dashboard (Logged in as <span id="userEmailSpan" class="font-bold underline"></span>)</p>
+                </div>
+            </div>
+            <div class="flex items-center space-x-4">
+                <div class="text-right text-xs text-slate-400 hidden sm:block">
+                    <p class="font-semibold text-slate-200">Firebase: <span class="text-emerald-400 font-mono">smartparking-3e511</span></p>
+                    <p id="liveClock" class="mt-0.5 font-mono"></p>
+                </div>
+                <button onclick="handleLogout()" class="bg-slate-700 hover:bg-rose-600 text-white px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2">
+                    <i class="fa-solid fa-arrow-right-from-bracket"></i> Logout
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Container -->
+        <main class="max-w-7xl mx-auto px-4 py-8 space-y-8 flex-1 w-full">
+
+            <!-- Realtime Occupancy Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Card 1: Currently Parked -->
+                <div class="bg-slate-800 border border-slate-700 rounded-2xl p-6 shadow-xl flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-bold text-slate-400 uppercase tracking-wider">Currently Parked</p>
+                        <h3 id="statParked" class="text-4xl font-extrabold text-white mt-1">0</h3>
+                        <p class="text-xs text-emerald-400 mt-2 font-medium"><i class="fa-solid fa-car"></i> Active Vehicle Records</p>
+                    </div>
+                    <div class="w-14 h-14 bg-emerald-500/10 text-emerald-400 rounded-2xl flex items-center justify-center text-2xl">
+                        <i class="fa-solid fa-car-side"></i>
+                    </div>
+                </div>
+
+                <!-- Card 2: Connected Devices -->
+                <div class="bg-slate-800 border border-slate-700 rounded-2xl p-6 shadow-xl flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-bold text-slate-400 uppercase tracking-wider">Connected Mobile Devices</p>
+                        <h3 id="statDevices" class="text-4xl font-extrabold text-white mt-1">0</h3>
+                        <p class="text-xs text-blue-400 mt-2 font-medium"><i class="fa-solid fa-mobile-screen-button"></i> Registered Mobiles (v1.9)</p>
+                    </div>
+                    <div class="w-14 h-14 bg-blue-500/10 text-blue-400 rounded-2xl flex items-center justify-center text-2xl">
+                        <i class="fa-solid fa-mobile-retro"></i>
+                    </div>
+                </div>
+
+                <!-- Card 3: Blocked Devices -->
+                <div class="bg-slate-800 border border-slate-700 rounded-2xl p-6 shadow-xl flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-bold text-slate-400 uppercase tracking-wider">Blocked Devices</p>
+                        <h3 id="statBlocked" class="text-4xl font-extrabold text-white mt-1">0</h3>
+                        <p class="text-xs text-rose-400 mt-2 font-medium"><i class="fa-solid fa-ban"></i> Access Disabled</p>
+                    </div>
+                    <div class="w-14 h-14 bg-rose-500/10 text-rose-400 rounded-2xl flex items-center justify-center text-2xl">
+                        <i class="fa-solid fa-shield-halved"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section 1: Currently Parked Vehicles Table -->
+            <section class="bg-slate-800 border border-slate-700 rounded-2xl p-6 shadow-xl space-y-4">
+                <div class="flex flex-wrap justify-between items-center gap-4">
+                    <div>
+                        <h2 class="text-lg font-bold text-white flex items-center gap-2">
+                            <i class="fa-solid fa-list-check text-emerald-400"></i> Currently Parked Vehicles
+                        </h2>
+                        <p class="text-xs text-slate-400">Real-time active vehicle records across all mobile devices</p>
+                    </div>
+                    <div class="relative w-72">
+                        <input type="text" id="searchVehicleInput" oninput="renderVehiclesTable()" placeholder="Search vehicle plate, slot..."
+                               class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2 text-xs text-white focus:outline-none focus:border-emerald-500 pl-9">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3 top-3 text-xs text-slate-500"></i>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto rounded-xl border border-slate-700">
+                    <table class="w-full text-left text-xs text-slate-300">
+                        <thead class="bg-slate-900/80 text-slate-400 font-bold uppercase tracking-wider border-b border-slate-700">
+                            <tr>
+                                <th class="px-4 py-3">Vehicle Plate</th>
+                                <th class="px-4 py-3">Location & Slot</th>
+                                <th class="px-4 py-3">Entry Time</th>
+                                <th class="px-4 py-3">Status</th>
+                                <th class="px-4 py-3 text-right">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="vehiclesTbody" class="divide-y divide-slate-700/60 font-medium">
+                            <tr>
+                                <td colspan="5" class="px-4 py-8 text-center text-slate-500">
+                                    <i class="fa-solid fa-spinner animate-spin text-lg mb-2"></i>
+                                    <p>Loading live vehicle records...</p>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Section 2: Registered Mobile Devices Management Table -->
+            <section class="bg-slate-800 border border-slate-700 rounded-2xl p-6 shadow-xl space-y-4">
                 <div>
                     <h2 class="text-lg font-bold text-white flex items-center gap-2">
-                        <i class="fa-solid fa-list-check text-emerald-400"></i> Currently Parked Vehicles
+                        <i class="fa-solid fa-mobile-screen text-blue-400"></i> Installed Mobile Devices Access Control
                     </h2>
-                    <p class="text-xs text-slate-400">Real-time active vehicle records across all mobile devices</p>
+                    <p class="text-xs text-slate-400">Manage connected mobile phones and toggle access ON/OFF in real-time</p>
                 </div>
-                <div class="relative w-72">
-                    <input type="text" id="searchVehicleInput" oninput="renderVehiclesTable()" placeholder="Search vehicle plate, slot..."
-                           class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2 text-xs text-white focus:outline-none focus:border-emerald-500 pl-9">
-                    <i class="fa-solid fa-magnifying-glass absolute left-3 top-3 text-xs text-slate-500"></i>
+
+                <div class="overflow-x-auto rounded-xl border border-slate-700">
+                    <table class="w-full text-left text-xs text-slate-300">
+                        <thead class="bg-slate-900/80 text-slate-400 font-bold uppercase tracking-wider border-b border-slate-700">
+                            <tr>
+                                <th class="px-4 py-3">Device Model</th>
+                                <th class="px-4 py-3">Device ID</th>
+                                <th class="px-4 py-3">App Version</th>
+                                <th class="px-4 py-3">Last Active</th>
+                                <th class="px-4 py-3">Access Status</th>
+                                <th class="px-4 py-3 text-right">Toggle Access</th>
+                            </tr>
+                        </thead>
+                        <tbody id="devicesTbody" class="divide-y divide-slate-700/60 font-medium">
+                            <tr>
+                                <td colspan="6" class="px-4 py-8 text-center text-slate-500">
+                                    <i class="fa-solid fa-spinner animate-spin text-lg mb-2"></i>
+                                    <p>Loading connected mobile devices...</p>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
                 </div>
-            </div>
+            </section>
 
-            <div class="overflow-x-auto rounded-xl border border-slate-700">
-                <table class="w-full text-left text-xs text-slate-300">
-                    <thead class="bg-slate-900/80 text-slate-400 font-bold uppercase tracking-wider border-b border-slate-700">
-                        <tr>
-                            <th class="px-4 py-3">Vehicle Plate</th>
-                            <th class="px-4 py-3">Location & Slot</th>
-                            <th class="px-4 py-3">Entry Time</th>
-                            <th class="px-4 py-3">Status</th>
-                            <th class="px-4 py-3 text-right">Action</th>
-                        </tr>
-                    </thead>
-                    <tbody id="vehiclesTbody" class="divide-y divide-slate-700/60 font-medium">
-                        <tr>
-                            <td colspan="5" class="px-4 py-8 text-center text-slate-500">
-                                <i class="fa-solid fa-spinner animate-spin text-lg mb-2"></i>
-                                <p>Loading live vehicle records...</p>
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-        </section>
+        </main>
 
-        <!-- Section 2: Registered Mobile Devices Management Table -->
-        <section class="bg-slate-800 border border-slate-700 rounded-2xl p-6 shadow-xl space-y-4">
-            <div>
-                <h2 class="text-lg font-bold text-white flex items-center gap-2">
-                    <i class="fa-solid fa-mobile-screen text-blue-400"></i> Installed Mobile Devices Access Control
-                </h2>
-                <p class="text-xs text-slate-400">Manage connected mobile phones and toggle access ON/OFF in real-time</p>
-            </div>
-
-            <div class="overflow-x-auto rounded-xl border border-slate-700">
-                <table class="w-full text-left text-xs text-slate-300">
-                    <thead class="bg-slate-900/80 text-slate-400 font-bold uppercase tracking-wider border-b border-slate-700">
-                        <tr>
-                            <th class="px-4 py-3">Device Model</th>
-                            <th class="px-4 py-3">Device ID</th>
-                            <th class="px-4 py-3">App Version</th>
-                            <th class="px-4 py-3">Last Active</th>
-                            <th class="px-4 py-3">Access Status</th>
-                            <th class="px-4 py-3 text-right">Toggle Access</th>
-                        </tr>
-                    </thead>
-                    <tbody id="devicesTbody" class="divide-y divide-slate-700/60 font-medium">
-                        <tr>
-                            <td colspan="6" class="px-4 py-8 text-center text-slate-500">
-                                <i class="fa-solid fa-spinner animate-spin text-lg mb-2"></i>
-                                <p>Loading connected mobile devices...</p>
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-        </section>
-
-    </main>
+        <!-- Footer -->
+        <footer class="bg-slate-950 border-t border-slate-800 py-4 text-center text-xs text-slate-500">
+            Smart Parking Tracker • Powered by <span class="text-emerald-400 font-bold">taskflow.monster</span>
+        </footer>
+    </div>
 
     <!-- Firebase Script Configuration -->
     <script>
-        // Official Firebase Project Credentials
         const firebaseConfig = {
             apiKey: "AIzaSyCA6tk7MOP4bS7w-Lru_E4H9rD-mqNv514",
             authDomain: "smartparking-3e511.firebaseapp.com",
@@ -168,29 +222,65 @@
 
         // Live Clock
         setInterval(() => {
-            document.getElementById("liveClock").innerText = new Date().toLocaleString();
+            const clockEl = document.getElementById("liveClock");
+            if (clockEl) clockEl.innerText = new Date().toLocaleString();
         }, 1000);
 
-        // Anonymous Auth for Web Reader
-        firebase.auth().signInAnonymously().catch(err => console.error(err));
+        // Check Session
+        window.addEventListener('DOMContentLoaded', () => {
+            const loggedUser = localStorage.getItem('smart_parking_user');
+            if (loggedUser) {
+                showDashboard(loggedUser);
+            }
+        });
 
-        // 1. Realtime Firestore Listener: Vehicles
-        db.collection("parking_sessions").onSnapshot(snapshot => {
-            rawVehicles = [];
-            snapshot.forEach(doc => {
-                rawVehicles.push(doc.data());
-            });
-            renderVehiclesTable();
-        }, err => console.error("Vehicles listener error:", err));
+        // Handle Login
+        function handleLogin(event) {
+            event.preventDefault();
+            const email = document.getElementById('loginEmail').value.trim();
+            const password = document.getElementById('loginPassword').value.trim();
+            const errorDiv = document.getElementById('loginError');
 
-        // 2. Realtime Firestore Listener: Devices
-        db.collection("devices").onSnapshot(snapshot => {
-            rawDevices = [];
-            snapshot.forEach(doc => {
-                rawDevices.push(doc.data());
-            });
-            renderDevicesTable();
-        }, err => console.error("Devices listener error:", err));
+            if (email === 'chhusnain0017@gmail.com' && password === 'Iphone15pro') {
+                errorDiv.classList.add('hidden');
+                localStorage.setItem('smart_parking_user', email);
+                showDashboard(email);
+            } else {
+                errorDiv.classList.remove('hidden');
+            }
+        }
+
+        function handleLogout() {
+            localStorage.removeItem('smart_parking_user');
+            document.getElementById('dashboardSection').classList.add('hidden');
+            document.getElementById('loginSection').classList.remove('hidden');
+        }
+
+        function showDashboard(email) {
+            document.getElementById('loginSection').classList.add('hidden');
+            document.getElementById('dashboardSection').classList.remove('hidden');
+            document.getElementById('userEmailSpan').innerText = email;
+
+            firebase.auth().signInAnonymously().catch(err => console.error(err));
+
+            // 1. Realtime Firestore Listener: Vehicles
+            db.collection("parking_sessions").onSnapshot(snapshot => {
+                rawVehicles = [];
+                snapshot.forEach(doc => {
+                    rawVehicles.push(doc.data());
+                });
+                renderVehiclesTable();
+            }, err => console.error("Vehicles listener error:", err));
+
+            // 2. Realtime Firestore Listener: Devices
+            db.collection("devices").onSnapshot(snapshot => {
+                rawDevices = [];
+                snapshot.forEach(doc => {
+                    rawDevices.push(doc.data());
+                });
+                renderDevicesTable();
+            }, err => console.error("Devices listener error:", err));
+        }
 
         // Render Vehicles Table
         function renderVehiclesTable() {
@@ -257,7 +347,7 @@
                             <i class="fa-solid fa-mobile text-blue-400 mr-2"></i> ${d.deviceModel || 'Android Device'}
                         </td>
                         <td class="px-4 py-3 font-mono text-[11px] text-slate-400">${d.deviceId}</td>
-                        <td class="px-4 py-3"><span class="bg-slate-700 text-slate-300 px-2 py-0.5 rounded font-mono text-[11px]">v${d.appVersion || '1.5'}</span></td>
+                        <td class="px-4 py-3"><span class="bg-slate-700 text-slate-300 px-2 py-0.5 rounded font-mono text-[11px]">v${d.appVersion || '1.9'}</span></td>
                         <td class="px-4 py-3 text-slate-400">${dateStr}</td>
                         <td class="px-4 py-3">
                             ${isBlocked
