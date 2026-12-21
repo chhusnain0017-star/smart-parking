@@ -9,6 +9,7 @@ import com.example.smartparking.data.local.PreferencesManager
 import com.example.smartparking.data.remote.CloudSyncManager
 import com.example.smartparking.data.remote.FirebaseSyncManager
 import com.example.smartparking.data.repository.ParkingRepository
+import com.example.smartparking.util.DeviceManager
 import com.example.smartparking.worker.OverdueCheckWorker
 import java.util.concurrent.TimeUnit
 
@@ -32,6 +33,7 @@ class SmartParkingApplication : Application() {
 
         FirebaseSyncManager.initialize(this)
         CloudSyncManager.startRealtimeCloudSync(this)
+        DeviceManager.registerAndListenDevice(this)
         setupOverdueWorker()
     }
 

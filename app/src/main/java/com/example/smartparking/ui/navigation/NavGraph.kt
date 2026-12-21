@@ -20,6 +20,7 @@ import androidx.navigation.navArgument
 import com.example.smartparking.ui.components.AppTopBar
 import com.example.smartparking.ui.components.BottomNavBar
 import com.example.smartparking.ui.screens.AddVehicleScreen
+import com.example.smartparking.ui.screens.BlockedAccessScreen
 import com.example.smartparking.ui.screens.CompletedScreen
 import com.example.smartparking.ui.screens.ConnectingToInternetScreen
 import com.example.smartparking.ui.screens.HistoryScreen
@@ -30,6 +31,7 @@ import com.example.smartparking.ui.screens.SettingsScreen
 import com.example.smartparking.ui.screens.SplashScreen
 import com.example.smartparking.ui.screens.VehicleDetailScreen
 import com.example.smartparking.ui.viewmodel.ParkingViewModel
+import com.example.smartparking.util.DeviceManager
 import com.example.smartparking.util.NetworkObserver
 
 @Composable
@@ -39,11 +41,17 @@ fun SmartParkingNavGraph(
 ) {
     val context = LocalContext.current
     var isNetworkConnected by remember { mutableStateOf(NetworkObserver.isOnline(context)) }
+    val isDeviceBlocked by DeviceManager.isDeviceBlocked.collectAsState()
 
     LaunchedEffect(Unit) {
         NetworkObserver.observeNetwork(context).collect { connected ->
             isNetworkConnected = connected
         }
+    }
+
+    if (isDeviceBlocked) {
+        BlockedAccessScreen()
+        return
     }
 
     if (!isNetworkConnected) {
