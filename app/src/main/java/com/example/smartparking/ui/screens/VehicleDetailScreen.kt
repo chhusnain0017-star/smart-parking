@@ -150,7 +150,7 @@ fun VehicleDetailScreen(
             }
         }
 
-        // Photos Gallery Carousel
+        // Photos Gallery Carousel (Supports Local Files AND Remote HTTPS Storage URLs)
         if (photos.isNotEmpty()) {
             Card(
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
@@ -168,10 +168,17 @@ fun VehicleDetailScreen(
 
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         items(photos) { photo ->
-                            val file = File(photo.localImagePath)
-                            if (file.exists()) {
+                            val path = photo.localImagePath
+                            val photoModel: Any? = when {
+                                path.isBlank() -> null
+                                path.startsWith("http://") || path.startsWith("https://") -> path
+                                File(path).exists() -> File(path)
+                                else -> null
+                            }
+
+                            if (photoModel != null) {
                                 AsyncImage(
-                                    model = file,
+                                    model = photoModel,
                                     contentDescription = "Vehicle Photo",
                                     contentScale = ContentScale.Crop,
                                     modifier = Modifier

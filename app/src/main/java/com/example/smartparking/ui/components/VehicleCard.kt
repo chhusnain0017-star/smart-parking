@@ -41,10 +41,7 @@ import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.example.smartparking.data.model.FullParkingSession
 import com.example.smartparking.data.model.ParkingSessionEntity
-import com.example.smartparking.ui.theme.DangerRed
-import com.example.smartparking.ui.theme.DangerRedLight
 import com.example.smartparking.ui.theme.SuccessGreen
-import com.example.smartparking.ui.theme.SuccessGreenLight
 import com.example.smartparking.ui.theme.WarningOrange
 import com.example.smartparking.ui.theme.WarningOrangeLight
 import com.example.smartparking.util.DateTimeFormatter
@@ -66,12 +63,6 @@ fun VehicleCard(
     val isPending = session.status == ParkingSessionEntity.STATUS_PENDING
     val daysParked = DateTimeFormatter.calculateDays(session.entryDateTime, session.removalDateTime ?: System.currentTimeMillis())
     val isOverdue = isPending && daysParked >= overdueThresholdDays
-
-    val cardBorderColor = when {
-        isOverdue -> WarningOrange
-        isPending -> Color.Transparent
-        else -> SuccessGreen.copy(alpha = 0.5f)
-    }
 
     val cardBgColor = when {
         isOverdue -> WarningOrangeLight.copy(alpha = 0.25f)
@@ -121,8 +112,15 @@ fun VehicleCard(
             }
 
             Row(verticalAlignment = Alignment.CenterVertically) {
-                // Photo Thumbnail or Placeholder
+                // Photo Thumbnail (Supports Local Files AND Remote HTTPS Storage URLs)
                 val primaryPhotoPath = photos.firstOrNull()?.localImagePath
+                val photoModel: Any? = when {
+                    primaryPhotoPath.isNullOrBlank() -> null
+                    primaryPhotoPath.startsWith("http://") || primaryPhotoPath.startsWith("https://") -> primaryPhotoPath
+                    File(primaryPhotoPath).exists() -> File(primaryPhotoPath)
+                    else -> null
+                }
+
                 Box(
                     modifier = Modifier
                         .size(80.dp)
@@ -130,9 +128,9 @@ fun VehicleCard(
                         .background(MaterialTheme.colorScheme.surfaceVariant),
                     contentAlignment = Alignment.Center
                 ) {
-                    if (!primaryPhotoPath.isNullOrBlank() && File(primaryPhotoPath).exists()) {
+                    if (photoModel != null) {
                         AsyncImage(
-                            model = File(primaryPhotoPath),
+                            model = photoModel,
                             contentDescription = "Vehicle Photo",
                             contentScale = ContentScale.Crop,
                             modifier = Modifier.size(80.dp)
