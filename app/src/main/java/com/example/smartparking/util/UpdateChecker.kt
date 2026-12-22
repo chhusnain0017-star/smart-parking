@@ -61,15 +61,15 @@ object UpdateChecker {
                 packageInfo.versionCode
             }
         } catch (e: Exception) {
-            10
+            11
         }
     }
 
     fun getInstalledVersionName(context: Context): String {
         return try {
-            context.packageManager.getPackageInfo(context.packageName, 0).versionName ?: "1.9"
+            context.packageManager.getPackageInfo(context.packageName, 0).versionName ?: "1.10"
         } catch (e: Exception) {
-            "1.9"
+            "1.10"
         }
     }
 
@@ -197,7 +197,7 @@ fun NewUpdateDialog(
         confirmButton = {
             Button(
                 onClick = {
-                    UpdateChecker.launchApkDownload(context, updateInfo.apkUrl)
+                    AppInAppUpdater.downloadApkViaSystemDownloadManager(context, updateInfo.apkUrl)
                     onDismiss()
                 },
                 colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.secondary),
