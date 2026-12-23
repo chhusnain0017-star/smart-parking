@@ -151,7 +151,7 @@
                         <h2 class="text-lg font-bold text-white flex items-center gap-2">
                             <i class="fa-solid fa-list-check text-emerald-400"></i> Currently Parked Vehicles
                         </h2>
-                        <p class="text-xs text-slate-400">Real-time active vehicle records across all mobile devices</p>
+                        <p class="text-xs text-slate-400">Click any vehicle row to view full details & high-res photo</p>
                     </div>
                     <div class="relative w-72">
                         <input type="text" id="searchVehicleInput" oninput="renderVehiclesTable()" placeholder="Search vehicle plate, slot..."
@@ -225,6 +225,60 @@
         </footer>
     </div>
 
+    <!-- VEHICLE DETAILS OVERLAY MODAL -->
+    <div id="detailsModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-lg w-full overflow-hidden shadow-2xl space-y-0">
+            <div class="bg-slate-800 px-6 py-4 border-b border-slate-700 flex justify-between items-center">
+                <h3 class="text-base font-bold text-white flex items-center gap-2">
+                    <i class="fa-solid fa-circle-info text-emerald-400"></i> Vehicle Parking Details
+                </h3>
+                <button onclick="closeDetailsModal()" class="text-slate-400 hover:text-white text-lg">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="p-6 space-y-5">
+                <div class="flex justify-center">
+                    <div id="detailsPhotoContainer" class="w-full h-56 bg-slate-950 rounded-2xl overflow-hidden border border-slate-800 flex items-center justify-center">
+                        <i class="fa-solid fa-car text-4xl text-slate-600"></i>
+                    </div>
+                </div>
+
+                <div class="bg-slate-950 border border-slate-800 p-4 rounded-2xl space-y-3 text-xs">
+                    <div class="flex justify-between border-b border-slate-800/80 pb-2">
+                        <span class="text-slate-400 font-semibold">Vehicle Plate:</span>
+                        <span id="detailPlate" class="text-white font-extrabold text-sm tracking-wider font-mono"></span>
+                    </div>
+                    <div class="flex justify-between border-b border-slate-800/80 pb-2">
+                        <span class="text-slate-400 font-semibold">Location & Slot:</span>
+                        <span id="detailLocation" class="text-emerald-400 font-bold"></span>
+                    </div>
+                    <div class="flex justify-between border-b border-slate-800/80 pb-2">
+                        <span class="text-slate-400 font-semibold">Entry Date & Time:</span>
+                        <span id="detailTime" class="text-slate-200 font-mono"></span>
+                    </div>
+                    <div class="flex justify-between border-b border-slate-800/80 pb-2">
+                        <span class="text-slate-400 font-semibold">Parking Status:</span>
+                        <span class="bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 px-2 py-0.5 rounded-full text-[10px] font-bold">PARKED</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-slate-400 font-semibold">Additional Notes:</span>
+                        <span id="detailNotes" class="text-slate-300 italic">None</span>
+                    </div>
+                </div>
+
+                <div class="flex gap-3">
+                    <button id="detailRemoveBtn" class="flex-1 bg-rose-600 hover:bg-rose-700 text-white font-bold py-3 rounded-xl shadow-lg transition-all flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-trash-can"></i> REMOVE VEHICLE
+                    </button>
+                    <button onclick="closeDetailsModal()" class="bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold px-5 py-3 rounded-xl transition-all">
+                        Close
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- FULL SCREEN PHOTO LIGHTBOX MODAL -->
     <div id="photoModal" class="hidden fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-4" onclick="closePhotoModal()">
         <div class="relative max-w-4xl w-full flex flex-col items-center">
@@ -251,6 +305,7 @@
 
         let rawVehicles = [];
         let rawDevices = [];
+        let activeSelectedDocId = null;
 
         // Live Clock
         setInterval(() => {
@@ -346,7 +401,8 @@
         }
 
         // Lightbox Photo Modal Functions
-        function openPhotoModal(imgSrc) {
+        function openPhotoModal(imgSrc, event) {
+            if (event) event.stopPropagation();
             document.getElementById("modalImage").src = imgSrc;
             document.getElementById("photoModal").classList.remove("hidden");
         }
@@ -355,7 +411,52 @@
             document.getElementById("photoModal").classList.add("hidden");
         }
 
-        // Render Vehicles Table with Photo Column & Lightbox
+        // Vehicle Details Modal Functions
+        function viewVehicleDetails(firestoreId) {
+            const v = rawVehicles.find(item => (item.firestoreId || item.normalizedNumber) === firestoreId);
+            if (!v) return;
+
+            activeSelectedDocId = firestoreId;
+            document.getElementById("detailPlate").innerText = v.vehicleNumber || v.normalizedNumber;
+            document.getElementById("detailLocation").innerText = `${v.location || 'General'} • Slot: ${v.slotNumber || 'N/A'}`;
+            document.getElementById("detailTime").innerText = v.entryDateTime ? new Date(v.entryDateTime).toLocaleString() : "N/A";
+            document.getElementById("detailNotes").innerText = v.notes || "None";
+
+            let imgSrc = getVehiclePhotoSrc(v);
+            const container = document.getElementById("detailsPhotoContainer");
+            if (imgSrc) {
+                container.innerHTML = `<img src="${imgSrc}" onclick="openPhotoModal('${imgSrc}', event)" class="w-full h-full object-cover cursor-pointer hover:opacity-90 transition-opacity">`;
+            } else {
+                container.innerHTML = `<div class="text-center text-slate-500 py-10"><i class="fa-solid fa-car text-5xl mb-2"></i><p class="text-xs">No Photo Attached</p></div>`;
+            }
+
+            document.getElementById("detailRemoveBtn").onclick = () => {
+                closeDetailsModal();
+                removeVehicle(firestoreId);
+            };
+
+            document.getElementById("detailsModal").classList.remove("hidden");
+        }
+
+        function closeDetailsModal() {
+            document.getElementById("detailsModal").classList.add("hidden");
+        }
+
+        function getVehiclePhotoSrc(v) {
+            if (v.photoUrls && v.photoUrls.length > 0) {
+                const firstUrl = v.photoUrls[0];
+                if (firstUrl.startsWith("http://") || firstUrl.startsWith("https://")) {
+                    return firstUrl;
+                }
+            }
+            if (v.base64Photos && v.base64Photos.length > 0) {
+                const firstB64 = v.base64Photos[0];
+                return firstB64.startsWith("data:") ? firstB64 : `data:image/jpeg;base64,${firstB64}`;
+            }
+            return null;
+        }
+
+        // Render Vehicles Table with Photo Column & Click Details
         function renderVehiclesTable() {
             const query = (document.getElementById("searchVehicleInput").value || "").trim().toLowerCase();
             const tbody = document.getElementById("vehiclesTbody");
@@ -379,25 +480,14 @@
                 const dateStr = v.entryDateTime ? new Date(v.entryDateTime).toLocaleString() : "N/A";
                 const docId = v.firestoreId || v.normalizedNumber;
 
-                // Determine Photo Source (HTTPS Storage URL or Base64 Image)
-                let imgSrc = null;
-                if (v.photoUrls && v.photoUrls.length > 0) {
-                    const firstUrl = v.photoUrls[0];
-                    if (firstUrl.startsWith("http://") || firstUrl.startsWith("https://")) {
-                        imgSrc = firstUrl;
-                    }
-                }
-                if (!imgSrc && v.base64Photos && v.base64Photos.length > 0) {
-                    const firstB64 = v.base64Photos[0];
-                    imgSrc = firstB64.startsWith("data:") ? firstB64 : `data:image/jpeg;base64,${firstB64}`;
-                }
+                let imgSrc = getVehiclePhotoSrc(v);
 
                 const photoHtml = imgSrc
-                    ? `<img src="${imgSrc}" onclick="openPhotoModal('${imgSrc}')" alt="Vehicle Photo" class="w-12 h-12 object-cover rounded-xl border border-slate-700 cursor-pointer hover:scale-110 transition-transform shadow-md">`
+                    ? `<img src="${imgSrc}" onclick="openPhotoModal('${imgSrc}', event)" alt="Vehicle Photo" class="w-12 h-12 object-cover rounded-xl border border-slate-700 cursor-pointer hover:scale-110 transition-transform shadow-md">`
                     : `<div class="w-12 h-12 bg-slate-800 text-slate-500 rounded-xl flex items-center justify-center text-lg"><i class="fa-solid fa-car"></i></div>`;
 
                 return `
-                    <tr class="hover:bg-slate-700/40 transition-colors">
+                    <tr onclick="viewVehicleDetails('${docId}')" class="hover:bg-slate-700/50 cursor-pointer transition-colors">
                         <td class="px-4 py-3">${photoHtml}</td>
                         <td class="px-4 py-3 font-bold text-white flex items-center gap-2">
                             <i class="fa-solid fa-car text-emerald-400"></i> ${v.vehicleNumber || v.normalizedNumber}
@@ -407,7 +497,7 @@
                         <td class="px-4 py-3">
                             <span class="bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 px-2.5 py-1 rounded-full text-[10px] font-bold">PARKED</span>
                         </td>
-                        <td class="px-4 py-3 text-right">
+                        <td class="px-4 py-3 text-right" onclick="event.stopPropagation()">
                             <button onclick="removeVehicle('${docId}')" class="bg-rose-500/20 hover:bg-rose-500 text-rose-300 hover:text-white border border-rose-500/40 px-3 py-1 rounded-lg text-xs font-bold transition-all">
                                 <i class="fa-solid fa-trash-can mr-1"></i> REMOVE
                             </button>
