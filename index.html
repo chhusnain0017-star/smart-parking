@@ -123,6 +123,27 @@
                 </div>
             </div>
 
+            <!-- Broadcast Announcement Section -->
+            <section class="bg-slate-800 border border-blue-500/30 rounded-2xl p-6 shadow-xl space-y-4">
+                <div>
+                    <h2 class="text-lg font-bold text-white flex items-center gap-2">
+                        <i class="fa-solid fa-bullhorn text-blue-400"></i> Broadcast Live Announcement Banner to All Mobiles
+                    </h2>
+                    <p class="text-xs text-slate-400">Type a message to display a real-time announcement banner on all connected mobile phones in 0.2s</p>
+                </div>
+
+                <div class="flex flex-wrap md:flex-nowrap gap-3">
+                    <input type="text" id="broadcastInput" placeholder="e.g. Basement 1 is FULL! Please direct all cars to Ground Floor."
+                           class="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-xs text-white focus:outline-none focus:border-blue-500">
+                    <button onclick="sendBroadcast()" class="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 rounded-xl text-xs font-bold shadow-md transition-all flex items-center gap-2">
+                        <i class="fa-solid fa-paper-plane"></i> SEND BROADCAST
+                    </button>
+                    <button onclick="clearBroadcast()" class="bg-slate-700 hover:bg-slate-600 text-slate-300 px-4 py-2.5 rounded-xl text-xs font-bold transition-all">
+                        CLEAR
+                    </button>
+                </div>
+            </section>
+
             <!-- Section 1: Currently Parked Vehicles Table -->
             <section class="bg-slate-800 border border-slate-700 rounded-2xl p-6 shadow-xl space-y-4">
                 <div class="flex flex-wrap justify-between items-center gap-4">
@@ -282,6 +303,37 @@
             }, err => console.error("Devices listener error:", err));
         }
 
+        // Action: Send Live Broadcast Announcement Banner
+        function sendBroadcast() {
+            const text = (document.getElementById("broadcastInput").value || "").trim();
+            if (!text) {
+                alert("Please enter a message to broadcast.");
+                return;
+            }
+
+            db.collection("broadcast_alerts").doc("current").set({
+                message: text,
+                active: true,
+                timestamp: Date.now()
+            }).then(() => {
+                alert("Broadcast Announcement sent to all mobile phones live!");
+            }).catch(err => {
+                console.error(err);
+                alert("Error sending broadcast: " + err.message);
+            });
+        }
+
+        function clearBroadcast() {
+            db.collection("broadcast_alerts").doc("current").set({
+                message: "",
+                active: false,
+                timestamp: Date.now()
+            }).then(() => {
+                document.getElementById("broadcastInput").value = "";
+                alert("Broadcast banner cleared from all mobile phones.");
+            });
+        }
+
         // Render Vehicles Table
         function renderVehiclesTable() {
             const query = (document.getElementById("searchVehicleInput").value || "").trim().toLowerCase();
@@ -347,7 +399,7 @@
                             <i class="fa-solid fa-mobile text-blue-400 mr-2"></i> ${d.deviceModel || 'Android Device'}
                         </td>
                         <td class="px-4 py-3 font-mono text-[11px] text-slate-400">${d.deviceId}</td>
-                        <td class="px-4 py-3"><span class="bg-slate-700 text-slate-300 px-2 py-0.5 rounded font-mono text-[11px]">v${d.appVersion || '1.11'}</span></td>
+                        <td class="px-4 py-3"><span class="bg-slate-700 text-slate-300 px-2 py-0.5 rounded font-mono text-[11px]">v${d.appVersion || '1.13'}</span></td>
                         <td class="px-4 py-3 text-slate-400">${dateStr}</td>
                         <td class="px-4 py-3">
                             ${isBlocked
@@ -368,7 +420,7 @@
         function removeVehicle(firestoreId) {
             if (!confirm("Are you sure you want to remove/delete this vehicle from parking?")) return;
 
-            db.collection("parking_sessions").document(firestoreId).update({
+            db.collection("parking_sessions").doc(firestoreId).update({
                 status: "COMPLETED",
                 removalDateTime: Date.now(),
                 notes: "Removed from Web Manager Dashboard"
@@ -385,7 +437,7 @@
             const actionText = shouldBlock ? "BLOCK" : "ALLOW";
             if (!confirm(`Are you sure you want to ${actionText} access for device ${deviceId}?`)) return;
 
-            db.collection("devices").document(deviceId).update({
+            db.collection("devices").doc(deviceId).update({
                 isBlocked: shouldBlock
             }).then(() => {
                 alert(`Device access ${shouldBlock ? "BLOCKED" : "ALLOWED"} successfully!`);
