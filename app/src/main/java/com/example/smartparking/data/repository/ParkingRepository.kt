@@ -127,7 +127,8 @@ class ParkingRepository(
                 entryDateTime = entryDateTime,
                 status = ParkingSessionEntity.STATUS_PENDING,
                 notes = notes,
-                photoUrls = cloudPhotoUrls
+                photoUrls = cloudPhotoUrls,
+                localPhotoPaths = photoPaths
             )
         }
 

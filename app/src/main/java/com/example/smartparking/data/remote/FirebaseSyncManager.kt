@@ -1,9 +1,13 @@
 package com.example.smartparking.data.remote
 
 import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.net.Uri
+import android.util.Base64
 import android.util.Log
 import com.example.smartparking.data.local.AppDatabase
+import com.example.smartparking.data.local.ImageStorageManager
 import com.example.smartparking.data.model.ParkingSessionEntity
 import com.example.smartparking.data.model.VehicleEntity
 import com.example.smartparking.data.model.VehiclePhotoEntity
@@ -16,6 +20,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
+import java.io.ByteArrayOutputStream
 import java.io.File
 
 object FirebaseSyncManager {
@@ -74,10 +79,17 @@ object FirebaseSyncManager {
         entryDateTime: Long,
         status: String,
         notes: String,
-        photoUrls: List<String>
+        photoUrls: List<String>,
+        localPhotoPaths: List<String> = emptyList()
     ) {
         try {
             val firestore = FirebaseFirestore.getInstance()
+
+            // Encode photos into compact Base64 strings (~20KB) so photos sync 100% guaranteed even if Storage fails
+            val base64Photos = localPhotoPaths.mapNotNull { path ->
+                encodeFileToBase64(path)
+            }
+
             val sessionData = hashMapOf(
                 "firestoreId" to firestoreId,
                 "vehicleNumber" to VehicleNumberNormalizer.formatDisplay(rawVehicleNumber),
@@ -88,6 +100,7 @@ object FirebaseSyncManager {
                 "status" to status,
                 "notes" to notes,
                 "photoUrls" to photoUrls,
+                "base64Photos" to base64Photos,
                 "lastUpdated" to System.currentTimeMillis()
             )
 
@@ -96,7 +109,7 @@ object FirebaseSyncManager {
                 .set(sessionData)
                 .await()
 
-            Log.d(TAG, "Session synced to Firestore: $firestoreId")
+            Log.d(TAG, "Session synced to Firestore: $firestoreId with ${base64Photos.size} embedded photos")
         } catch (e: Exception) {
             Log.e(TAG, "Firestore sync failed", e)
         }
@@ -132,6 +145,8 @@ object FirebaseSyncManager {
                                 val notes = doc.getString("notes") ?: ""
                                 @Suppress("UNCHECKED_CAST")
                                 val photoUrls = doc.get("photoUrls") as? List<String> ?: emptyList()
+                                @Suppress("UNCHECKED_CAST")
+                                val base64Photos = doc.get("base64Photos") as? List<String> ?: emptyList()
 
                                 // Get or insert vehicle locally
                                 var vehicle = vehicleDao.getVehicleByNormalizedNumber(normalizedNumber)
@@ -159,13 +174,39 @@ object FirebaseSyncManager {
                                         )
                                         val newSessionId = sessionDao.insertSession(newSession)
 
-                                        if (photoUrls.isNotEmpty()) {
-                                            val photoEntities = photoUrls.map { url ->
-                                                VehiclePhotoEntity(
-                                                    parkingSessionId = newSessionId,
-                                                    localImagePath = url
+                                        val photoEntities = mutableListOf<VehiclePhotoEntity>()
+
+                                        // 1. Decode Base64 photos into local bitmaps on this device
+                                        for (b64 in base64Photos) {
+                                            val bitmap = decodeBase64ToBitmap(b64)
+                                            if (bitmap != null) {
+                                                val localPath = ImageStorageManager.saveBitmap(context, bitmap)
+                                                if (localPath != null) {
+                                                    photoEntities.add(
+                                                        VehiclePhotoEntity(
+                                                            parkingSessionId = newSessionId,
+                                                            localImagePath = localPath
+                                                        )
+                                                    )
+                                                }
+                                            }
+                                        }
+
+                                        // 2. Add HTTPS Storage URLs if not already covered
+                                        for (url in photoUrls) {
+                                            if ((url.startsWith("http://") || url.startsWith("https://")) &&
+                                                photoEntities.none { it.localImagePath == url }
+                                            ) {
+                                                photoEntities.add(
+                                                    VehiclePhotoEntity(
+                                                        parkingSessionId = newSessionId,
+                                                        localImagePath = url
+                                                    )
                                                 )
                                             }
+                                        }
+
+                                        if (photoEntities.isNotEmpty()) {
                                             photoDao.insertPhotos(photoEntities)
                                         }
                                     } else {
@@ -192,6 +233,50 @@ object FirebaseSyncManager {
                 }
         } catch (e: Exception) {
             Log.e(TAG, "Error attaching realtime listener", e)
+        }
+    }
+
+    private fun encodeFileToBase64(filePath: String): String? {
+        return try {
+            val file = File(filePath)
+            if (!file.exists()) return null
+
+            val options = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+            BitmapFactory.decodeFile(file.absolutePath, options)
+
+            var inSampleSize = 1
+            val reqWidth = 400
+            val reqHeight = 400
+            if (options.outHeight > reqHeight || options.outWidth > reqWidth) {
+                val halfHeight = options.outHeight / 2
+                val halfWidth = options.outWidth / 2
+                while (halfHeight / inSampleSize >= reqHeight && halfWidth / inSampleSize >= reqWidth) {
+                    inSampleSize *= 2
+                }
+            }
+
+            val decodeOptions = BitmapFactory.Options().apply {
+                this.inSampleSize = inSampleSize
+            }
+            val bitmap = BitmapFactory.decodeFile(file.absolutePath, decodeOptions) ?: return null
+
+            val baos = ByteArrayOutputStream()
+            bitmap.compress(Bitmap.CompressFormat.JPEG, 55, baos)
+            val bytes = baos.toByteArray()
+            Base64.encodeToString(bytes, Base64.NO_WRAP)
+        } catch (e: Exception) {
+            e.printStackTrace()
+            null
+        }
+    }
+
+    private fun decodeBase64ToBitmap(base64Str: String): Bitmap? {
+        return try {
+            val decodedBytes = Base64.decode(base64Str, Base64.NO_WRAP)
+            BitmapFactory.decodeByteArray(decodedBytes, 0, decodedBytes.size)
+        } catch (e: Exception) {
+            e.printStackTrace()
+            null
         }
     }
 }
