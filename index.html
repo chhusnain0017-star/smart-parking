@@ -164,6 +164,7 @@
                     <table class="w-full text-left text-xs text-slate-300">
                         <thead class="bg-slate-900/80 text-slate-400 font-bold uppercase tracking-wider border-b border-slate-700">
                             <tr>
+                                <th class="px-4 py-3">Photo</th>
                                 <th class="px-4 py-3">Vehicle Plate</th>
                                 <th class="px-4 py-3">Location & Slot</th>
                                 <th class="px-4 py-3">Entry Time</th>
@@ -173,7 +174,7 @@
                         </thead>
                         <tbody id="vehiclesTbody" class="divide-y divide-slate-700/60 font-medium">
                             <tr>
-                                <td colspan="5" class="px-4 py-8 text-center text-slate-500">
+                                <td colspan="6" class="px-4 py-8 text-center text-slate-500">
                                     <i class="fa-solid fa-spinner animate-spin text-lg mb-2"></i>
                                     <p>Loading live vehicle records...</p>
                                 </td>
@@ -222,6 +223,16 @@
         <footer class="bg-slate-950 border-t border-slate-800 py-4 text-center text-xs text-slate-500">
             Smart Parking Tracker • Powered by <span class="text-emerald-400 font-bold">taskflow.monster</span>
         </footer>
+    </div>
+
+    <!-- FULL SCREEN PHOTO LIGHTBOX MODAL -->
+    <div id="photoModal" class="hidden fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-4" onclick="closePhotoModal()">
+        <div class="relative max-w-4xl w-full flex flex-col items-center">
+            <button onclick="closePhotoModal()" class="absolute -top-12 right-0 bg-white/20 hover:bg-white/40 text-white rounded-full w-10 h-10 flex items-center justify-center text-lg transition-all">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <img id="modalImage" src="" alt="Full Size Vehicle Photo" class="max-h-[85vh] w-auto rounded-2xl shadow-2xl object-contain border border-slate-700">
+        </div>
     </div>
 
     <!-- Firebase Script Configuration -->
@@ -334,7 +345,17 @@
             });
         }
 
-        // Render Vehicles Table
+        // Lightbox Photo Modal Functions
+        function openPhotoModal(imgSrc) {
+            document.getElementById("modalImage").src = imgSrc;
+            document.getElementById("photoModal").classList.remove("hidden");
+        }
+
+        function closePhotoModal() {
+            document.getElementById("photoModal").classList.add("hidden");
+        }
+
+        // Render Vehicles Table with Photo Column & Lightbox
         function renderVehiclesTable() {
             const query = (document.getElementById("searchVehicleInput").value || "").trim().toLowerCase();
             const tbody = document.getElementById("vehiclesTbody");
@@ -350,15 +371,34 @@
             });
 
             if (filtered.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="5" class="px-4 py-6 text-center text-slate-500">No active vehicles found.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="6" class="px-4 py-6 text-center text-slate-500">No active vehicles found.</td></tr>`;
                 return;
             }
 
             tbody.innerHTML = filtered.map(v => {
                 const dateStr = v.entryDateTime ? new Date(v.entryDateTime).toLocaleString() : "N/A";
                 const docId = v.firestoreId || v.normalizedNumber;
+
+                // Determine Photo Source (HTTPS Storage URL or Base64 Image)
+                let imgSrc = null;
+                if (v.photoUrls && v.photoUrls.length > 0) {
+                    const firstUrl = v.photoUrls[0];
+                    if (firstUrl.startsWith("http://") || firstUrl.startsWith("https://")) {
+                        imgSrc = firstUrl;
+                    }
+                }
+                if (!imgSrc && v.base64Photos && v.base64Photos.length > 0) {
+                    const firstB64 = v.base64Photos[0];
+                    imgSrc = firstB64.startsWith("data:") ? firstB64 : `data:image/jpeg;base64,${firstB64}`;
+                }
+
+                const photoHtml = imgSrc
+                    ? `<img src="${imgSrc}" onclick="openPhotoModal('${imgSrc}')" alt="Vehicle Photo" class="w-12 h-12 object-cover rounded-xl border border-slate-700 cursor-pointer hover:scale-110 transition-transform shadow-md">`
+                    : `<div class="w-12 h-12 bg-slate-800 text-slate-500 rounded-xl flex items-center justify-center text-lg"><i class="fa-solid fa-car"></i></div>`;
+
                 return `
                     <tr class="hover:bg-slate-700/40 transition-colors">
+                        <td class="px-4 py-3">${photoHtml}</td>
                         <td class="px-4 py-3 font-bold text-white flex items-center gap-2">
                             <i class="fa-solid fa-car text-emerald-400"></i> ${v.vehicleNumber || v.normalizedNumber}
                         </td>
