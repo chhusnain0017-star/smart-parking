@@ -223,11 +223,18 @@
 
             <!-- TAB 2: COMPLETED PARKING HISTORY -->
             <section id="tabCompleted" class="hidden bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl space-y-4">
-                <div>
-                    <h2 class="text-lg font-bold text-white flex items-center gap-2">
-                        <i class="fa-solid fa-clock-rotate-left text-blue-400"></i> Completed Parking History
-                    </h2>
-                    <p class="text-xs text-slate-400">All previously removed/completed parking records</p>
+                <div class="flex flex-wrap justify-between items-center gap-4">
+                    <div>
+                        <h2 class="text-lg font-bold text-white flex items-center gap-2">
+                            <i class="fa-solid fa-clock-rotate-left text-blue-400"></i> Completed Parking History
+                        </h2>
+                        <p class="text-xs text-slate-400">All previously removed/completed parking records</p>
+                    </div>
+
+                    <!-- DELETE ALL COMPLETED HISTORY BUTTON -->
+                    <button onclick="deleteAllCompletedHistory()" class="bg-rose-600 hover:bg-rose-700 text-white shadow-lg shadow-rose-600/20 px-4 py-2 rounded-xl text-xs font-extrabold transition-all flex items-center gap-1.5">
+                        <i class="fa-solid fa-trash-can"></i> DELETE ALL COMPLETED HISTORY
+                    </button>
                 </div>
 
                 <div class="overflow-x-auto rounded-xl border border-slate-800">
@@ -374,7 +381,6 @@
 
         let rawVehicles = [];
         let rawDevices = [];
-        let activeSelectedDocId = null;
 
         // Live Clock
         setInterval(() => {
@@ -519,7 +525,7 @@
             if (imgSrc) {
                 container.innerHTML = `<img src="${imgSrc}" onclick="openPhotoModal('${imgSrc}', event)" class="w-full h-full object-cover cursor-pointer hover:opacity-90 transition-opacity">`;
             } else {
-                container.innerHTML = `<div class="text-center text-slate-500 py-10"><i class="fa-solid fa-car text-5xl mb-2"></i><p class="text-xs">No Photo Attached</p></div>`;
+                container.innerHTML = `<div class="text-center text-slate-500 py-10"><i class="fa-solid fa-car text-5xl mb-2"></i><p class="text-xs">No Photo Attached</p><div>`;
             }
 
             document.getElementById("detailRemoveBtn").onclick = () => {
@@ -718,6 +724,33 @@
             }).catch(err => {
                 console.error(err);
                 alert("Error deleting all vehicles: " + err.message);
+            });
+        }
+
+        // Action 1C: DELETE ALL COMPLETED PARKING HISTORY
+        function deleteAllCompletedHistory() {
+            const completedList = rawVehicles.filter(v => v.status === "COMPLETED");
+            if (completedList.length === 0) {
+                alert("No completed history records to delete.");
+                return;
+            }
+
+            if (!confirm(`⚠️ Are you sure you want to PERMANENTLY DELETE ALL ${completedList.length} completed history records? This action will remove history across all mobile devices!`)) {
+                return;
+            }
+
+            const batch = db.batch();
+            completedList.forEach(v => {
+                const docId = v.firestoreId || v.normalizedNumber;
+                const docRef = db.collection("parking_sessions").doc(docId);
+                batch.delete(docRef);
+            });
+
+            batch.commit().then(() => {
+                alert(`SUCCESS: All ${completedList.length} completed history records permanently deleted! Action synced live across all mobile devices.`);
+            }).catch(err => {
+                console.error(err);
+                alert("Error deleting completed history: " + err.message);
             });
         }
 
