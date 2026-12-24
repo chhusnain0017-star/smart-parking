@@ -183,12 +183,24 @@ class ParkingRepository(
 
     suspend fun updateParkingSession(
         sessionId: Long,
+        vehicleNumber: String,
         location: String,
         slotNumber: String,
         entryDateTime: Long,
         notes: String
     ) {
         val fullSession = sessionDao.getFullSessionById(sessionId) ?: return
+        val normalized = VehicleNumberNormalizer.normalize(vehicleNumber)
+        val display = VehicleNumberNormalizer.formatDisplay(vehicleNumber)
+
+        if (normalized.isNotBlank()) {
+            val updatedVehicle = fullSession.vehicle.copy(
+                normalizedVehicleNumber = normalized,
+                displayVehicleNumber = display
+            )
+            vehicleDao.updateVehicle(updatedVehicle)
+        }
+
         val updatedSession = fullSession.session.copy(
             parkingLocation = location.trim(),
             slotNumber = slotNumber.trim(),

@@ -148,13 +148,14 @@ class ParkingViewModel(
 
     fun updateParkingSession(
         sessionId: Long,
+        vehicleNumber: String,
         location: String,
         slotNumber: String,
         entryDateTime: Long,
         notes: String
     ) {
         viewModelScope.launch {
-            repository.updateParkingSession(sessionId, location, slotNumber, entryDateTime, notes)
+            repository.updateParkingSession(sessionId, vehicleNumber, location, slotNumber, entryDateTime, notes)
         }
     }
 

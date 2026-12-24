@@ -6,7 +6,9 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -17,10 +19,9 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Assessment
+import androidx.compose.material.icons.filled.CameraAlt
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.QrCodeScanner
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -41,9 +42,8 @@ import androidx.compose.ui.unit.sp
 
 @Composable
 fun ExpandableFabMenu(
-    onScanClick: () -> Unit,
-    onManualEntryClick: () -> Unit,
-    onShiftReportClick: () -> Unit
+    onTakePhotoClick: () -> Unit,
+    onManualEntryClick: () -> Unit
 ) {
     var expanded by remember { mutableStateOf(false) }
 
@@ -61,12 +61,12 @@ fun ExpandableFabMenu(
                 modifier = Modifier.padding(bottom = 12.dp)
             ) {
                 FabMenuItem(
-                    label = "Scan Plate / QR",
-                    icon = Icons.Default.QrCodeScanner,
+                    label = "Take Photo",
+                    icon = Icons.Default.CameraAlt,
                     accentColor = Color(0xFF00C853),
                     onClick = {
                         expanded = false
-                        onScanClick()
+                        onTakePhotoClick()
                     }
                 )
 
@@ -79,16 +79,6 @@ fun ExpandableFabMenu(
                         onManualEntryClick()
                     }
                 )
-
-                FabMenuItem(
-                    label = "Quick Shift Report",
-                    icon = Icons.Default.Assessment,
-                    accentColor = Color(0xFFFF9800),
-                    onClick = {
-                        expanded = false
-                        onShiftReportClick()
-                    }
-                )
             }
         }
 
@@ -96,12 +86,13 @@ fun ExpandableFabMenu(
             onClick = { expanded = !expanded },
             containerColor = MaterialTheme.colorScheme.primary,
             contentColor = Color.White,
-            shape = CircleShape
+            shape = CircleShape,
+            modifier = Modifier.size(56.dp)
         ) {
             Icon(
                 imageVector = if (expanded) Icons.Default.Close else Icons.Default.Add,
                 contentDescription = "Expand Menu",
-                modifier = Modifier.size(28.dp)
+                modifier = Modifier.size(26.dp)
             )
         }
     }
@@ -117,41 +108,39 @@ private fun FabMenuItem(
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
-            .padding(vertical = 4.dp)
+            .padding(vertical = 5.dp)
             .clickable { onClick() }
     ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
+        Box(
             modifier = Modifier
                 .clip(RoundedCornerShape(10.dp))
-                .background(Color(0xFF1E293B))
-                .padding(horizontal = 12.dp, vertical = 6.dp)
+                .background(Color(0xFF0F172A))
+                .border(1.dp, Color(0xFF334155), RoundedCornerShape(10.dp))
+                .padding(horizontal = 14.dp, vertical = 7.dp)
         ) {
             Text(
                 text = label,
                 color = Color.White,
-                fontSize = 12.sp,
+                fontSize = 13.sp,
                 fontWeight = FontWeight.Bold
             )
         }
 
         Spacer(modifier = Modifier.width(10.dp))
 
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
+        Box(
             modifier = Modifier
-                .size(42.dp)
+                .size(44.dp)
                 .clip(CircleShape)
                 .background(accentColor)
-                .clickable { onClick() }
+                .clickable { onClick() },
+            contentAlignment = Alignment.Center
         ) {
             Icon(
                 imageVector = icon,
                 contentDescription = label,
                 tint = Color.White,
-                modifier = Modifier
-                    .size(20.dp)
-                    .align(Alignment.CenterVertically)
+                modifier = Modifier.size(22.dp)
             )
         }
     }

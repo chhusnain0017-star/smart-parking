@@ -3,6 +3,7 @@ package com.example.smartparking.ui.screens
 import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -58,6 +59,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.example.smartparking.data.model.ParkingSessionEntity
+import com.example.smartparking.ui.components.LightboxPhotoDialog
 import com.example.smartparking.ui.theme.DangerRed
 import com.example.smartparking.ui.theme.SuccessGreen
 import com.example.smartparking.ui.theme.WarningOrange
@@ -80,6 +82,7 @@ fun VehicleDetailScreen(
     val fullSession by viewModel.selectedSessionDetail.collectAsState()
     var showEditDialog by remember { mutableStateOf(false) }
     var showDeleteConfirmDialog by remember { mutableStateOf(false) }
+    var activeLightboxPhoto by remember { mutableStateOf<String?>(null) }
 
     if (fullSession == null) {
         Box(
@@ -159,9 +162,10 @@ fun VehicleDetailScreen(
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Text(
-                        text = "Vehicle Photo Gallery (${photos.size})",
-                        fontSize = 15.sp,
-                        fontWeight = FontWeight.Bold
+                        text = "Vehicle Photo Gallery (${photos.size}) • Tap photo to zoom",
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
 
                     Spacer(modifier = Modifier.height(12.dp))
@@ -184,6 +188,7 @@ fun VehicleDetailScreen(
                                     modifier = Modifier
                                         .size(160.dp, 120.dp)
                                         .clip(RoundedCornerShape(12.dp))
+                                        .clickable { activeLightboxPhoto = path }
                                 )
                             }
                         }
@@ -321,8 +326,18 @@ fun VehicleDetailScreen(
         }
     }
 
-    // Edit Dialog
+    // Lightbox Full Screen Photo Dialog
+    val photoToZoom = activeLightboxPhoto
+    if (photoToZoom != null) {
+        LightboxPhotoDialog(
+            photoPath = photoToZoom,
+            onDismiss = { activeLightboxPhoto = null }
+        )
+    }
+
+    // Edit Dialog (Supports Editing Registration Plate Number, Location, Slot, & Notes)
     if (showEditDialog) {
+        var editVehicleNumber by remember { mutableStateOf(vehicle.displayVehicleNumber) }
         var editLocation by remember { mutableStateOf(session.parkingLocation) }
         var editSlot by remember { mutableStateOf(session.slotNumber) }
         var editNotes by remember { mutableStateOf(session.notes) }
@@ -333,21 +348,30 @@ fun VehicleDetailScreen(
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     OutlinedTextField(
+                        value = editVehicleNumber,
+                        onValueChange = { editVehicleNumber = it.uppercase() },
+                        label = { Text("Vehicle Registration Plate") },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    OutlinedTextField(
                         value = editLocation,
                         onValueChange = { editLocation = it },
-                        label = { Text("Location") },
+                        label = { Text("Parking Location") },
+                        singleLine = true,
                         modifier = Modifier.fillMaxWidth()
                     )
                     OutlinedTextField(
                         value = editSlot,
                         onValueChange = { editSlot = it },
                         label = { Text("Slot Number") },
+                        singleLine = true,
                         modifier = Modifier.fillMaxWidth()
                     )
                     OutlinedTextField(
                         value = editNotes,
                         onValueChange = { editNotes = it },
-                        label = { Text("Notes") },
+                        label = { Text("Additional Notes") },
                         modifier = Modifier.fillMaxWidth()
                     )
                 }
@@ -357,6 +381,7 @@ fun VehicleDetailScreen(
                     onClick = {
                         viewModel.updateParkingSession(
                             sessionId = session.id,
+                            vehicleNumber = editVehicleNumber,
                             location = editLocation,
                             slotNumber = editSlot,
                             entryDateTime = session.entryDateTime,
