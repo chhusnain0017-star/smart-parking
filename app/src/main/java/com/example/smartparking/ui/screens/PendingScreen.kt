@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -21,8 +22,6 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -116,23 +115,29 @@ fun PendingScreen(
 
         Spacer(modifier = Modifier.height(10.dp))
 
-        // Filter Chips
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            FilterChip(
-                selected = filterState == "ALL",
-                onClick = { filterState = "ALL" },
-                label = { Text("All Pending (${pendingList.size})") }
-            )
-            FilterChip(
-                selected = filterState == "OVERDUE",
-                onClick = { filterState = "OVERDUE" },
-                label = { Text("Overdue ($overdueThreshold+ Days)") }
-            )
-            FilterChip(
-                selected = filterState == "TODAY",
-                onClick = { filterState = "TODAY" },
-                label = { Text("Parked Today") }
-            )
+        // Filter Chips (Scrollable LazyRow to prevent text wrapping on small screens)
+        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            item {
+                FilterChip(
+                    selected = filterState == "ALL",
+                    onClick = { filterState = "ALL" },
+                    label = { Text("All Pending (${pendingList.size})", fontSize = 11.sp) }
+                )
+            }
+            item {
+                FilterChip(
+                    selected = filterState == "OVERDUE",
+                    onClick = { filterState = "OVERDUE" },
+                    label = { Text("Overdue ($overdueThreshold+ Days)", fontSize = 11.sp) }
+                )
+            }
+            item {
+                FilterChip(
+                    selected = filterState == "TODAY",
+                    onClick = { filterState = "TODAY" },
+                    label = { Text("Parked Today", fontSize = 11.sp) }
+                )
+            }
         }
 
         Spacer(modifier = Modifier.height(12.dp))
