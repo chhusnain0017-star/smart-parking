@@ -176,7 +176,7 @@
                         <h2 class="text-lg font-bold text-white flex items-center gap-2">
                             <i class="fa-solid fa-list-check text-emerald-400"></i> Active Parked Vehicles
                         </h2>
-                        <p class="text-xs text-slate-400">Click any row to view details. Use 'DELETE ALL' to clear all parked cars instantly.</p>
+                        <p class="text-xs text-slate-400">Click 'VIEW DETAILS' to view full details & photo. Use 'DELETE ALL' to clear all parked cars instantly.</p>
                     </div>
 
                     <div class="flex flex-wrap items-center gap-3">
@@ -301,39 +301,39 @@
         </footer>
     </div>
 
-    <!-- VEHICLE DETAILS OVERLAY MODAL WITH MANAGER REMARK INPUT -->
-    <div id="detailsModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4" onclick="closeDetailsModal()">
-        <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-lg w-full overflow-hidden shadow-2xl space-y-0" onclick="event.stopPropagation()">
-            <div class="bg-slate-800 px-6 py-4 border-b border-slate-700 flex justify-between items-center">
-                <h3 class="text-base font-bold text-white flex items-center gap-2">
+    <!-- VEHICLE DETAILS OVERLAY MODAL (Fits 100% inside screen with max-h scroll) -->
+    <div id="detailsModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4" style="display: none;" onclick="closeDetailsModal()">
+        <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-md w-full max-h-[90vh] overflow-y-auto shadow-2xl space-y-0" onclick="event.stopPropagation()">
+            <div class="bg-slate-800 px-5 py-3.5 border-b border-slate-700 flex justify-between items-center sticky top-0 z-10">
+                <h3 class="text-sm font-bold text-white flex items-center gap-2">
                     <i class="fa-solid fa-circle-info text-emerald-400"></i> Vehicle Parking Details
                 </h3>
-                <button onclick="closeDetailsModal()" class="text-slate-400 hover:text-white text-lg">
+                <button onclick="closeDetailsModal()" class="text-slate-400 hover:text-white text-base">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
 
-            <div class="p-6 space-y-4">
+            <div class="p-5 space-y-4">
                 <div class="flex justify-center">
-                    <div id="detailsPhotoContainer" class="w-full h-52 bg-slate-950 rounded-2xl overflow-hidden border border-slate-800 flex items-center justify-center">
+                    <div id="detailsPhotoContainer" class="w-full h-44 bg-slate-950 rounded-2xl overflow-hidden border border-slate-800 flex items-center justify-center">
                         <i class="fa-solid fa-car text-4xl text-slate-600"></i>
                     </div>
                 </div>
 
-                <div class="bg-slate-950 border border-slate-800 p-4 rounded-2xl space-y-2.5 text-xs">
-                    <div class="flex justify-between border-b border-slate-800/80 pb-2">
+                <div class="bg-slate-950 border border-slate-800 p-3.5 rounded-2xl space-y-2 text-xs">
+                    <div class="flex justify-between border-b border-slate-800/80 pb-1.5">
                         <span class="text-slate-400 font-semibold">Vehicle Plate:</span>
                         <span id="detailPlate" class="text-white font-extrabold text-sm tracking-wider font-mono"></span>
                     </div>
-                    <div class="flex justify-between border-b border-slate-800/80 pb-2">
+                    <div class="flex justify-between border-b border-slate-800/80 pb-1.5">
                         <span class="text-slate-400 font-semibold">Location & Slot:</span>
                         <span id="detailLocation" class="text-emerald-400 font-bold"></span>
                     </div>
-                    <div class="flex justify-between border-b border-slate-800/80 pb-2">
+                    <div class="flex justify-between border-b border-slate-800/80 pb-1.5">
                         <span class="text-slate-400 font-semibold">Entry Date & Time:</span>
                         <span id="detailTime" class="text-slate-200 font-mono"></span>
                     </div>
-                    <div class="flex justify-between border-b border-slate-800/80 pb-2">
+                    <div class="flex justify-between border-b border-slate-800/80 pb-1.5">
                         <span class="text-slate-400 font-semibold">Parking Status:</span>
                         <span class="bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 px-2 py-0.5 rounded-full text-[10px] font-bold">PARKED</span>
                     </div>
@@ -344,24 +344,24 @@
                 </div>
 
                 <!-- MANAGER ADMIN REMARK INPUT BOX -->
-                <div class="bg-slate-950 border border-slate-800 p-4 rounded-2xl space-y-2">
+                <div class="bg-slate-950 border border-slate-800 p-3.5 rounded-2xl space-y-2">
                     <label class="block text-xs font-bold text-slate-300 flex items-center gap-1.5">
                         <i class="fa-solid fa-user-shield text-emerald-400"></i> Manager Remark / Owner Info:
                     </label>
                     <div class="flex gap-2">
                         <input type="text" id="detailRemarkInput" placeholder="e.g. VIP Guest of CEO (Mr. Ahmed)"
                                class="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500">
-                        <button onclick="saveManagerRemark()" class="bg-emerald-500 hover:bg-emerald-600 text-white font-bold px-4 py-2 rounded-xl text-xs transition-all shadow-md">
-                            Save Remark
+                        <button onclick="saveManagerRemark()" class="bg-emerald-500 hover:bg-emerald-600 text-white font-bold px-3.5 py-2 rounded-xl text-xs transition-all shadow-md">
+                            Save
                         </button>
                     </div>
                 </div>
 
-                <div class="flex gap-3 pt-2">
-                    <button id="detailRemoveBtn" class="flex-1 bg-rose-600 hover:bg-rose-700 text-white font-bold py-3 rounded-xl shadow-lg transition-all flex items-center justify-center gap-2 text-xs">
+                <div class="flex gap-3 pt-1">
+                    <button id="detailRemoveBtn" class="flex-1 bg-rose-600 hover:bg-rose-700 text-white font-bold py-2.5 rounded-xl shadow-lg transition-all flex items-center justify-center gap-2 text-xs">
                         <i class="fa-solid fa-trash-can"></i> REMOVE VEHICLE
                     </button>
-                    <button onclick="closeDetailsModal()" class="bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold px-5 py-3 rounded-xl transition-all text-xs border border-slate-700">
+                    <button onclick="closeDetailsModal()" class="bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold px-4 py-2.5 rounded-xl transition-all text-xs border border-slate-700">
                         Close
                     </button>
                 </div>
@@ -370,7 +370,7 @@
     </div>
 
     <!-- FULL SCREEN PHOTO LIGHTBOX MODAL -->
-    <div id="photoModal" class="hidden fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-4" onclick="closePhotoModal()">
+    <div id="photoModal" class="hidden fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-4" style="display: none;" onclick="closePhotoModal()">
         <div class="relative max-w-4xl w-full flex flex-col items-center" onclick="event.stopPropagation()">
             <button onclick="closePhotoModal()" class="absolute -top-12 right-0 bg-white/20 hover:bg-white/40 text-white rounded-full w-10 h-10 flex items-center justify-center text-lg transition-all">
                 <i class="fa-solid fa-xmark"></i>
@@ -512,22 +512,30 @@
         // Lightbox Photo Modal Functions
         function openPhotoModal(imgSrc, event) {
             if (event) event.stopPropagation();
+            const modal = document.getElementById("photoModal");
             document.getElementById("modalImage").src = imgSrc;
-            document.getElementById("photoModal").classList.remove("hidden");
+            modal.classList.remove("hidden");
+            modal.style.display = "flex";
         }
 
         function closePhotoModal() {
-            document.getElementById("photoModal").classList.add("hidden");
+            const modal = document.getElementById("photoModal");
+            modal.classList.add("hidden");
+            modal.style.display = "none";
         }
 
-        // Vehicle Details Modal Functions
-        function viewVehicleDetails(vehicleNum) {
-            const v = rawVehicles.find(item =>
-                (item.normalizedNumber && item.normalizedNumber == vehicleNum) ||
-                (item.vehicleNumber && item.vehicleNumber == vehicleNum) ||
-                (item.firestoreId && item.firestoreId == vehicleNum)
+        // Vehicle Details Modal Functions (Robust Matcher)
+        function viewVehicleDetails(docIdStr) {
+            const pendingVehicles = rawVehicles.filter(v => (v.status || "PENDING") === "PENDING");
+            const v = pendingVehicles.find(item =>
+                String(item.firestoreId) === String(docIdStr) ||
+                String(item.normalizedNumber) === String(docIdStr) ||
+                String(item.vehicleNumber) === String(docIdStr)
             );
-            if (!v) return;
+            if (!v) {
+                console.warn("Vehicle not found for docIdStr:", docIdStr);
+                return;
+            }
 
             activeSelectedDocId = v.firestoreId || v.normalizedNumber;
             document.getElementById("detailPlate").innerText = v.vehicleNumber || v.normalizedNumber;
@@ -541,7 +549,7 @@
             if (imgSrc) {
                 container.innerHTML = `<img src="${imgSrc}" onclick="openPhotoModal('${imgSrc}', event)" class="w-full h-full object-cover cursor-pointer hover:opacity-90 transition-opacity">`;
             } else {
-                container.innerHTML = `<div class="text-center text-slate-500 py-10"><i class="fa-solid fa-car text-5xl mb-2"></i><p class="text-xs">No Photo Attached</p></div>`;
+                container.innerHTML = `<div class="text-center text-slate-500 py-8"><i class="fa-solid fa-car text-4xl mb-2"></i><p class="text-xs text-slate-400">No Photo Attached</p></div>`;
             }
 
             document.getElementById("detailRemoveBtn").onclick = () => {
@@ -549,11 +557,15 @@
                 removeVehicle(activeSelectedDocId);
             };
 
-            document.getElementById("detailsModal").classList.remove("hidden");
+            const modal = document.getElementById("detailsModal");
+            modal.classList.remove("hidden");
+            modal.style.display = "flex";
         }
 
         function closeDetailsModal() {
-            document.getElementById("detailsModal").classList.add("hidden");
+            const modal = document.getElementById("detailsModal");
+            modal.classList.add("hidden");
+            modal.style.display = "none";
         }
 
         // Save Manager Remark to Firestore & Sync Live to All Mobiles
@@ -590,7 +602,7 @@
             return null;
         }
 
-        // Render Vehicles Table
+        // Render Vehicles Table with Dedicated 'VIEW DETAILS' Button & Row Click Handler
         function renderVehiclesTable() {
             const query = (document.getElementById("searchVehicleInput").value || "").trim().toLowerCase();
             const tbody = document.getElementById("vehiclesTbody");
@@ -613,7 +625,7 @@
             tbody.innerHTML = filtered.map(v => {
                 const dateStr = v.entryDateTime ? new Date(v.entryDateTime).toLocaleString() : "N/A";
                 const docId = v.firestoreId || v.normalizedNumber;
-                const plateKey = v.normalizedNumber || v.vehicleNumber || v.firestoreId;
+                const safeDocId = String(docId).replace(/'/g, "\\'");
 
                 let imgSrc = getVehiclePhotoSrc(v);
 
@@ -622,7 +634,7 @@
                     : `<div class="w-10 h-10 bg-slate-800 text-slate-500 rounded-xl flex items-center justify-center text-sm"><i class="fa-solid fa-car"></i></div>`;
 
                 return `
-                    <tr onclick="viewVehicleDetails('${plateKey}')" class="hover:bg-slate-800/70 cursor-pointer transition-colors border-b border-slate-800">
+                    <tr onclick="viewVehicleDetails('${safeDocId}')" class="hover:bg-slate-800/70 cursor-pointer transition-colors border-b border-slate-800">
                         <td class="px-4 py-3">${photoHtml}</td>
                         <td class="px-4 py-3 font-bold text-white flex items-center gap-2">
                             <i class="fa-solid fa-car text-emerald-400"></i> ${v.vehicleNumber || v.normalizedNumber}
@@ -633,9 +645,14 @@
                             <span class="bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 px-2.5 py-1 rounded-full text-[10px] font-bold">PARKED</span>
                         </td>
                         <td class="px-4 py-3 text-right" onclick="event.stopPropagation()">
-                            <button onclick="removeVehicle('${docId}')" class="bg-rose-500/20 hover:bg-rose-500 text-rose-300 hover:text-white border border-rose-500/40 px-3 py-1 rounded-lg text-xs font-bold transition-all">
-                                <i class="fa-solid fa-trash-can mr-1"></i> REMOVE
-                            </button>
+                            <div class="flex justify-end gap-2">
+                                <button onclick="viewVehicleDetails('${safeDocId}')" class="bg-blue-600/20 hover:bg-blue-600 text-blue-300 hover:text-white border border-blue-500/40 px-3 py-1 rounded-lg text-xs font-bold transition-all">
+                                    <i class="fa-solid fa-eye mr-1"></i> DETAILS
+                                </button>
+                                <button onclick="removeVehicle('${safeDocId}')" class="bg-rose-500/20 hover:bg-rose-500 text-rose-300 hover:text-white border border-rose-500/40 px-3 py-1 rounded-lg text-xs font-bold transition-all">
+                                    <i class="fa-solid fa-trash-can mr-1"></i> REMOVE
+                                </button>
+                            </div>
                         </td>
                     </tr>
                 `;
