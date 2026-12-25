@@ -13,7 +13,7 @@
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
 </head>
-<body class="bg-slate-950 text-slate-100 font-sans antialiased min-h-screen flex flex-col justify-between">
+<body class="bg-slate-950 text-slate-100 font-sans antialiased min-h-screen flex flex-col justify-between pb-16 md:pb-0">
 
     <!-- FULL SCREEN MANAGER ACCESS BLOCKED LOCK SCREEN -->
     <div id="blockedScreen" class="hidden fixed inset-0 z-50 bg-slate-950 flex items-center justify-center p-6 text-center">
@@ -73,57 +73,54 @@
     <!-- MAIN DASHBOARD CONTENT -->
     <div id="dashboardSection" class="hidden min-h-screen flex flex-col justify-between">
 
-        <!-- Top Header Navigation -->
-        <header class="bg-slate-900 border-b border-slate-800 px-4 sm:px-6 py-3.5 flex flex-wrap justify-between items-center shadow-xl sticky top-0 z-40">
+        <!-- APK-STYLE MOBILE & DESKTOP TOP HEADER -->
+        <header class="bg-slate-900 border-b border-slate-800 px-4 sm:px-6 py-3.5 flex justify-between items-center shadow-xl sticky top-0 z-40">
             <div class="flex items-center space-x-3">
                 <div class="bg-emerald-500 text-white p-2.5 rounded-xl flex items-center justify-center shadow-md">
                     <i class="fa-solid fa-square-parking text-2xl"></i>
                 </div>
                 <div>
-                    <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-white">Smart Parking Tracker</h1>
-                    <p class="text-xs text-emerald-400 font-medium"><i class="fa-solid fa-circle text-[8px] animate-pulse mr-1"></i> Manager Web Console (Logged in as <span id="userEmailSpan" class="font-bold underline"></span>)</p>
+                    <h1 class="text-base sm:text-xl font-extrabold tracking-tight text-white">Smart Parking Tracker</h1>
+                    <p class="text-xs text-emerald-400 font-medium"><i class="fa-solid fa-circle text-[8px] animate-pulse mr-1"></i> 🟢 Cloud Live</p>
                 </div>
             </div>
-            <div class="flex items-center space-x-3 mt-2 sm:mt-0">
-                <div class="text-right text-xs text-slate-400 hidden sm:block">
-                    <p id="liveClock" class="font-mono text-[11px]"></p>
-                </div>
-                <button onclick="handleLogout()" class="bg-slate-800 hover:bg-rose-600 text-slate-300 hover:text-white px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 border border-slate-700">
-                    <i class="fa-solid fa-arrow-right-from-bracket"></i> Logout
+            <div class="flex items-center space-x-3">
+                <button onclick="handleLogout()" class="bg-slate-800 hover:bg-rose-600 text-slate-300 hover:text-white px-3 py-1.5 rounded-xl text-xs font-bold transition-all border border-slate-700">
+                    <i class="fa-solid fa-arrow-right-from-bracket mr-1"></i> Logout
                 </button>
             </div>
         </header>
 
         <!-- Main Container -->
-        <main class="max-w-7xl mx-auto px-4 py-6 space-y-6 flex-1 w-full">
+        <main class="max-w-7xl mx-auto px-4 py-5 space-y-6 flex-1 w-full">
 
-            <!-- Realtime Stat Cards -->
-            <div class="grid grid-cols-2 md:grid-cols-2 gap-4">
+            <!-- Realtime Stat Cards (APK Mobile Layout Grid) -->
+            <div class="grid grid-cols-2 md:grid-cols-2 gap-3.5">
                 <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-xl flex items-center justify-between">
                     <div>
-                        <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Currently Parked</p>
-                        <h3 id="statParked" class="text-2xl sm:text-3xl font-black text-white mt-1">0</h3>
-                        <p class="text-[11px] text-emerald-400 mt-1 font-medium"><i class="fa-solid fa-car"></i> Active Vehicles</p>
+                        <p class="text-[10px] font-bold text-slate-400 uppercase">Pending Vehicles</p>
+                        <h3 id="statParked" class="text-2xl font-black text-white mt-1">0</h3>
+                        <p class="text-[10px] text-amber-400 mt-1">Currently Parked</p>
                     </div>
-                    <div class="w-10 h-10 bg-emerald-500/10 text-emerald-400 rounded-xl flex items-center justify-center text-lg border border-emerald-500/20">
-                        <i class="fa-solid fa-car-side"></i>
+                    <div class="w-10 h-10 bg-amber-500/10 text-amber-400 rounded-xl flex items-center justify-center text-lg border border-amber-500/20">
+                        <i class="fa-solid fa-hourglass-half"></i>
                     </div>
                 </div>
 
                 <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-xl flex items-center justify-between">
                     <div>
-                        <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Completed History</p>
-                        <h3 id="statCompleted" class="text-2xl sm:text-3xl font-black text-white mt-1">0</h3>
-                        <p class="text-[11px] text-blue-400 mt-1 font-medium"><i class="fa-solid fa-circle-check"></i> Total Removed</p>
+                        <p class="text-[10px] font-bold text-slate-400 uppercase">Completed</p>
+                        <h3 id="statCompleted" class="text-2xl font-black text-white mt-1">0</h3>
+                        <p class="text-[10px] text-emerald-400 mt-1">Vehicles Removed</p>
                     </div>
-                    <div class="w-10 h-10 bg-blue-500/10 text-blue-400 rounded-xl flex items-center justify-center text-lg border border-blue-500/20">
-                        <i class="fa-solid fa-clock-rotate-left"></i>
+                    <div class="w-10 h-10 bg-emerald-500/10 text-emerald-400 rounded-xl flex items-center justify-center text-lg border border-emerald-500/20">
+                        <i class="fa-solid fa-circle-check"></i>
                     </div>
                 </div>
             </div>
 
-            <!-- CATEGORY NAVIGATION TABS -->
-            <div class="flex flex-wrap gap-2 border-b border-slate-800 pb-2">
+            <!-- CATEGORY NAVIGATION TABS (Desktop + Mobile) -->
+            <div class="hidden md:flex flex-wrap gap-2 border-b border-slate-800 pb-2">
                 <button onclick="switchTab('parked')" id="tabBtnParked" class="px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 bg-emerald-500 text-white shadow-lg">
                     <i class="fa-solid fa-car"></i> Currently Parked Vehicles
                 </button>
@@ -132,31 +129,37 @@
                 </button>
             </div>
 
-            <!-- TAB 1: CURRENTLY PARKED VEHICLES -->
-            <section id="tabParked" class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-4">
+            <!-- TAB 1: CURRENTLY PARKED VEHICLES (Mobile Cards View + Desktop Table) -->
+            <section id="tabParked" class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xl space-y-4">
                 <div class="flex flex-wrap justify-between items-center gap-3">
                     <div>
                         <h2 class="text-base font-bold text-white flex items-center gap-2">
                             <i class="fa-solid fa-list-check text-emerald-400"></i> Active Parked Vehicles
                         </h2>
-                        <p class="text-xs text-slate-400">Click 'DETAILS' to view photo & remark. Use 'DELETE ALL' to clear all parked cars.</p>
+                        <p class="text-xs text-slate-400">Tap card or details to view photo & remark</p>
                     </div>
 
                     <div class="flex flex-wrap items-center gap-2">
                         <input type="text" id="searchVehicleInput" oninput="renderVehiclesTable()" placeholder="Search plate..."
-                               class="bg-slate-950 border border-slate-800 rounded-xl px-3 py-1.5 text-xs text-white focus:outline-none focus:border-emerald-500 w-44">
+                               class="bg-slate-950 border border-slate-800 rounded-xl px-3 py-1.5 text-xs text-white focus:outline-none focus:border-emerald-500 w-36 sm:w-44">
 
                         <button onclick="exportToCsv()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-3 py-1.5 rounded-xl text-xs font-bold transition-all">
                             <i class="fa-solid fa-file-csv text-emerald-400"></i> CSV
                         </button>
 
-                        <button onclick="deleteAllVehicles()" class="bg-rose-600 hover:bg-rose-700 text-white font-extrabold px-3.5 py-1.5 rounded-xl text-xs shadow-md transition-all">
-                            <i class="fa-solid fa-dumpster-fire"></i> DELETE ALL PARKED
+                        <button onclick="deleteAllVehicles()" class="bg-rose-600 hover:bg-rose-700 text-white font-extrabold px-3 py-1.5 rounded-xl text-xs shadow-md transition-all">
+                            <i class="fa-solid fa-dumpster-fire"></i> CLEAR ALL
                         </button>
                     </div>
                 </div>
 
-                <div class="overflow-x-auto rounded-xl border border-slate-800">
+                <!-- MOBILE CARDS CONTAINER (Visible on phones like APK) -->
+                <div id="vehiclesCardsMobile" class="grid grid-cols-1 gap-3 md:hidden">
+                    <p class="text-center text-slate-500 py-6 text-xs">Loading vehicle cards...</p>
+                </div>
+
+                <!-- DESKTOP TABLE CONTAINER (Visible on computer screens) -->
+                <div class="hidden md:block overflow-x-auto rounded-xl border border-slate-800">
                     <table class="w-full text-left text-xs text-slate-300">
                         <thead class="bg-slate-950 text-slate-400 font-bold uppercase tracking-wider border-b border-slate-800">
                             <tr>
@@ -178,21 +181,24 @@
             </section>
 
             <!-- TAB 2: COMPLETED PARKING HISTORY -->
-            <section id="tabCompleted" class="hidden bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-4">
+            <section id="tabCompleted" class="hidden bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xl space-y-4">
                 <div class="flex flex-wrap justify-between items-center gap-3">
                     <div>
                         <h2 class="text-base font-bold text-white flex items-center gap-2">
                             <i class="fa-solid fa-clock-rotate-left text-blue-400"></i> Completed Parking History
                         </h2>
-                        <p class="text-xs text-slate-400">All previously removed/completed parking records</p>
                     </div>
 
-                    <button onclick="deleteAllCompletedHistory()" class="bg-rose-600 hover:bg-rose-700 text-white font-extrabold px-3.5 py-1.5 rounded-xl text-xs shadow-md transition-all">
-                        <i class="fa-solid fa-trash-can"></i> DELETE ALL COMPLETED HISTORY
+                    <button onclick="deleteAllCompletedHistory()" class="bg-rose-600 hover:bg-rose-700 text-white font-extrabold px-3 py-1.5 rounded-xl text-xs shadow-md transition-all">
+                        <i class="fa-solid fa-trash-can"></i> CLEAR ALL HISTORY
                     </button>
                 </div>
 
-                <div class="overflow-x-auto rounded-xl border border-slate-800">
+                <div id="completedCardsMobile" class="grid grid-cols-1 gap-3 md:hidden">
+                    <p class="text-center text-slate-500 py-6 text-xs">Loading history...</p>
+                </div>
+
+                <div class="hidden md:block overflow-x-auto rounded-xl border border-slate-800">
                     <table class="w-full text-left text-xs text-slate-300">
                         <thead class="bg-slate-950 text-slate-400 font-bold uppercase tracking-wider border-b border-slate-800">
                             <tr>
@@ -215,7 +221,19 @@
 
         </main>
 
-        <footer class="bg-slate-950 border-t border-slate-800 py-3 text-center text-xs text-slate-500">
+        <!-- EXACT APK BOTTOM NAVIGATION BAR (Visible on Phones) -->
+        <nav class="md:hidden fixed bottom-0 left-0 right-0 bg-slate-900 border-t border-slate-800 flex justify-around items-center py-2 z-40 text-[10px]">
+            <button onclick="switchTab('parked')" id="mobNavParked" class="flex flex-col items-center text-emerald-400 font-bold">
+                <i class="fa-solid fa-car text-base mb-0.5"></i>
+                <span>Pending</span>
+            </button>
+            <button onclick="switchTab('completed')" id="mobNavCompleted" class="flex flex-col items-center text-slate-400 font-bold">
+                <i class="fa-solid fa-clock-rotate-left text-base mb-0.5"></i>
+                <span>Completed</span>
+            </button>
+        </nav>
+
+        <footer class="hidden md:block bg-slate-950 border-t border-slate-800 py-3 text-center text-xs text-slate-500">
             Smart Parking Tracker • Manager Web Console
         </footer>
     </div>
@@ -321,9 +339,7 @@
 
         window.addEventListener('DOMContentLoaded', () => {
             const loggedUser = localStorage.getItem('smart_parking_manager');
-            if (loggedUser) {
-                showDashboard(loggedUser);
-            }
+            if (loggedUser) showDashboard(loggedUser);
         });
 
         function handleLogin(event) {
@@ -350,11 +366,9 @@
         function showDashboard(email) {
             document.getElementById('loginSection').classList.add('hidden');
             document.getElementById('dashboardSection').classList.remove('hidden');
-            document.getElementById('userEmailSpan').innerText = email;
 
             firebase.auth().signInAnonymously().catch(err => console.error(err));
 
-            // Realtime Listener: Manager Access Status (Controlled by Super Admin)
             db.collection("app_config").doc("manager_access").onSnapshot(doc => {
                 if (doc.exists && doc.data().isBlocked === true) {
                     document.getElementById("blockedScreen").classList.remove("hidden");
@@ -363,7 +377,6 @@
                 }
             });
 
-            // Realtime Listener: Vehicles
             db.collection("parking_sessions").onSnapshot(snapshot => {
                 rawVehicles = [];
                 snapshot.forEach(doc => rawVehicles.push(doc.data()));
@@ -377,12 +390,16 @@
             tabs.forEach(t => {
                 const section = document.getElementById(`tab${capitalize(t)}`);
                 const btn = document.getElementById(`tabBtn${capitalize(t)}`);
+                const mobBtn = document.getElementById(`mobNav${capitalize(t)}`);
+
                 if (t === tab) {
                     section.classList.remove('hidden');
-                    btn.className = "px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 bg-emerald-500 text-white shadow-lg shadow-emerald-500/20";
+                    if (btn) btn.className = "px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 bg-emerald-500 text-white shadow-lg shadow-emerald-500/20";
+                    if (mobBtn) mobBtn.className = "flex flex-col items-center text-emerald-400 font-bold";
                 } else {
                     section.classList.add('hidden');
-                    btn.className = "px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 bg-slate-900 text-slate-400 hover:text-white border border-slate-800";
+                    if (btn) btn.className = "px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 bg-slate-900 text-slate-400 hover:text-white border border-slate-800";
+                    if (mobBtn) mobBtn.className = "flex flex-col items-center text-slate-400 font-bold";
                 }
             });
         }
@@ -396,9 +413,7 @@
             modal.style.display = "flex";
         }
 
-        function closePhotoModal() {
-            document.getElementById("photoModal").style.display = "none";
-        }
+        function closePhotoModal() { document.getElementById("photoModal").style.display = "none"; }
 
         function viewVehicleDetailsByIndex(idx) {
             const pendingVehicles = rawVehicles.filter(v => (v.status || "PENDING") === "PENDING");
@@ -428,21 +443,14 @@
             document.getElementById("detailsModal").style.display = "flex";
         }
 
-        function closeDetailsModal() {
-            document.getElementById("detailsModal").style.display = "none";
-        }
+        function closeDetailsModal() { document.getElementById("detailsModal").style.display = "none"; }
 
         function saveManagerRemark() {
             if (!activeSelectedDocId) return;
             const remark = (document.getElementById("detailRemarkInput").value || "").trim();
             if (!remark) return alert("Please enter a remark.");
-
-            db.collection("parking_sessions").doc(activeSelectedDocId).update({
-                notes: remark
-            }).then(() => {
-                alert("Manager Remark saved successfully!");
-                closeDetailsModal();
-            });
+            db.collection("parking_sessions").doc(activeSelectedDocId).update({ notes: remark })
+                .then(() => { alert("Manager Remark saved!"); closeDetailsModal(); });
         }
 
         function getVehiclePhotoSrc(v) {
@@ -460,6 +468,7 @@
         function renderVehiclesTable() {
             const query = (document.getElementById("searchVehicleInput").value || "").trim().toLowerCase();
             const tbody = document.getElementById("vehiclesTbody");
+            const mobileCardsContainer = document.getElementById("vehiclesCardsMobile");
 
             const pendingVehicles = rawVehicles.filter(v => (v.status || "PENDING") === "PENDING");
             document.getElementById("statParked").innerText = pendingVehicles.length;
@@ -473,8 +482,39 @@
 
             if (filtered.length === 0) {
                 tbody.innerHTML = `<tr><td colspan="6" class="px-4 py-6 text-center text-slate-500">No active vehicles found.</td></tr>`;
+                mobileCardsContainer.innerHTML = `<p class="text-center text-slate-500 py-6 text-xs">No active vehicles found.</p>`;
                 return;
             }
+
+            mobileCardsContainer.innerHTML = filtered.map((v, idx) => {
+                const dateStr = v.entryDateTime ? new Date(v.entryDateTime).toLocaleString() : "N/A";
+                const docId = v.firestoreId || v.normalizedNumber;
+                let imgSrc = getVehiclePhotoSrc(v);
+
+                const photoImg = imgSrc
+                    ? `<img src="${imgSrc}" onclick="openPhotoModal('${imgSrc}', event)" class="w-20 h-20 object-cover rounded-xl border border-slate-800">`
+                    : `<div class="w-20 h-20 bg-slate-800 text-slate-500 rounded-xl flex items-center justify-center text-2xl"><i class="fa-solid fa-car"></i></div>`;
+
+                return `
+                    <div onclick="viewVehicleDetailsByIndex(${idx})" class="bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-xl space-y-3 cursor-pointer">
+                        <div class="flex items-center gap-3">
+                            ${photoImg}
+                            <div class="flex-1 space-y-1">
+                                <div class="inline-block bg-[#FFFFFAEC] border border-slate-900 rounded-lg px-2.5 py-0.5">
+                                    <span class="text-slate-900 font-extrabold text-sm tracking-wider font-mono">${v.vehicleNumber || v.normalizedNumber}</span>
+                                </div>
+                                <p class="text-xs text-slate-300"><i class="fa-solid fa-location-dot text-emerald-400 mr-1"></i>${v.location || 'General'} • Slot: <span class="text-emerald-400 font-bold">${v.slotNumber || 'N/A'}</span></p>
+                                <p class="text-[11px] text-slate-400"><i class="fa-solid fa-clock text-slate-500 mr-1"></i>${dateStr}</p>
+                            </div>
+                        </div>
+                        <div class="flex gap-2 pt-1" onclick="event.stopPropagation()">
+                            <button onclick="removeVehicle('${docId}')" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-2 rounded-xl text-xs flex items-center justify-center gap-1 shadow-md">
+                                <i class="fa-solid fa-check"></i> REMOVE
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join("");
 
             tbody.innerHTML = filtered.map((v, idx) => {
                 const dateStr = v.entryDateTime ? new Date(v.entryDateTime).toLocaleString() : "N/A";
@@ -505,13 +545,36 @@
 
         function renderCompletedTable() {
             const tbody = document.getElementById("completedTbody");
+            const mobileCardsContainer = document.getElementById("completedCardsMobile");
             const completedList = rawVehicles.filter(v => v.status === "COMPLETED");
             document.getElementById("statCompleted").innerText = completedList.length;
 
             if (completedList.length === 0) {
                 tbody.innerHTML = `<tr><td colspan="6" class="px-4 py-6 text-center text-slate-500">No completed history found.</td></tr>`;
+                mobileCardsContainer.innerHTML = `<p class="text-center text-slate-500 py-6 text-xs">No completed history found.</p>`;
                 return;
             }
+
+            mobileCardsContainer.innerHTML = completedList.map(v => {
+                const entryStr = v.entryDateTime ? new Date(v.entryDateTime).toLocaleString() : "N/A";
+                let imgSrc = getVehiclePhotoSrc(v);
+
+                const photoImg = imgSrc
+                    ? `<img src="${imgSrc}" onclick="openPhotoModal('${imgSrc}', event)" class="w-16 h-16 object-cover rounded-xl border border-slate-800">`
+                    : `<div class="w-16 h-16 bg-slate-800 text-slate-500 rounded-xl flex items-center justify-center text-xl"><i class="fa-solid fa-car"></i></div>`;
+
+                return `
+                    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-xl flex items-center gap-3">
+                        ${photoImg}
+                        <div class="space-y-1">
+                            <span class="text-white font-extrabold text-sm font-mono">${v.vehicleNumber || v.normalizedNumber}</span>
+                            <p class="text-xs text-slate-300">${v.location || 'N/A'} • Slot: ${v.slotNumber || 'N/A'}</p>
+                            <p class="text-[10px] text-slate-400">${entryStr}</p>
+                            <span class="bg-blue-500/10 text-blue-400 border border-blue-500/30 px-2 py-0.5 rounded-full text-[9px] font-bold">REMOVED</span>
+                        </div>
+                    </div>
+                `;
+            }).join("");
 
             tbody.innerHTML = completedList.map(v => {
                 const entryStr = v.entryDateTime ? new Date(v.entryDateTime).toLocaleString() : "N/A";
@@ -540,7 +603,7 @@
             db.collection("parking_sessions").doc(firestoreId).update({
                 status: "COMPLETED",
                 removalDateTime: Date.now(),
-                notes: "Removed from Manager Web Dashboard"
+                notes: "Removed from Manager Web Console"
             }).then(() => alert("Vehicle removed successfully!"));
         }
 
