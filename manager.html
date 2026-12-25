@@ -11,30 +11,35 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- FontAwesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <!-- Firebase SDKs -->
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    </style>
 </head>
-<body class="bg-slate-950 text-slate-100 font-sans antialiased min-h-screen flex flex-col justify-between pb-16 md:pb-0">
+<body class="bg-[#0b1329] text-slate-100 antialiased min-h-screen flex flex-col md:flex-row pb-16 md:pb-0">
 
     <!-- FULL SCREEN MANAGER ACCESS BLOCKED LOCK SCREEN -->
-    <div id="blockedScreen" class="hidden fixed inset-0 z-50 bg-slate-950 flex items-center justify-center p-6 text-center">
-        <div class="max-w-md w-full bg-slate-900 border border-rose-500/40 rounded-3xl p-8 shadow-2xl space-y-5">
-            <div class="inline-flex items-center justify-center w-20 h-20 bg-rose-500/10 text-rose-500 rounded-2xl border border-rose-500/30 animate-pulse">
+    <div id="blockedScreen" class="hidden fixed inset-0 z-50 bg-[#0b1329] flex items-center justify-center p-6 text-center">
+        <div class="max-w-md w-full bg-[#131c38] border border-rose-500/40 rounded-3xl p-8 shadow-2xl space-y-5">
+            <div class="inline-flex items-center justify-center w-20 h-20 bg-rose-500/10 text-rose-500 rounded-3xl border border-rose-500/30 animate-pulse">
                 <i class="fa-solid fa-user-lock text-4xl"></i>
             </div>
             <h2 class="text-2xl font-black text-rose-500 tracking-tight">ACCESS BLOCKED BY SUPER ADMIN</h2>
             <p class="text-xs text-slate-300 leading-relaxed">Your Manager Web Dashboard access has been temporarily disabled by the Super Admin. Please contact the administrator to restore your access.</p>
-            <div class="bg-rose-500/10 border border-rose-500/20 text-rose-400 font-mono text-[11px] p-3 rounded-xl">
+            <div class="bg-rose-500/10 border border-rose-500/20 text-rose-400 font-mono text-[11px] p-3 rounded-2xl">
                 Status: Manager Web Access Restricted
             </div>
         </div>
     </div>
 
     <!-- LOGIN SCREEN -->
-    <div id="loginSection" class="min-h-screen flex items-center justify-center px-4 py-8 bg-slate-950">
-        <div class="max-w-md w-full bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-8 shadow-2xl space-y-6">
+    <div id="loginSection" class="fixed inset-0 z-50 flex items-center justify-center px-4 py-8 bg-[#0b1329]">
+        <div class="max-w-md w-full bg-[#131c38] border border-slate-800 rounded-3xl p-6 sm:p-8 shadow-2xl space-y-6">
             <div class="text-center space-y-2">
                 <div class="inline-flex items-center justify-center w-16 h-16 bg-emerald-500/10 text-emerald-400 rounded-2xl mb-2 border border-emerald-500/20">
                     <i class="fa-solid fa-square-parking text-3xl"></i>
@@ -48,7 +53,7 @@
                     <label class="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-2">Login Email</label>
                     <div class="relative">
                         <input type="email" id="loginEmail" required placeholder="manager@smartparking.com"
-                               class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-emerald-500 pl-10">
+                               class="w-full bg-[#0b1329] border border-slate-800 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-emerald-500 pl-10">
                         <i class="fa-solid fa-envelope absolute left-3.5 top-3.5 text-slate-500 text-sm"></i>
                     </div>
                 </div>
@@ -57,7 +62,7 @@
                     <label class="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-2">Password</label>
                     <div class="relative">
                         <input type="password" id="loginPassword" required placeholder="••••••••"
-                               class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-emerald-500 pl-10 pr-10">
+                               class="w-full bg-[#0b1329] border border-slate-800 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-emerald-500 pl-10 pr-10">
                         <i class="fa-solid fa-lock absolute left-3.5 top-3.5 text-slate-500 text-sm"></i>
                         <button type="button" onclick="togglePasswordVisibility('loginPassword', 'eyeIcon')" class="absolute right-3.5 top-3.5 text-slate-500 hover:text-white focus:outline-none">
                             <i id="eyeIcon" class="fa-solid fa-eye text-sm"></i>
@@ -77,206 +82,277 @@
     </div>
 
     <!-- MAIN DASHBOARD CONTENT -->
-    <div id="dashboardSection" class="hidden min-h-screen flex flex-col justify-between">
+    <div id="dashboardSection" class="hidden min-h-screen w-full flex flex-col md:flex-row">
 
-        <!-- APK-STYLE MOBILE & DESKTOP TOP HEADER -->
-        <header class="bg-slate-900 border-b border-slate-800 px-4 sm:px-6 py-3.5 flex justify-between items-center shadow-xl sticky top-0 z-40">
+        <!-- DESKTOP LEFT SIDEBAR NAVIGATION -->
+        <aside class="hidden md:flex flex-col w-64 bg-[#131c38] border-r border-slate-800/80 p-5 space-y-8 shrink-0">
             <div class="flex items-center space-x-3">
-                <div class="bg-emerald-500 text-white p-2.5 rounded-xl flex items-center justify-center shadow-md">
+                <div class="bg-emerald-500 text-white p-2.5 rounded-2xl flex items-center justify-center shadow-md">
                     <i class="fa-solid fa-square-parking text-2xl"></i>
                 </div>
                 <div>
-                    <h1 class="text-base sm:text-xl font-extrabold tracking-tight text-white">Smart Parking Tracker</h1>
-                    <p class="text-xs text-emerald-400 font-medium"><i class="fa-solid fa-circle text-[8px] animate-pulse mr-1"></i> 🟢 Cloud Live</p>
-                </div>
-            </div>
-            <div class="flex items-center space-x-3">
-                <button onclick="handleLogout()" class="bg-slate-800 hover:bg-rose-600 text-slate-300 hover:text-white px-3 py-1.5 rounded-xl text-xs font-bold transition-all border border-slate-700">
-                    <i class="fa-solid fa-arrow-right-from-bracket mr-1"></i> Logout
-                </button>
-            </div>
-        </header>
-
-        <!-- Main Container -->
-        <main class="max-w-7xl mx-auto px-4 py-5 space-y-6 flex-1 w-full">
-
-            <!-- Realtime Stat Cards Grid -->
-            <div class="grid grid-cols-3 gap-3">
-                <div onclick="switchTab('parked')" class="bg-slate-900 border border-slate-800 hover:border-amber-500/50 rounded-2xl p-3.5 shadow-xl flex items-center justify-between cursor-pointer transition-all">
-                    <div>
-                        <p class="text-[10px] font-bold text-slate-400 uppercase">Pending</p>
-                        <h3 id="statParked" class="text-2xl font-black text-white mt-0.5">0</h3>
-                        <p class="text-[10px] text-amber-400 mt-0.5 font-medium">Currently Parked</p>
-                    </div>
-                    <div class="w-9 h-9 bg-amber-500/10 text-amber-400 rounded-xl flex items-center justify-center text-base border border-amber-500/20">
-                        <i class="fa-solid fa-hourglass-half"></i>
-                    </div>
-                </div>
-
-                <div onclick="switchTab('overdue')" class="bg-slate-900 border border-amber-500/30 hover:border-amber-500 rounded-2xl p-3.5 shadow-xl flex items-center justify-between cursor-pointer transition-all">
-                    <div>
-                        <p class="text-[10px] font-bold text-amber-400 uppercase">Overdue (>10 Days)</p>
-                        <h3 id="statOverdue" class="text-2xl font-black text-amber-400 mt-0.5">0</h3>
-                        <p class="text-[10px] text-rose-400 mt-0.5 font-medium">Attention Required</p>
-                    </div>
-                    <div class="w-9 h-9 bg-rose-500/10 text-rose-400 rounded-xl flex items-center justify-center text-base border border-rose-500/20 animate-pulse">
-                        <i class="fa-solid fa-triangle-exclamation"></i>
-                    </div>
-                </div>
-
-                <div onclick="switchTab('completed')" class="bg-slate-900 border border-slate-800 hover:border-emerald-500/50 rounded-2xl p-3.5 shadow-xl flex items-center justify-between cursor-pointer transition-all">
-                    <div>
-                        <p class="text-[10px] font-bold text-slate-400 uppercase">Completed</p>
-                        <h3 id="statCompleted" class="text-2xl font-black text-white mt-0.5">0</h3>
-                        <p class="text-[10px] text-emerald-400 mt-0.5 font-medium">Vehicles Removed</p>
-                    </div>
-                    <div class="w-9 h-9 bg-emerald-500/10 text-emerald-400 rounded-xl flex items-center justify-center text-base border border-emerald-500/20">
-                        <i class="fa-solid fa-circle-check"></i>
-                    </div>
+                    <h1 class="text-base font-extrabold text-white leading-tight">Smart Parking Tracker</h1>
                 </div>
             </div>
 
-            <!-- CATEGORY NAVIGATION TABS (Desktop + Mobile) -->
-            <div class="hidden md:flex flex-wrap gap-2 border-b border-slate-800 pb-2">
-                <button onclick="switchTab('parked')" id="tabBtnParked" class="px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 bg-emerald-500 text-white shadow-lg">
-                    <i class="fa-solid fa-car"></i> Currently Parked
+            <nav class="space-y-1.5 flex-1">
+                <button onclick="switchTab('parked')" id="sideNavParked" class="w-full flex items-center space-x-3 px-4 py-3 rounded-2xl text-xs font-bold transition-all bg-emerald-600 text-white shadow-lg shadow-emerald-600/30">
+                    <i class="fa-solid fa-car text-base"></i>
+                    <span>Currently Parked</span>
                 </button>
-                <button onclick="switchTab('overdue')" id="tabBtnOverdue" class="px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 bg-slate-900 text-amber-400 hover:text-white border border-slate-800">
-                    <i class="fa-solid fa-triangle-exclamation text-amber-400"></i> Overdue (>10 Days)
+
+                <button onclick="switchTab('overdue')" id="sideNavOverdue" class="w-full flex items-center justify-between px-4 py-3 rounded-2xl text-xs font-bold transition-all text-amber-400 hover:bg-slate-800/50">
+                    <div class="flex items-center space-x-3">
+                        <i class="fa-solid fa-triangle-exclamation text-base"></i>
+                        <span>Overdue Alerts</span>
+                    </div>
+                    <span id="sideNavOverdueBadge" class="bg-amber-500/20 text-amber-400 border border-amber-500/30 px-2 py-0.5 rounded-full text-[10px] font-extrabold">0</span>
                 </button>
-                <button onclick="switchTab('completed')" id="tabBtnCompleted" class="px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 bg-slate-900 text-slate-400 hover:text-white border border-slate-800">
-                    <i class="fa-solid fa-clock-rotate-left"></i> Completed History
+
+                <button onclick="switchTab('completed')" id="sideNavCompleted" class="w-full flex items-center space-x-3 px-4 py-3 rounded-2xl text-xs font-bold transition-all text-slate-400 hover:text-white hover:bg-slate-800/50">
+                    <i class="fa-solid fa-clock-rotate-left text-base"></i>
+                    <span>History</span>
                 </button>
+            </nav>
+
+            <div class="bg-[#0b1329] border border-slate-800 rounded-2xl p-3 flex items-center justify-between">
+                <div class="flex items-center space-x-2.5">
+                    <div class="w-8 h-8 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-bold text-xs">
+                        <i class="fa-solid fa-user"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs font-bold text-white">Manager</p>
+                        <p class="text-[10px] text-emerald-400 font-semibold">Web Console</p>
+                    </div>
+                </div>
             </div>
+        </aside>
 
-            <!-- TAB 1: CURRENTLY PARKED VEHICLES -->
-            <section id="tabParked" class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xl space-y-4">
-                <div class="flex flex-wrap justify-between items-center gap-3">
-                    <div>
-                        <h2 class="text-base font-bold text-white flex items-center gap-2">
-                            <i class="fa-solid fa-list-check text-emerald-400"></i> Active Parked Vehicles
-                        </h2>
-                        <p class="text-xs text-slate-400">Tap card to view photo & manager remark</p>
+        <!-- MAIN CONTENT AREA -->
+        <div class="flex-1 flex flex-col min-w-0 overflow-y-auto">
+
+            <!-- TOP HEADER -->
+            <header class="bg-[#131c38] border-b border-slate-800/80 px-4 sm:px-8 py-4 flex flex-wrap justify-between items-center shadow-lg sticky top-0 z-30">
+                <div class="space-y-0.5">
+                    <h1 class="text-xl sm:text-2xl font-black text-white tracking-tight">Smart Parking Tracker</h1>
+                    <p class="text-xs text-emerald-400 font-semibold flex items-center gap-2">
+                        <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
+                            <i class="fa-solid fa-circle text-[6px] animate-pulse mr-1"></i> Cloud Live
+                        </span>
+                        <span class="text-slate-400 font-mono text-[11px]">Synced • Realtime</span>
+                    </p>
+                </div>
+
+                <div class="flex items-center space-x-3 mt-2 sm:mt-0">
+                    <div class="bg-[#0b1329] border border-slate-800 px-3.5 py-1.5 rounded-xl text-xs font-mono text-slate-300 hidden sm:flex items-center gap-1.5">
+                        <i class="fa-regular fa-clock text-slate-400"></i>
+                        <span id="liveClock">00:00:00 AM</span>
                     </div>
-
-                    <div class="flex flex-wrap items-center gap-2">
-                        <input type="text" id="searchVehicleInput" oninput="renderVehiclesTable()" placeholder="Search plate..."
-                               class="bg-slate-950 border border-slate-800 rounded-xl px-3 py-1.5 text-xs text-white focus:outline-none focus:border-emerald-500 w-36 sm:w-44">
-
-                        <button onclick="exportToCsv()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-3 py-1.5 rounded-xl text-xs font-bold transition-all">
-                            <i class="fa-solid fa-file-csv text-emerald-400"></i> CSV
-                        </button>
-
-                        <button onclick="deleteAllVehicles()" class="bg-rose-600 hover:bg-rose-700 text-white font-extrabold px-3 py-1.5 rounded-xl text-xs shadow-md transition-all">
-                            <i class="fa-solid fa-dumpster-fire"></i> CLEAR ALL
-                        </button>
-                    </div>
-                </div>
-
-                <div id="vehiclesCardsMobile" class="grid grid-cols-1 gap-3 md:hidden">
-                    <p class="text-center text-slate-500 py-6 text-xs">Loading vehicle cards...</p>
-                </div>
-
-                <div class="hidden md:block overflow-x-auto rounded-xl border border-slate-800">
-                    <table class="w-full text-left text-xs text-slate-300">
-                        <thead class="bg-slate-950 text-slate-400 font-bold uppercase tracking-wider border-b border-slate-800">
-                            <tr>
-                                <th class="px-3 py-2.5">Photo</th>
-                                <th class="px-3 py-2.5">Vehicle Plate</th>
-                                <th class="px-3 py-2.5">Location & Slot</th>
-                                <th class="px-3 py-2.5">Entry Time</th>
-                                <th class="px-3 py-2.5">Status</th>
-                                <th class="px-3 py-2.5 text-right">Action</th>
-                            </tr>
-                        </thead>
-                        <tbody id="vehiclesTbody" class="divide-y divide-slate-800 font-medium">
-                            <tr>
-                                <td colspan="6" class="px-4 py-6 text-center text-slate-500">Loading live vehicle records...</td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-            </section>
-
-            <!-- TAB 1B: OVERDUE VEHICLES (> 10 DAYS) CATEGORY -->
-            <section id="tabOverdue" class="hidden bg-slate-900 border border-amber-500/30 rounded-2xl p-4 sm:p-5 shadow-xl space-y-4">
-                <div class="flex flex-wrap justify-between items-center gap-3">
-                    <div>
-                        <h2 class="text-base font-bold text-amber-400 flex items-center gap-2">
-                            <i class="fa-solid fa-triangle-exclamation text-amber-400"></i> Overdue Vehicles (>10 Days Parked)
-                        </h2>
-                        <p class="text-xs text-slate-400">Tap card to view photo & manager remark</p>
-                    </div>
-                </div>
-
-                <div id="overdueCardsMobile" class="grid grid-cols-1 gap-3 md:hidden">
-                    <p class="text-center text-slate-500 py-6 text-xs">Loading overdue vehicles...</p>
-                </div>
-
-                <div class="hidden md:block overflow-x-auto rounded-xl border border-slate-800">
-                    <table class="w-full text-left text-xs text-slate-300">
-                        <thead class="bg-slate-950 text-slate-400 font-bold uppercase tracking-wider border-b border-slate-800">
-                            <tr>
-                                <th class="px-3 py-2.5">Photo</th>
-                                <th class="px-3 py-2.5">Vehicle Plate</th>
-                                <th class="px-3 py-2.5">Location & Slot</th>
-                                <th class="px-3 py-2.5">Entry Time</th>
-                                <th class="px-3 py-2.5">Duration</th>
-                                <th class="px-3 py-2.5 text-right">Action</th>
-                            </tr>
-                        </thead>
-                        <tbody id="overdueTbody" class="divide-y divide-slate-800 font-medium">
-                            <tr>
-                                <td colspan="6" class="px-4 py-6 text-center text-slate-500">No overdue vehicles.</td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-            </section>
-
-            <!-- TAB 2: COMPLETED PARKING HISTORY -->
-            <section id="tabCompleted" class="hidden bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xl space-y-4">
-                <div class="flex flex-wrap justify-between items-center gap-3">
-                    <div>
-                        <h2 class="text-base font-bold text-white flex items-center gap-2">
-                            <i class="fa-solid fa-clock-rotate-left text-blue-400"></i> Completed Parking History
-                        </h2>
-                    </div>
-
-                    <button onclick="deleteAllCompletedHistory()" class="bg-rose-600 hover:bg-rose-700 text-white font-extrabold px-3 py-1.5 rounded-xl text-xs shadow-md transition-all">
-                        <i class="fa-solid fa-trash-can"></i> CLEAR ALL HISTORY
+                    <button onclick="location.reload()" title="Refresh Page" class="bg-[#0b1329] hover:bg-slate-800 border border-slate-800 text-slate-300 p-2 rounded-xl transition-all">
+                        <i class="fa-solid fa-arrows-rotate text-sm"></i>
+                    </button>
+                    <button onclick="handleLogout()" class="bg-slate-800 hover:bg-rose-600 text-slate-300 hover:text-white px-3.5 py-2 rounded-xl text-xs font-bold transition-all border border-slate-700 flex items-center gap-1.5">
+                        <i class="fa-solid fa-arrow-right-from-bracket"></i> Logout
                     </button>
                 </div>
+            </header>
 
-                <div id="completedCardsMobile" class="grid grid-cols-1 gap-3 md:hidden">
-                    <p class="text-center text-slate-500 py-6 text-xs">Loading history...</p>
+            <!-- MAIN CONTAINER BODY -->
+            <main class="p-4 sm:p-8 space-y-6 flex-1 max-w-7xl mx-auto w-full">
+
+                <!-- 3 VIBRANT GRADIENT METRIC CARDS FOR MANAGER -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <!-- CARD 1: PENDING -->
+                    <div onclick="switchTab('parked')" class="bg-gradient-to-br from-[#0284c7] to-[#38bdf8] rounded-3xl p-5 text-white shadow-xl shadow-sky-500/10 cursor-pointer hover:scale-[1.02] transition-transform relative overflow-hidden">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <p class="text-[10px] font-extrabold uppercase tracking-wider text-sky-100">Pending</p>
+                                <h3 id="statParked" class="text-3xl font-black mt-1">0</h3>
+                                <p class="text-[11px] font-bold text-sky-100 mt-1">Currently Parked</p>
+                            </div>
+                            <div class="w-10 h-10 bg-white/20 rounded-2xl flex items-center justify-center text-xl backdrop-blur-md">
+                                <i class="fa-solid fa-car-side"></i>
+                            </div>
+                        </div>
+                        <div class="mt-4 pt-3 border-t border-white/20 flex justify-between items-center text-[10px] font-bold text-sky-100">
+                            <span>Active Vehicles</span>
+                            <span class="bg-white/20 px-2 py-0.5 rounded-full font-mono">Live</span>
+                        </div>
+                    </div>
+
+                    <!-- CARD 2: OVERDUE (>10 DAYS) -->
+                    <div onclick="switchTab('overdue')" class="bg-gradient-to-br from-[#f97316] to-[#ef4444] rounded-3xl p-5 text-white shadow-xl shadow-orange-500/10 cursor-pointer hover:scale-[1.02] transition-transform relative overflow-hidden">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <p class="text-[10px] font-extrabold uppercase tracking-wider text-orange-100">Overdue (>10d)</p>
+                                <h3 id="statOverdue" class="text-3xl font-black mt-1">0</h3>
+                                <p class="text-[11px] font-bold text-orange-100 mt-1">Attention Required</p>
+                            </div>
+                            <div class="w-10 h-10 bg-white/20 rounded-2xl flex items-center justify-center text-xl backdrop-blur-md animate-bounce">
+                                <i class="fa-solid fa-triangle-exclamation"></i>
+                            </div>
+                        </div>
+                        <div class="mt-4 pt-3 border-t border-white/20 flex justify-between items-center text-[10px] font-bold text-orange-100">
+                            <span>Requires Immediate Review</span>
+                            <span class="bg-white/20 px-2 py-0.5 rounded-full font-mono">⚠️ Alert</span>
+                        </div>
+                    </div>
+
+                    <!-- CARD 3: COMPLETED -->
+                    <div onclick="switchTab('completed')" class="bg-gradient-to-br from-[#10b981] to-[#34d399] rounded-3xl p-5 text-white shadow-xl shadow-emerald-500/10 cursor-pointer hover:scale-[1.02] transition-transform relative overflow-hidden">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <p class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-100">Completed</p>
+                                <h3 id="statCompleted" class="text-3xl font-black mt-1">0</h3>
+                                <p class="text-[11px] font-bold text-emerald-100 mt-1">Vehicles Removed</p>
+                            </div>
+                            <div class="w-10 h-10 bg-white/20 rounded-2xl flex items-center justify-center text-xl backdrop-blur-md">
+                                <i class="fa-solid fa-circle-check"></i>
+                            </div>
+                        </div>
+                        <div class="mt-4 pt-3 border-t border-white/20 flex justify-between items-center text-[10px] font-bold text-emerald-100">
+                            <span>Total History</span>
+                            <span class="bg-white/20 px-2 py-0.5 rounded-full font-mono">Saved</span>
+                        </div>
+                    </div>
                 </div>
 
-                <div class="hidden md:block overflow-x-auto rounded-xl border border-slate-800">
-                    <table class="w-full text-left text-xs text-slate-300">
-                        <thead class="bg-slate-950 text-slate-400 font-bold uppercase tracking-wider border-b border-slate-800">
-                            <tr>
-                                <th class="px-3 py-2.5">Photo</th>
-                                <th class="px-3 py-2.5">Vehicle Plate</th>
-                                <th class="px-3 py-2.5">Location & Slot</th>
-                                <th class="px-3 py-2.5">Entry Time</th>
-                                <th class="px-3 py-2.5">Removal Time</th>
-                                <th class="px-3 py-2.5">Status</th>
-                            </tr>
-                        </thead>
-                        <tbody id="completedTbody" class="divide-y divide-slate-800 font-medium">
-                            <tr>
-                                <td colspan="6" class="px-4 py-6 text-center text-slate-500">No completed history found.</td>
-                            </tr>
-                        </tbody>
-                    </table>
+                <!-- MOBILE HORIZONTAL SCROLL TABS -->
+                <div class="flex md:hidden space-x-2 overflow-x-auto pb-1">
+                    <button onclick="switchTab('parked')" id="mobTabParked" class="px-4 py-2 rounded-2xl text-xs font-bold whitespace-nowrap transition-all bg-emerald-600 text-white shadow-lg">Currently Parked</button>
+                    <button onclick="switchTab('overdue')" id="mobTabOverdue" class="px-4 py-2 rounded-2xl text-xs font-bold whitespace-nowrap transition-all bg-[#131c38] text-amber-400 border border-slate-800">Overdue (<span id="mobOverdueCount">0</span>)</button>
+                    <button onclick="switchTab('completed')" id="mobTabCompleted" class="px-4 py-2 rounded-2xl text-xs font-bold whitespace-nowrap transition-all bg-[#131c38] text-slate-400 border border-slate-800">Completed</button>
                 </div>
-            </section>
 
-        </main>
+                <!-- TAB 1: CURRENTLY PARKED VEHICLES -->
+                <section id="tabParked" class="bg-[#131c38] border border-slate-800/80 rounded-3xl p-5 shadow-xl space-y-4">
+                    <div class="flex flex-wrap justify-between items-center gap-3">
+                        <div>
+                            <h2 class="text-base font-bold text-white flex items-center gap-2">
+                                <i class="fa-solid fa-list-check text-sky-400"></i> Active Parked Vehicles
+                            </h2>
+                            <p class="text-xs text-slate-400">Tap card to view photo & manager remark</p>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-2">
+                            <input type="text" id="searchVehicleInput" oninput="renderVehiclesTable()" placeholder="Search plate..."
+                                   class="bg-[#0b1329] border border-slate-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-sky-500 w-36 sm:w-48">
+
+                            <button onclick="exportToCsv()" class="bg-[#0b1329] hover:bg-slate-800 text-slate-200 border border-slate-700 px-3.5 py-2 rounded-xl text-xs font-bold transition-all">
+                                <i class="fa-solid fa-file-csv text-emerald-400"></i> CSV
+                            </button>
+
+                            <button onclick="deleteAllVehicles()" class="bg-rose-600 hover:bg-rose-700 text-white font-extrabold px-4 py-2 rounded-xl text-xs shadow-md transition-all">
+                                <i class="fa-solid fa-dumpster-fire"></i> CLEAR ALL
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="vehiclesCardsMobile" class="grid grid-cols-1 gap-3 md:hidden">
+                        <p class="text-center text-slate-500 py-6 text-xs">Loading vehicle cards...</p>
+                    </div>
+
+                    <div class="hidden md:block overflow-x-auto rounded-2xl border border-slate-800">
+                        <table class="w-full text-left text-xs text-slate-300">
+                            <thead class="bg-[#0b1329] text-slate-400 font-bold uppercase tracking-wider border-b border-slate-800">
+                                <tr>
+                                    <th class="px-4 py-3">Photo</th>
+                                    <th class="px-4 py-3">Vehicle Plate</th>
+                                    <th class="px-4 py-3">Location & Slot</th>
+                                    <th class="px-4 py-3">Entry Time</th>
+                                    <th class="px-4 py-3">Status</th>
+                                    <th class="px-4 py-3 text-right">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="vehiclesTbody" class="divide-y divide-slate-800 font-medium">
+                                <tr>
+                                    <td colspan="6" class="px-4 py-6 text-center text-slate-500">Loading live vehicle records...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- TAB 1B: OVERDUE VEHICLES CATEGORY -->
+                <section id="tabOverdue" class="hidden bg-[#131c38] border border-amber-500/30 rounded-3xl p-5 shadow-xl space-y-4">
+                    <div class="flex flex-wrap justify-between items-center gap-3">
+                        <div>
+                            <h2 class="text-base font-bold text-amber-400 flex items-center gap-2">
+                                <i class="fa-solid fa-triangle-exclamation text-amber-400"></i> Overdue Vehicles (>10 Days Parked)
+                            </h2>
+                            <p class="text-xs text-slate-400">Tap card to view photo & manager remark</p>
+                        </div>
+                    </div>
+
+                    <div id="overdueCardsMobile" class="grid grid-cols-1 gap-3 md:hidden">
+                        <p class="text-center text-slate-500 py-6 text-xs">Loading overdue vehicles...</p>
+                    </div>
+
+                    <div class="hidden md:block overflow-x-auto rounded-2xl border border-slate-800">
+                        <table class="w-full text-left text-xs text-slate-300">
+                            <thead class="bg-[#0b1329] text-slate-400 font-bold uppercase tracking-wider border-b border-slate-800">
+                                <tr>
+                                    <th class="px-4 py-3">Photo</th>
+                                    <th class="px-4 py-3">Vehicle Plate</th>
+                                    <th class="px-4 py-3">Location & Slot</th>
+                                    <th class="px-4 py-3">Entry Time</th>
+                                    <th class="px-4 py-3">Duration</th>
+                                    <th class="px-4 py-3 text-right">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="overdueTbody" class="divide-y divide-slate-800 font-medium">
+                                <tr>
+                                    <td colspan="6" class="px-4 py-6 text-center text-slate-500">No overdue vehicles.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- TAB 2: COMPLETED PARKING HISTORY -->
+                <section id="tabCompleted" class="hidden bg-[#131c38] border border-slate-800/80 rounded-3xl p-5 shadow-xl space-y-4">
+                    <div class="flex flex-wrap justify-between items-center gap-3">
+                        <div>
+                            <h2 class="text-base font-bold text-white flex items-center gap-2">
+                                <i class="fa-solid fa-clock-rotate-left text-emerald-400"></i> Completed Parking History
+                            </h2>
+                        </div>
+
+                        <button onclick="deleteAllCompletedHistory()" class="bg-rose-600 hover:bg-rose-700 text-white font-extrabold px-4 py-2 rounded-xl text-xs shadow-md transition-all">
+                            <i class="fa-solid fa-trash-can"></i> CLEAR ALL HISTORY
+                        </button>
+                    </div>
+
+                    <div id="completedCardsMobile" class="grid grid-cols-1 gap-3 md:hidden">
+                        <p class="text-center text-slate-500 py-6 text-xs">Loading history...</p>
+                    </div>
+
+                    <div class="hidden md:block overflow-x-auto rounded-2xl border border-slate-800">
+                        <table class="w-full text-left text-xs text-slate-300">
+                            <thead class="bg-[#0b1329] text-slate-400 font-bold uppercase tracking-wider border-b border-slate-800">
+                                <tr>
+                                    <th class="px-4 py-3">Photo</th>
+                                    <th class="px-4 py-3">Vehicle Plate</th>
+                                    <th class="px-4 py-3">Location & Slot</th>
+                                    <th class="px-4 py-3">Entry Time</th>
+                                    <th class="px-4 py-3">Removal Time</th>
+                                    <th class="px-4 py-3">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="completedTbody" class="divide-y divide-slate-800 font-medium">
+                                <tr>
+                                    <td colspan="6" class="px-4 py-6 text-center text-slate-500">No completed history found.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+            </main>
+        </div>
 
         <!-- EXACT APK BOTTOM NAVIGATION BAR (Visible on Phones) -->
-        <nav class="md:hidden fixed bottom-0 left-0 right-0 bg-slate-900 border-t border-slate-800 flex justify-around items-center py-2 z-40 text-[10px]">
+        <nav class="md:hidden fixed bottom-0 left-0 right-0 bg-[#131c38] border-t border-slate-800 flex justify-around items-center py-2 z-40 text-[10px]">
             <button onclick="switchTab('parked')" id="mobNavParked" class="flex flex-col items-center text-emerald-400 font-bold">
                 <i class="fa-solid fa-car text-base mb-0.5"></i>
                 <span>Pending</span>
@@ -290,16 +366,12 @@
                 <span>Completed</span>
             </button>
         </nav>
-
-        <footer class="hidden md:block bg-slate-950 border-t border-slate-800 py-3 text-center text-xs text-slate-500">
-            Smart Parking Tracker • Manager Web Console
-        </footer>
     </div>
 
     <!-- VEHICLE DETAILS OVERLAY MODAL -->
     <div id="detailsModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-3" style="display: none;" onclick="closeDetailsModal()">
-        <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-md w-full max-h-[85vh] flex flex-col overflow-hidden shadow-2xl" onclick="event.stopPropagation()">
-            <div class="bg-slate-800 px-5 py-3 border-b border-slate-700 flex justify-between items-center shrink-0">
+        <div class="bg-[#131c38] border border-slate-700 rounded-3xl max-w-md w-full max-h-[85vh] flex flex-col overflow-hidden shadow-2xl" onclick="event.stopPropagation()">
+            <div class="bg-[#0b1329] px-5 py-3 border-b border-slate-700 flex justify-between items-center shrink-0">
                 <h3 class="text-sm font-bold text-white flex items-center gap-2">
                     <i class="fa-solid fa-circle-info text-emerald-400"></i> Vehicle Parking Details
                 </h3>
@@ -310,12 +382,12 @@
 
             <div class="p-4 space-y-3 overflow-y-auto flex-1">
                 <div class="flex justify-center">
-                    <div id="detailsPhotoContainer" class="w-full h-36 bg-slate-950 rounded-xl overflow-hidden border border-slate-800 flex items-center justify-center">
+                    <div id="detailsPhotoContainer" class="w-full h-36 bg-[#0b1329] rounded-2xl overflow-hidden border border-slate-800 flex items-center justify-center">
                         <i class="fa-solid fa-car text-3xl text-slate-600"></i>
                     </div>
                 </div>
 
-                <div class="bg-slate-950 border border-slate-800 p-3 rounded-xl space-y-1.5 text-xs">
+                <div class="bg-[#0b1329] border border-slate-800 p-3 rounded-2xl space-y-1.5 text-xs">
                     <div class="flex justify-between border-b border-slate-800/80 pb-1">
                         <span class="text-slate-400 font-semibold">Vehicle Plate:</span>
                         <span id="detailPlate" class="text-white font-extrabold text-xs tracking-wider font-mono"></span>
@@ -338,13 +410,13 @@
                     </div>
                 </div>
 
-                <div class="bg-slate-950 border border-slate-800 p-3 rounded-xl space-y-1.5">
+                <div class="bg-[#0b1329] border border-slate-800 p-3 rounded-2xl space-y-1.5">
                     <label class="block text-xs font-bold text-slate-300 flex items-center gap-1.5">
                         <i class="fa-solid fa-user-shield text-emerald-400"></i> Manager Remark / Owner Info:
                     </label>
                     <div class="flex gap-2">
                         <input type="text" id="detailRemarkInput" placeholder="e.g. VIP Guest of CEO (Mr. Ahmed)"
-                               class="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-white focus:outline-none focus:border-emerald-500">
+                               class="flex-1 bg-[#131c38] border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-white focus:outline-none focus:border-emerald-500">
                         <button onclick="saveManagerRemark()" class="bg-emerald-500 hover:bg-emerald-600 text-white font-bold px-3 py-1.5 rounded-xl text-xs transition-all shadow-md">
                             Save
                         </button>
@@ -352,11 +424,11 @@
                 </div>
             </div>
 
-            <div class="bg-slate-800 px-4 py-3 border-t border-slate-700 flex gap-3 shrink-0">
+            <div class="bg-[#0b1329] px-4 py-3 border-t border-slate-700 flex gap-3 shrink-0">
                 <button id="detailRemoveBtn" class="flex-1 bg-rose-600 hover:bg-rose-700 text-white font-bold py-2 rounded-xl shadow-lg transition-all flex items-center justify-center gap-2 text-xs">
                     <i class="fa-solid fa-trash-can"></i> REMOVE VEHICLE
                 </button>
-                <button onclick="closeDetailsModal()" class="bg-slate-700 hover:bg-slate-600 text-slate-300 font-bold px-4 py-2 rounded-xl transition-all text-xs border border-slate-600">
+                <button onclick="closeDetailsModal()" class="bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold px-4 py-2 rounded-xl transition-all text-xs border border-slate-700">
                     Close
                 </button>
             </div>
@@ -392,7 +464,7 @@
 
         setInterval(() => {
             const clockEl = document.getElementById("liveClock");
-            if (clockEl) clockEl.innerText = new Date().toLocaleString();
+            if (clockEl) clockEl.innerText = new Date().toLocaleTimeString();
         }, 1000);
 
         window.addEventListener('DOMContentLoaded', () => {
@@ -463,17 +535,20 @@
             const tabs = ['parked', 'overdue', 'completed'];
             tabs.forEach(t => {
                 const section = document.getElementById(`tab${capitalize(t)}`);
-                const btn = document.getElementById(`tabBtn${capitalize(t)}`);
+                const sideBtn = document.getElementById(`sideNav${capitalize(t)}`);
                 const mobBtn = document.getElementById(`mobNav${capitalize(t)}`);
+                const mobTabBtn = document.getElementById(`mobTab${capitalize(t)}`);
 
                 if (t === tab) {
                     if (section) section.classList.remove('hidden');
-                    if (btn) btn.className = "px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 bg-emerald-500 text-white shadow-lg shadow-emerald-500/20";
+                    if (sideBtn) sideBtn.className = "w-full flex items-center space-x-3 px-4 py-3 rounded-2xl text-xs font-bold transition-all bg-emerald-600 text-white shadow-lg shadow-emerald-600/30";
                     if (mobBtn) mobBtn.className = "flex flex-col items-center text-emerald-400 font-bold";
+                    if (mobTabBtn) mobTabBtn.className = "px-4 py-2 rounded-2xl text-xs font-bold whitespace-nowrap transition-all bg-emerald-600 text-white shadow-lg";
                 } else {
                     if (section) section.classList.add('hidden');
-                    if (btn) btn.className = "px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 bg-slate-900 text-slate-400 hover:text-white border border-slate-800";
+                    if (sideBtn) sideBtn.className = "w-full flex items-center space-x-3 px-4 py-3 rounded-2xl text-xs font-bold transition-all text-slate-400 hover:text-white hover:bg-slate-800/50";
                     if (mobBtn) mobBtn.className = "flex flex-col items-center text-slate-400 font-bold";
+                    if (mobTabBtn) mobTabBtn.className = "px-4 py-2 rounded-2xl text-xs font-bold whitespace-nowrap transition-all bg-[#131c38] text-slate-400 border border-slate-800";
                 }
             });
         }
@@ -602,16 +677,16 @@
                 let imgSrc = getVehiclePhotoSrc(v);
 
                 const photoImg = imgSrc
-                    ? `<img src="${imgSrc}" onclick="openPhotoModal('${imgSrc}', event)" class="w-20 h-20 object-cover rounded-xl border border-slate-800">`
-                    : `<div class="w-20 h-20 bg-slate-800 text-slate-500 rounded-xl flex items-center justify-center text-2xl"><i class="fa-solid fa-car"></i></div>`;
+                    ? `<img src="${imgSrc}" onclick="openPhotoModal('${imgSrc}', event)" class="w-20 h-20 object-cover rounded-2xl border border-slate-800">`
+                    : `<div class="w-20 h-20 bg-[#0b1329] text-slate-500 rounded-2xl flex items-center justify-center text-2xl"><i class="fa-solid fa-car"></i></div>`;
 
                 return `
-                    <div onclick="viewVehicleDetailsByIndex(${idx})" class="bg-slate-900 border ${isOverdue ? 'border-amber-500/60' : 'border-slate-800'} rounded-2xl p-4 shadow-xl space-y-3 cursor-pointer">
-                        ${isOverdue ? `<div class="bg-amber-500/20 border border-amber-500/40 text-amber-400 text-[10px] font-bold px-2.5 py-1 rounded-lg flex items-center gap-1.5"><i class="fa-solid fa-triangle-exclamation"></i> OVERDUE VEHICLE • Parked for ${days} Days</div>` : ''}
+                    <div onclick="viewVehicleDetailsByIndex(${idx})" class="bg-[#131c38] border ${isOverdue ? 'border-orange-500/60' : 'border-slate-800'} rounded-3xl p-4 shadow-xl space-y-3 cursor-pointer">
+                        ${isOverdue ? `<div class="bg-orange-500/20 border border-orange-500/40 text-orange-400 text-[10px] font-bold px-2.5 py-1 rounded-xl flex items-center gap-1.5"><i class="fa-solid fa-triangle-exclamation"></i> OVERDUE VEHICLE • Parked for ${days} Days</div>` : ''}
                         <div class="flex items-center gap-3">
                             ${photoImg}
                             <div class="flex-1 space-y-1">
-                                <div class="inline-block bg-[#FFFFFAEC] border border-slate-900 rounded-lg px-2.5 py-0.5">
+                                <div class="inline-block bg-[#FFFFFAEC] border border-slate-900 rounded-xl px-3 py-0.5">
                                     <span class="text-slate-900 font-extrabold text-sm tracking-wider font-mono">${v.vehicleNumber || v.normalizedNumber}</span>
                                 </div>
                                 <p class="text-xs text-slate-300"><i class="fa-solid fa-location-dot text-emerald-400 mr-1"></i>${v.location || 'General'} • Slot: <span class="text-emerald-400 font-bold">${v.slotNumber || 'N/A'}</span></p>
@@ -619,7 +694,7 @@
                             </div>
                         </div>
                         <div class="flex gap-2 pt-1" onclick="event.stopPropagation()">
-                            <button onclick="removeVehicle('${docId}')" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-2 rounded-xl text-xs flex items-center justify-center gap-1 shadow-md">
+                            <button onclick="removeVehicle('${docId}')" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-2.5 rounded-2xl text-xs flex items-center justify-center gap-1 shadow-md">
                                 <i class="fa-solid fa-check"></i> REMOVE
                             </button>
                         </div>
@@ -638,15 +713,15 @@
 
                 return `
                     <tr onclick="viewVehicleDetailsByIndex(${idx})" class="hover:bg-slate-800/70 cursor-pointer transition-colors border-b border-slate-800">
-                        <td class="px-3 py-2.5">${photoHtml}</td>
-                        <td class="px-3 py-2.5 font-bold text-white"><i class="fa-solid fa-car text-emerald-400 mr-1.5"></i>${v.vehicleNumber || v.normalizedNumber}</td>
-                        <td class="px-3 py-2.5">${v.location || 'N/A'} • Slot: <span class="font-bold text-emerald-400">${v.slotNumber || 'N/A'}</span></td>
-                        <td class="px-3 py-2.5 text-slate-400">${dateStr}</td>
-                        <td class="px-3 py-2.5"><span class="bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 px-2 py-0.5 rounded-full text-[10px] font-bold">PARKED</span></td>
-                        <td class="px-3 py-2.5 text-right" onclick="event.stopPropagation()">
+                        <td class="px-4 py-3">${photoHtml}</td>
+                        <td class="px-4 py-3 font-bold text-white"><i class="fa-solid fa-car text-emerald-400 mr-1.5"></i>${v.vehicleNumber || v.normalizedNumber}</td>
+                        <td class="px-4 py-3">${v.location || 'N/A'} • Slot: <span class="font-bold text-emerald-400">${v.slotNumber || 'N/A'}</span></td>
+                        <td class="px-4 py-3 text-slate-400">${dateStr}</td>
+                        <td class="px-4 py-3"><span class="bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 px-2 py-0.5 rounded-full text-[10px] font-bold">PARKED</span></td>
+                        <td class="px-4 py-3 text-right" onclick="event.stopPropagation()">
                             <div class="flex justify-end gap-1.5">
-                                <button onclick="viewVehicleDetailsByIndex(${idx})" class="bg-blue-600/20 hover:bg-blue-600 text-blue-300 hover:text-white border border-blue-500/40 px-2.5 py-1 rounded-lg text-xs font-bold">DETAILS</button>
-                                <button onclick="removeVehicle('${docId}')" class="bg-rose-500/20 hover:bg-rose-500 text-rose-300 hover:text-white border border-rose-500/40 px-2.5 py-1 rounded-lg text-xs font-bold">REMOVE</button>
+                                <button onclick="viewVehicleDetailsByIndex(${idx})" class="bg-blue-600/20 hover:bg-blue-600 text-blue-300 hover:text-white border border-blue-500/40 px-3 py-1 rounded-lg text-xs font-bold">DETAILS</button>
+                                <button onclick="removeVehicle('${docId}')" class="bg-rose-500/20 hover:bg-rose-500 text-rose-300 hover:text-white border border-rose-500/40 px-3 py-1 rounded-lg text-xs font-bold">REMOVE</button>
                             </div>
                         </td>
                     </tr>
@@ -654,13 +729,16 @@
             }).join("");
         }
 
-        // Render Overdue Vehicles with Popup Click Handlers
         function renderOverdueTable() {
             const tbody = document.getElementById("overdueTbody");
             const mobileCardsContainer = document.getElementById("overdueCardsMobile");
 
             const overdueList = rawVehicles.filter(v => (v.status || "PENDING") === "PENDING" && calculateDays(v.entryDateTime) >= 10);
             document.getElementById("statOverdue").innerText = overdueList.length;
+            const mobBadge = document.getElementById("mobOverdueCount");
+            if (mobBadge) mobBadge.innerText = overdueList.length;
+            const sideBadge = document.getElementById("sideNavOverdueBadge");
+            if (sideBadge) sideBadge.innerText = overdueList.length;
 
             if (overdueList.length === 0) {
                 tbody.innerHTML = `<tr><td colspan="6" class="px-4 py-6 text-center text-slate-500">No overdue vehicles found. All parked vehicles are within 10 days.</td></tr>`;
@@ -675,12 +753,12 @@
                 let imgSrc = getVehiclePhotoSrc(v);
 
                 const photoImg = imgSrc
-                    ? `<img src="${imgSrc}" onclick="openPhotoModal('${imgSrc}', event)" class="w-20 h-20 object-cover rounded-xl border border-amber-500/40">`
-                    : `<div class="w-20 h-20 bg-slate-800 text-amber-400 rounded-xl flex items-center justify-center text-2xl"><i class="fa-solid fa-car"></i></div>`;
+                    ? `<img src="${imgSrc}" onclick="openPhotoModal('${imgSrc}', event)" class="w-20 h-20 object-cover rounded-2xl border border-orange-500/40">`
+                    : `<div class="w-20 h-20 bg-slate-800 text-orange-400 rounded-2xl flex items-center justify-center text-2xl"><i class="fa-solid fa-car"></i></div>`;
 
                 return `
-                    <div onclick="viewOverdueVehicleDetailsByIndex(${idx})" class="bg-slate-900 border border-amber-500/50 rounded-2xl p-4 shadow-xl space-y-3 cursor-pointer">
-                        <div class="bg-amber-500/20 border border-amber-500/40 text-amber-400 text-[10px] font-bold px-2.5 py-1 rounded-lg flex items-center gap-1.5"><i class="fa-solid fa-triangle-exclamation"></i> OVERDUE VEHICLE • Parked for ${days} Days</div>
+                    <div onclick="viewOverdueVehicleDetailsByIndex(${idx})" class="bg-[#131c38] border border-orange-500/60 rounded-3xl p-4 shadow-xl space-y-3 cursor-pointer">
+                        <div class="bg-orange-500/20 border border-orange-500/40 text-orange-400 text-[10px] font-bold px-2.5 py-1 rounded-xl flex items-center gap-1.5"><i class="fa-solid fa-triangle-exclamation"></i> OVERDUE VEHICLE • Parked for ${days} Days</div>
                         <div class="flex items-center gap-3">
                             ${photoImg}
                             <div class="flex-1 space-y-1">
@@ -690,8 +768,8 @@
                             </div>
                         </div>
                         <div class="flex gap-2 pt-1" onclick="event.stopPropagation()">
-                            <button onclick="viewOverdueVehicleDetailsByIndex(${idx})" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-3 rounded-xl text-xs">DETAILS</button>
-                            <button onclick="removeVehicle('${docId}')" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-2 rounded-xl text-xs flex items-center justify-center gap-1 shadow-md">
+                            <button onclick="viewOverdueVehicleDetailsByIndex(${idx})" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-2xl text-xs">DETAILS</button>
+                            <button onclick="removeVehicle('${docId}')" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-2 rounded-2xl text-xs flex items-center justify-center gap-1 shadow-md">
                                 <i class="fa-solid fa-check"></i> REMOVE
                             </button>
                         </div>
@@ -706,20 +784,20 @@
                 let imgSrc = getVehiclePhotoSrc(v);
 
                 const photoHtml = imgSrc
-                    ? `<img src="${imgSrc}" onclick="openPhotoModal('${imgSrc}', event)" class="w-10 h-10 object-cover rounded-xl border border-amber-500/40 cursor-pointer">`
-                    : `<div class="w-10 h-10 bg-slate-800 text-amber-400 rounded-xl flex items-center justify-center text-sm"><i class="fa-solid fa-car"></i></div>`;
+                    ? `<img src="${imgSrc}" onclick="openPhotoModal('${imgSrc}', event)" class="w-10 h-10 object-cover rounded-xl border border-orange-500/40 cursor-pointer">`
+                    : `<div class="w-10 h-10 bg-slate-800 text-orange-400 rounded-xl flex items-center justify-center text-sm"><i class="fa-solid fa-car"></i></div>`;
 
                 return `
                     <tr onclick="viewOverdueVehicleDetailsByIndex(${idx})" class="hover:bg-slate-800/70 cursor-pointer transition-colors border-b border-slate-800">
-                        <td class="px-3 py-2.5">${photoHtml}</td>
-                        <td class="px-3 py-2.5 font-bold text-white">${v.vehicleNumber || v.normalizedNumber}</td>
-                        <td class="px-3 py-2.5">${v.location || 'N/A'} • Slot: ${v.slotNumber || 'N/A'}</td>
-                        <td class="px-3 py-2.5 text-slate-400">${entryStr}</td>
-                        <td class="px-3 py-2.5"><span class="bg-amber-500/20 text-amber-400 border border-amber-500/40 px-2.5 py-1 rounded-full text-[10px] font-bold"><i class="fa-solid fa-triangle-exclamation mr-1"></i>${days} Days</span></td>
-                        <td class="px-3 py-2.5 text-right" onclick="event.stopPropagation()">
+                        <td class="px-4 py-3">${photoHtml}</td>
+                        <td class="px-4 py-3 font-bold text-white">${v.vehicleNumber || v.normalizedNumber}</td>
+                        <td class="px-4 py-3">${v.location || 'N/A'} • Slot: ${v.slotNumber || 'N/A'}</td>
+                        <td class="px-4 py-3 text-slate-400">${entryStr}</td>
+                        <td class="px-4 py-3"><span class="bg-orange-500/20 text-orange-400 border border-orange-500/40 px-2.5 py-1 rounded-full text-[10px] font-bold"><i class="fa-solid fa-triangle-exclamation mr-1"></i>${days} Days</span></td>
+                        <td class="px-4 py-3 text-right" onclick="event.stopPropagation()">
                             <div class="flex justify-end gap-1.5">
-                                <button onclick="viewOverdueVehicleDetailsByIndex(${idx})" class="bg-blue-600/20 hover:bg-blue-600 text-blue-300 hover:text-white border border-blue-500/40 px-2.5 py-1 rounded-lg text-xs font-bold">DETAILS</button>
-                                <button onclick="removeVehicle('${docId}')" class="bg-rose-500/20 hover:bg-rose-500 text-rose-300 hover:text-white border border-rose-500/40 px-2.5 py-1 rounded-lg text-xs font-bold">REMOVE</button>
+                                <button onclick="viewOverdueVehicleDetailsByIndex(${idx})" class="bg-blue-600/20 hover:bg-blue-600 text-blue-300 hover:text-white border border-blue-500/40 px-3 py-1 rounded-lg text-xs font-bold">DETAILS</button>
+                                <button onclick="removeVehicle('${docId}')" class="bg-rose-500/20 hover:bg-rose-500 text-rose-300 hover:text-white border border-rose-500/40 px-3 py-1 rounded-lg text-xs font-bold">REMOVE</button>
                             </div>
                         </td>
                     </tr>
@@ -748,13 +826,13 @@
                     : `<div class="w-16 h-16 bg-slate-800 text-slate-500 rounded-xl flex items-center justify-center text-xl"><i class="fa-solid fa-car"></i></div>`;
 
                 return `
-                    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-xl flex items-center gap-3">
+                    <div class="bg-[#131c38] border border-slate-800 rounded-3xl p-4 shadow-xl flex items-center gap-3">
                         ${photoImg}
                         <div class="space-y-1">
                             <span class="text-white font-extrabold text-sm font-mono">${v.vehicleNumber || v.normalizedNumber}</span>
                             <p class="text-xs text-slate-300">${v.location || 'N/A'} • Slot: ${v.slotNumber || 'N/A'}</p>
                             <p class="text-[10px] text-slate-400">${entryStr}</p>
-                            <span class="bg-blue-500/10 text-blue-400 border border-blue-500/30 px-2 py-0.5 rounded-full text-[9px] font-bold">REMOVED</span>
+                            <span class="bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 px-2 py-0.5 rounded-full text-[9px] font-bold">REMOVED</span>
                         </div>
                     </div>
                 `;
@@ -771,12 +849,12 @@
 
                 return `
                     <tr class="hover:bg-slate-800/70 border-b border-slate-800">
-                        <td class="px-3 py-2.5">${photoHtml}</td>
-                        <td class="px-3 py-2.5 font-bold text-white">${v.vehicleNumber || v.normalizedNumber}</td>
-                        <td class="px-3 py-2.5">${v.location || 'N/A'} • Slot: ${v.slotNumber || 'N/A'}</td>
-                        <td class="px-3 py-2.5 text-slate-400">${entryStr}</td>
-                        <td class="px-3 py-2.5 text-slate-400">${removalStr}</td>
-                        <td class="px-3 py-2.5"><span class="bg-blue-500/10 text-blue-400 border border-blue-500/30 px-2 py-0.5 rounded-full text-[10px] font-bold">REMOVED</span></td>
+                        <td class="px-4 py-3">${photoHtml}</td>
+                        <td class="px-4 py-3 font-bold text-white">${v.vehicleNumber || v.normalizedNumber}</td>
+                        <td class="px-4 py-3">${v.location || 'N/A'} • Slot: ${v.slotNumber || 'N/A'}</td>
+                        <td class="px-4 py-3 text-slate-400">${entryStr}</td>
+                        <td class="px-4 py-3 text-slate-400">${removalStr}</td>
+                        <td class="px-4 py-3"><span class="bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 px-2.5 py-1 rounded-full text-[10px] font-bold">REMOVED</span></td>
                     </tr>
                 `;
             }).join("");
