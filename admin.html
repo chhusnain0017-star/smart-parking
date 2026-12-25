@@ -316,8 +316,13 @@
                     </button>
                 </div>
 
-                <!-- CONNECTED MOBILES TABLE -->
-                <div class="overflow-x-auto rounded-xl border border-slate-800">
+                <!-- CONNECTED MOBILES CONTAINER FOR MOBILE PHONES -->
+                <div id="devicesCardsMobile" class="grid grid-cols-1 gap-3 md:hidden">
+                    <p class="text-center text-slate-500 py-6 text-xs">Loading connected devices...</p>
+                </div>
+
+                <!-- CONNECTED MOBILES TABLE FOR DESKTOP -->
+                <div class="hidden md:block overflow-x-auto rounded-xl border border-slate-800">
                     <table class="w-full text-left text-xs text-slate-300">
                         <thead class="bg-slate-950 text-slate-400 font-bold uppercase tracking-wider border-b border-slate-800">
                             <tr>
@@ -640,6 +645,7 @@
             return Math.floor(diff / (1000 * 60 * 60 * 24));
         }
 
+        // Render Vehicles
         function renderVehiclesTable() {
             const query = (document.getElementById("searchVehicleInput").value || "").trim().toLowerCase();
             const tbody = document.getElementById("vehiclesTbody");
@@ -844,38 +850,69 @@
 
         function renderDevicesTable() {
             const tbody = document.getElementById("devicesTbody");
-            document.getElementById("statDevices").innerText = rawDevices.length;
+            const mobileCardsContainer = document.getElementById("devicesCardsMobile");
 
-            const blockedCount = rawDevices.filter(d => d.isBlocked === true).length;
-            document.getElementById("statBlocked").innerText = blockedCount;
+            const statDev = document.getElementById("statDevices");
+            if (statDev) statDev.innerText = rawDevices.length;
+
+            const statBlock = document.getElementById("statBlocked");
+            if (statBlock) {
+                const blockedCount = rawDevices.filter(d => d.isBlocked === true).length;
+                statBlock.innerText = blockedCount;
+            }
 
             if (rawDevices.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="6" class="px-4 py-6 text-center text-slate-500">No mobile devices registered yet.</td></tr>`;
+                if (tbody) tbody.innerHTML = `<tr><td colspan="6" class="px-4 py-6 text-center text-slate-500">No mobile devices registered yet. Open mobile app to register device.</td></tr>`;
+                if (mobileCardsContainer) mobileCardsContainer.innerHTML = `<p class="text-center text-slate-500 py-6 text-xs">No mobile devices registered yet.</p>`;
                 return;
             }
 
-            tbody.innerHTML = rawDevices.map(d => {
-                const dateStr = d.lastActive ? new Date(d.lastActive).toLocaleString() : "N/A";
-                const isBlocked = d.isBlocked === true;
-                return `
-                    <tr class="hover:bg-slate-700/40 border-b border-slate-800">
-                        <td class="px-3 py-2.5 font-bold text-white"><i class="fa-solid fa-mobile text-indigo-400 mr-2"></i>${d.deviceModel || 'Android Device'}</td>
-                        <td class="px-3 py-2.5 font-mono text-[11px] text-slate-400">${d.deviceId}</td>
-                        <td class="px-3 py-2.5"><span class="bg-slate-800 text-slate-300 px-2 py-0.5 rounded font-mono text-[11px]">v${d.appVersion || '1.15'}</span></td>
-                        <td class="px-3 py-2.5 text-slate-400">${dateStr}</td>
-                        <td class="px-3 py-2.5">
-                            ${isBlocked
-                                ? `<span class="bg-rose-500/10 text-rose-400 border border-rose-500/30 px-2 py-0.5 rounded-full text-[10px] font-bold"><i class="fa-solid fa-lock mr-1"></i>BLOCKED</span>`
-                                : `<span class="bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 px-2 py-0.5 rounded-full text-[10px] font-bold"><i class="fa-solid fa-check mr-1"></i>ACTIVE</span>`}
-                        </td>
-                        <td class="px-3 py-2.5 text-right">
-                            <button onclick="toggleDeviceBlock('${d.deviceId}', ${!isBlocked})" class="${isBlocked ? 'bg-emerald-500 hover:bg-emerald-600' : 'bg-rose-600 hover:bg-rose-700'} text-white px-3 py-1 rounded-xl text-xs font-bold">
+            if (mobileCardsContainer) {
+                mobileCardsContainer.innerHTML = rawDevices.map(d => {
+                    const dateStr = d.lastActive ? new Date(d.lastActive).toLocaleString() : "N/A";
+                    const isBlocked = d.isBlocked === true;
+                    return `
+                        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-xl space-y-2">
+                            <div class="flex justify-between items-center">
+                                <span class="font-bold text-white text-xs"><i class="fa-solid fa-mobile text-indigo-400 mr-1.5"></i>${d.deviceModel || 'Android Device'}</span>
+                                ${isBlocked
+                                    ? `<span class="bg-rose-500/10 text-rose-400 border border-rose-500/30 px-2 py-0.5 rounded-full text-[9px] font-bold">BLOCKED</span>`
+                                    : `<span class="bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 px-2 py-0.5 rounded-full text-[9px] font-bold">ACTIVE</span>`}
+                            </div>
+                            <p class="text-[10px] font-mono text-slate-400">ID: ${d.deviceId}</p>
+                            <p class="text-[10px] text-slate-400">Last Active: ${dateStr}</p>
+                            <button onclick="toggleDeviceBlock('${d.deviceId}', ${!isBlocked})" class="w-full ${isBlocked ? 'bg-emerald-500 hover:bg-emerald-600' : 'bg-rose-600 hover:bg-rose-700'} text-white py-1.5 rounded-xl text-xs font-bold mt-1">
                                 ${isBlocked ? 'ALLOW ACCESS' : 'BLOCK ACCESS'}
                             </button>
-                        </td>
-                    </tr>
-                `;
-            }).join("");
+                        </div>
+                    `;
+                }).join("");
+            }
+
+            if (tbody) {
+                tbody.innerHTML = rawDevices.map(d => {
+                    const dateStr = d.lastActive ? new Date(d.lastActive).toLocaleString() : "N/A";
+                    const isBlocked = d.isBlocked === true;
+                    return `
+                        <tr class="hover:bg-slate-700/40 border-b border-slate-800">
+                            <td class="px-3 py-2.5 font-bold text-white"><i class="fa-solid fa-mobile text-indigo-400 mr-2"></i>${d.deviceModel || 'Android Device'}</td>
+                            <td class="px-3 py-2.5 font-mono text-[11px] text-slate-400">${d.deviceId}</td>
+                            <td class="px-3 py-2.5"><span class="bg-slate-800 text-slate-300 px-2 py-0.5 rounded font-mono text-[11px]">v${d.appVersion || '1.15'}</span></td>
+                            <td class="px-3 py-2.5 text-slate-400">${dateStr}</td>
+                            <td class="px-3 py-2.5">
+                                ${isBlocked
+                                    ? `<span class="bg-rose-500/10 text-rose-400 border border-rose-500/30 px-2 py-0.5 rounded-full text-[10px] font-bold"><i class="fa-solid fa-lock mr-1"></i>BLOCKED</span>`
+                                    : `<span class="bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 px-2 py-0.5 rounded-full text-[10px] font-bold"><i class="fa-solid fa-check mr-1"></i>ACTIVE</span>`}
+                            </td>
+                            <td class="px-3 py-2.5 text-right">
+                                <button onclick="toggleDeviceBlock('${d.deviceId}', ${!isBlocked})" class="${isBlocked ? 'bg-emerald-500 hover:bg-emerald-600' : 'bg-rose-600 hover:bg-rose-700'} text-white px-3 py-1 rounded-xl text-xs font-bold">
+                                    ${isBlocked ? 'ALLOW ACCESS' : 'BLOCK ACCESS'}
+                                </button>
+                            </td>
+                        </tr>
+                    `;
+                }).join("");
+            }
         }
 
         function removeVehicle(firestoreId) {
