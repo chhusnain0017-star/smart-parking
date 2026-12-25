@@ -130,22 +130,6 @@
                 </div>
             </div>
 
-            <!-- SUPER ADMIN EXCLUSIVE: MANAGER WEB ACCESS CONTROL CARD -->
-            <section class="bg-slate-900 border border-rose-500/30 rounded-2xl p-4 shadow-xl space-y-2.5">
-                <div class="flex flex-wrap justify-between items-center gap-3">
-                    <div>
-                        <h2 class="text-sm font-bold text-white flex items-center gap-2">
-                            <i class="fa-solid fa-user-shield text-rose-400"></i> Remote Manager Web Access Blocker
-                        </h2>
-                        <p class="text-[11px] text-slate-400">Master Switch to BLOCK or ALLOW the Manager Web Console (`index.html`)</p>
-                    </div>
-
-                    <button id="toggleManagerAccessBtn" onclick="toggleManagerAccess()" class="bg-rose-600 hover:bg-rose-700 text-white font-extrabold px-4 py-2 rounded-xl text-xs shadow-lg transition-all flex items-center gap-2">
-                        <i class="fa-solid fa-lock"></i> BLOCK MANAGER WEB ACCESS
-                    </button>
-                </div>
-            </section>
-
             <!-- Broadcast Announcement Bar Section -->
             <section class="bg-slate-900 border border-blue-500/30 rounded-2xl p-4 shadow-xl space-y-2.5">
                 <div>
@@ -178,7 +162,7 @@
                     <i class="fa-solid fa-clock-rotate-left"></i> Completed History
                 </button>
                 <button onclick="switchTab('devices')" id="tabBtnDevices" class="px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 bg-slate-900 text-slate-400 hover:text-white border border-slate-800">
-                    <i class="fa-solid fa-mobile-screen"></i> Mobile Devices
+                    <i class="fa-solid fa-mobile-screen"></i> Devices & Access Control
                 </button>
             </div>
 
@@ -306,14 +290,33 @@
                 </div>
             </section>
 
-            <!-- TAB 3: REGISTERED MOBILE DEVICES ACCESS CONTROL -->
+            <!-- TAB 3: REGISTERED MOBILE DEVICES & MANAGER ACCESS CONTROL (ALL IN DEVICE LIST) -->
             <section id="tabDevices" class="hidden bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xl space-y-4">
                 <div>
                     <h2 class="text-base font-bold text-white flex items-center gap-2">
-                        <i class="fa-solid fa-mobile-screen text-indigo-400"></i> Connected Mobile Devices
+                        <i class="fa-solid fa-mobile-screen text-indigo-400"></i> Connected Devices & Access Control List
                     </h2>
+                    <p class="text-xs text-slate-400">Manage connected mobile phones and Manager Web Console access in one place</p>
                 </div>
 
+                <!-- MANAGER WEB ACCESS CONTROL ROW INSIDE DEVICES LIST SECTION -->
+                <div class="bg-slate-950 border border-rose-500/30 rounded-2xl p-4 flex flex-wrap justify-between items-center gap-3">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-10 h-10 bg-rose-500/10 text-rose-400 rounded-xl flex items-center justify-center text-lg border border-rose-500/20">
+                            <i class="fa-solid fa-laptop"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-sm font-bold text-white">Manager Web Dashboard (`index.html`)</h3>
+                            <p class="text-[11px] text-slate-400">Remote Master Switch to BLOCK or ALLOW Manager Console</p>
+                        </div>
+                    </div>
+
+                    <button id="toggleManagerAccessBtn" onclick="toggleManagerAccess()" class="bg-rose-600 hover:bg-rose-700 text-white font-extrabold px-4 py-2 rounded-xl text-xs shadow-lg transition-all flex items-center gap-2">
+                        <i class="fa-solid fa-lock"></i> BLOCK MANAGER WEB ACCESS
+                    </button>
+                </div>
+
+                <!-- CONNECTED MOBILES TABLE -->
                 <div class="overflow-x-auto rounded-xl border border-slate-800">
                     <table class="w-full text-left text-xs text-slate-300">
                         <thead class="bg-slate-950 text-slate-400 font-bold uppercase tracking-wider border-b border-slate-800">
@@ -520,15 +523,11 @@
             const btnEl = document.getElementById("toggleManagerAccessBtn");
 
             if (isManagerBlocked) {
-                statEl.innerText = "BLOCKED";
-                statEl.className = "text-[10px] font-black text-rose-500 mt-0.5";
-                btnEl.innerText = "ALLOW MANAGER WEB ACCESS";
-                btnEl.className = "bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold px-4 py-2 rounded-xl text-xs shadow-lg transition-all";
+                if (statEl) { statEl.innerText = "BLOCKED"; statEl.className = "text-[10px] font-black text-rose-500 mt-0.5"; }
+                if (btnEl) { btnEl.innerText = "ALLOW MANAGER WEB ACCESS"; btnEl.className = "bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold px-4 py-2 rounded-xl text-xs shadow-lg transition-all"; }
             } else {
-                statEl.innerText = "ALLOWED";
-                statEl.className = "text-[10px] font-black text-emerald-400 mt-0.5";
-                btnEl.innerText = "BLOCK MANAGER WEB ACCESS";
-                btnEl.className = "bg-rose-600 hover:bg-rose-700 text-white font-extrabold px-4 py-2 rounded-xl text-xs shadow-lg transition-all";
+                if (statEl) { statEl.innerText = "ALLOWED"; statEl.className = "text-[10px] font-black text-emerald-400 mt-0.5"; }
+                if (btnEl) { btnEl.innerText = "BLOCK MANAGER WEB ACCESS"; btnEl.className = "bg-rose-600 hover:bg-rose-700 text-white font-extrabold px-4 py-2 rounded-xl text-xs shadow-lg transition-all"; }
             }
         }
 
@@ -641,7 +640,6 @@
             return Math.floor(diff / (1000 * 60 * 60 * 24));
         }
 
-        // Render Vehicles
         function renderVehiclesTable() {
             const query = (document.getElementById("searchVehicleInput").value || "").trim().toLowerCase();
             const tbody = document.getElementById("vehiclesTbody");
@@ -723,7 +721,6 @@
             }).join("");
         }
 
-        // Render Overdue Vehicles
         function renderOverdueTable() {
             const tbody = document.getElementById("overdueTbody");
             const mobileCardsContainer = document.getElementById("overdueCardsMobile");
