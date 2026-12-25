@@ -176,7 +176,7 @@
                         <h2 class="text-lg font-bold text-white flex items-center gap-2">
                             <i class="fa-solid fa-list-check text-emerald-400"></i> Active Parked Vehicles
                         </h2>
-                        <p class="text-xs text-slate-400">Click any row to view details. Use 'DELETE ALL' to clear all parked cars instantly.</p>
+                        <p class="text-xs text-slate-400">Click any row to view details & high-res photo. Use 'DELETE ALL' to clear all parked cars instantly.</p>
                     </div>
 
                     <div class="flex flex-wrap items-center gap-3">
@@ -520,13 +520,10 @@
             document.getElementById("photoModal").classList.add("hidden");
         }
 
-        // Vehicle Details Modal Functions
-        function viewVehicleDetails(vehicleNum) {
-            const v = rawVehicles.find(item =>
-                (item.normalizedNumber && item.normalizedNumber == vehicleNum) ||
-                (item.vehicleNumber && item.vehicleNumber == vehicleNum) ||
-                (item.firestoreId && item.firestoreId == vehicleNum)
-            );
+        // Vehicle Details Modal Functions (Index-based Failproof Lookup)
+        function viewVehicleDetailsByIndex(idx) {
+            const pendingVehicles = rawVehicles.filter(v => (v.status || "PENDING") === "PENDING");
+            const v = pendingVehicles[idx];
             if (!v) return;
 
             activeSelectedDocId = v.firestoreId || v.normalizedNumber;
@@ -590,7 +587,7 @@
             return null;
         }
 
-        // Render Vehicles Table
+        // Render Vehicles Table with Index-Based Click Handler
         function renderVehiclesTable() {
             const query = (document.getElementById("searchVehicleInput").value || "").trim().toLowerCase();
             const tbody = document.getElementById("vehiclesTbody");
@@ -610,10 +607,9 @@
                 return;
             }
 
-            tbody.innerHTML = filtered.map(v => {
+            tbody.innerHTML = filtered.map((v, idx) => {
                 const dateStr = v.entryDateTime ? new Date(v.entryDateTime).toLocaleString() : "N/A";
                 const docId = v.firestoreId || v.normalizedNumber;
-                const plateKey = v.normalizedNumber || v.vehicleNumber || v.firestoreId;
 
                 let imgSrc = getVehiclePhotoSrc(v);
 
@@ -622,7 +618,7 @@
                     : `<div class="w-10 h-10 bg-slate-800 text-slate-500 rounded-xl flex items-center justify-center text-sm"><i class="fa-solid fa-car"></i></div>`;
 
                 return `
-                    <tr onclick="viewVehicleDetails('${plateKey}')" class="hover:bg-slate-800/70 cursor-pointer transition-colors border-b border-slate-800">
+                    <tr onclick="viewVehicleDetailsByIndex(${idx})" class="hover:bg-slate-800/70 cursor-pointer transition-colors border-b border-slate-800">
                         <td class="px-4 py-3">${photoHtml}</td>
                         <td class="px-4 py-3 font-bold text-white flex items-center gap-2">
                             <i class="fa-solid fa-car text-emerald-400"></i> ${v.vehicleNumber || v.normalizedNumber}
