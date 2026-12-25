@@ -476,67 +476,78 @@
         </nav>
     </div>
 
-    <!-- VEHICLE DETAILS OVERLAY MODAL -->
+    <!-- VEHICLE DETAILS OVERLAY MODAL (EXACT LIGHT CARD DESIGN MATCHING MOCKUP) -->
     <div id="detailsModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-3" style="display: none;" onclick="closeDetailsModal()">
-        <div class="bg-[#131c38] border border-slate-700 rounded-3xl max-w-md w-full max-h-[85vh] flex flex-col overflow-hidden shadow-2xl" onclick="event.stopPropagation()">
-            <div class="bg-[#0b1329] px-5 py-3 border-b border-slate-700 flex justify-between items-center shrink-0">
-                <h3 class="text-sm font-bold text-white flex items-center gap-2">
-                    <i class="fa-solid fa-circle-info text-emerald-400"></i> Vehicle Parking Details
+        <div class="bg-white text-slate-800 rounded-3xl max-w-md w-full max-h-[90vh] flex flex-col overflow-hidden shadow-2xl" onclick="event.stopPropagation()">
+            <!-- Header -->
+            <div class="bg-white px-5 py-4 border-b border-slate-100 flex justify-between items-center shrink-0">
+                <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+                    <span class="w-6 h-6 rounded-full bg-emerald-500/10 text-emerald-600 flex items-center justify-center text-xs">ℹ️</span> Vehicle Parking Details
                 </h3>
-                <button onclick="closeDetailsModal()" class="text-slate-400 hover:text-white text-base">
+                <button onclick="closeDetailsModal()" class="text-slate-400 hover:text-slate-600 text-lg">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
 
-            <div class="p-4 space-y-3 overflow-y-auto flex-1">
+            <div class="p-4 space-y-4 overflow-y-auto flex-1 bg-slate-50/50">
+                <!-- Vehicle Image -->
                 <div class="flex justify-center">
-                    <div id="detailsPhotoContainer" class="w-full h-36 bg-[#0b1329] rounded-2xl overflow-hidden border border-slate-800 flex items-center justify-center">
-                        <i class="fa-solid fa-car text-3xl text-slate-600"></i>
+                    <div id="detailsPhotoContainer" class="w-full h-44 bg-slate-100 rounded-2xl overflow-hidden border border-slate-200 flex items-center justify-center shadow-inner">
+                        <i class="fa-solid fa-car text-4xl text-slate-400"></i>
                     </div>
                 </div>
 
-                <div class="bg-[#0b1329] border border-slate-800 p-3 rounded-2xl space-y-1.5 text-xs">
-                    <div class="flex justify-between border-b border-slate-800/80 pb-1">
-                        <span class="text-slate-400 font-semibold">Vehicle Plate:</span>
-                        <span id="detailPlate" class="text-white font-extrabold text-xs tracking-wider font-mono"></span>
+                <!-- Info Table Card -->
+                <div class="bg-white border border-slate-200/80 rounded-2xl p-4 space-y-2.5 text-xs shadow-sm">
+                    <div class="flex justify-between items-center border-b border-slate-100 pb-2">
+                        <span class="text-slate-500 font-medium">Vehicle Plate</span>
+                        <div class="flex items-center gap-1.5 font-extrabold text-slate-900 font-mono text-xs">
+                            <i class="fa-solid fa-car text-slate-700"></i>
+                            <span id="detailPlate"></span>
+                        </div>
                     </div>
-                    <div class="flex justify-between border-b border-slate-800/80 pb-1">
-                        <span class="text-slate-400 font-semibold">Location & Slot:</span>
-                        <span id="detailLocation" class="text-emerald-400 font-bold"></span>
+                    <div class="flex justify-between items-center border-b border-slate-100 pb-2">
+                        <span class="text-slate-500 font-medium">Location & Slot</span>
+                        <span id="detailLocation" class="text-emerald-600 font-bold text-xs"></span>
                     </div>
-                    <div class="flex justify-between border-b border-slate-800/80 pb-1">
-                        <span class="text-slate-400 font-semibold">Entry Date & Time:</span>
-                        <span id="detailTime" class="text-slate-200 font-mono"></span>
+                    <div class="flex justify-between items-center border-b border-slate-100 pb-2">
+                        <span class="text-slate-500 font-medium">Entry Date & Time</span>
+                        <div class="flex items-center gap-1.5 text-slate-700 font-mono">
+                            <i class="fa-regular fa-calendar text-slate-400"></i>
+                            <span id="detailTime"></span>
+                        </div>
                     </div>
-                    <div class="flex justify-between border-b border-slate-800/80 pb-1">
-                        <span class="text-slate-400 font-semibold">Parking Status:</span>
-                        <span class="bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 px-2 py-0.5 rounded-full text-[10px] font-bold">PARKED</span>
+                    <div class="flex justify-between items-center border-b border-slate-100 pb-2">
+                        <span class="text-slate-500 font-medium">Parking Status</span>
+                        <span class="bg-emerald-500 text-white font-extrabold px-2.5 py-0.5 rounded-full text-[10px] tracking-wider">PARKED</span>
                     </div>
-                    <div class="flex justify-between">
-                        <span class="text-slate-400 font-semibold">Current Notes:</span>
-                        <span id="detailNotes" class="text-slate-300 italic text-[11px]">None</span>
+                    <div class="flex justify-between items-center">
+                        <span class="text-slate-500 font-medium">Current Notes</span>
+                        <span id="detailNotes" class="text-slate-600 italic font-medium">None</span>
                     </div>
                 </div>
 
-                <div class="bg-[#0b1329] border border-slate-800 p-3 rounded-2xl space-y-1.5">
-                    <label class="block text-xs font-bold text-slate-300 flex items-center gap-1.5">
-                        <i class="fa-solid fa-user-shield text-emerald-400"></i> Manager Remark / Owner Info:
+                <!-- Manager Remark / Owner Info Box -->
+                <div class="bg-white border border-slate-200/80 rounded-2xl p-4 space-y-2.5 shadow-sm">
+                    <label class="block text-xs font-bold text-slate-700 flex items-center gap-2">
+                        <i class="fa-solid fa-user-gear text-emerald-600"></i> Manager Remark / Owner Info
                     </label>
                     <div class="flex gap-2">
-                        <input type="text" id="detailRemarkInput" placeholder="e.g. VIP Guest of CEO (Mr. Ahmed)"
-                               class="flex-1 bg-[#131c38] border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-white focus:outline-none focus:border-emerald-500">
-                        <button onclick="saveManagerRemark()" class="bg-emerald-500 hover:bg-emerald-600 text-white font-bold px-3 py-1.5 rounded-xl text-xs transition-all shadow-md">
+                        <input type="text" id="detailRemarkInput" placeholder="Enter owner info or manager notes..."
+                               class="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-xs text-slate-800 focus:outline-none focus:border-emerald-500 focus:bg-white font-medium">
+                        <button onclick="saveManagerRemark()" class="bg-emerald-500 hover:bg-emerald-600 text-white font-bold px-4 py-2 rounded-xl text-xs transition-all shadow-sm">
                             Save
                         </button>
                     </div>
                 </div>
             </div>
 
-            <div class="bg-[#0b1329] px-4 py-3 border-t border-slate-700 flex gap-3 shrink-0">
-                <button id="detailRemoveBtn" class="flex-1 bg-rose-600 hover:bg-rose-700 text-white font-bold py-2 rounded-xl shadow-lg transition-all flex items-center justify-center gap-2 text-xs">
+            <!-- Footer Actions -->
+            <div class="bg-white px-4 py-3 border-t border-slate-100 flex gap-3 shrink-0">
+                <button id="detailRemoveBtn" class="flex-1 bg-rose-500 hover:bg-rose-600 text-white font-bold py-2.5 rounded-xl shadow-md transition-all flex items-center justify-center gap-2 text-xs">
                     <i class="fa-solid fa-trash-can"></i> REMOVE VEHICLE
                 </button>
-                <button onclick="closeDetailsModal()" class="bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold px-4 py-2 rounded-xl transition-all text-xs border border-slate-700">
+                <button onclick="closeDetailsModal()" class="bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold px-5 py-2.5 rounded-xl transition-all text-xs border border-slate-200">
                     Close
                 </button>
             </div>
@@ -740,7 +751,7 @@
             if (imgSrc) {
                 container.innerHTML = `<img src="${imgSrc}" onclick="openPhotoModal('${imgSrc}', event)" class="w-full h-full object-cover cursor-pointer">`;
             } else {
-                container.innerHTML = `<div class="text-center text-slate-500 py-6"><i class="fa-solid fa-car text-3xl mb-1"></i><p class="text-xs">No Photo</p></div>`;
+                container.innerHTML = `<div class="text-center text-slate-400 py-6"><i class="fa-solid fa-car text-4xl mb-1 text-slate-300"></i><p class="text-xs font-semibold">No Photo Available</p></div>`;
             }
 
             document.getElementById("detailRemoveBtn").onclick = () => {
@@ -768,7 +779,7 @@
             if (imgSrc) {
                 container.innerHTML = `<img src="${imgSrc}" onclick="openPhotoModal('${imgSrc}', event)" class="w-full h-full object-cover cursor-pointer">`;
             } else {
-                container.innerHTML = `<div class="text-center text-slate-500 py-6"><i class="fa-solid fa-car text-3xl mb-1"></i><p class="text-xs">No Photo</p></div>`;
+                container.innerHTML = `<div class="text-center text-slate-400 py-6"><i class="fa-solid fa-car text-4xl mb-1 text-slate-300"></i><p class="text-xs font-semibold">No Photo Available</p></div>`;
             }
 
             document.getElementById("detailRemoveBtn").onclick = () => {
@@ -889,7 +900,6 @@
             }).join("");
         }
 
-        // Render Overdue Vehicles
         function renderOverdueTable() {
             const tbody = document.getElementById("overdueTbody");
             const mobileCardsContainer = document.getElementById("overdueCardsMobile");
