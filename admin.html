@@ -333,11 +333,11 @@
                             <thead class="bg-[#0b1329] text-slate-400 font-bold uppercase tracking-wider border-b border-slate-800">
                                 <tr>
                                     <th class="px-4 py-3">Photo</th>
-                                    <th class="px-4 py-3">Vehicle Plate</th>
-                                    <th class="px-4 py-3">Location & Slot</th>
-                                    <th class="px-4 py-3">Entry Time</th>
-                                    <th class="px-4 py-3">Duration</th>
-                                    <th class="px-4 py-3 text-right">Action</th>
+                                    <th class="px-4 py-3 whitespace-nowrap">Vehicle Plate</th>
+                                    <th class="px-4 py-3 whitespace-nowrap">Location & Slot</th>
+                                    <th class="px-4 py-3 whitespace-nowrap">Entry Time</th>
+                                    <th class="px-4 py-3 whitespace-nowrap">Duration</th>
+                                    <th class="px-4 py-3 text-right whitespace-nowrap">Action</th>
                                 </tr>
                             </thead>
                             <tbody id="overdueTbody" class="divide-y divide-slate-800 font-medium">
@@ -372,11 +372,11 @@
                             <thead class="bg-[#0b1329] text-slate-400 font-bold uppercase tracking-wider border-b border-slate-800">
                                 <tr>
                                     <th class="px-4 py-3">Photo</th>
-                                    <th class="px-4 py-3">Vehicle Plate</th>
-                                    <th class="px-4 py-3">Location & Slot</th>
-                                    <th class="px-4 py-3">Entry Time</th>
-                                    <th class="px-4 py-3">Removal Time</th>
-                                    <th class="px-4 py-3">Status</th>
+                                    <th class="px-4 py-3 whitespace-nowrap">Vehicle Plate</th>
+                                    <th class="px-4 py-3 whitespace-nowrap">Location & Slot</th>
+                                    <th class="px-4 py-3 whitespace-nowrap">Entry Time</th>
+                                    <th class="px-4 py-3 whitespace-nowrap">Removal Time</th>
+                                    <th class="px-4 py-3 whitespace-nowrap">Status</th>
                                 </tr>
                             </thead>
                             <tbody id="completedTbody" class="divide-y divide-slate-800 font-medium">
@@ -435,12 +435,12 @@
                         <table class="w-full text-left text-xs text-slate-300">
                             <thead class="bg-[#0b1329] text-slate-400 font-bold uppercase tracking-wider border-b border-slate-800">
                                 <tr>
-                                    <th class="px-4 py-3">Device Model</th>
-                                    <th class="px-4 py-3">Device ID</th>
-                                    <th class="px-4 py-3">App Version</th>
-                                    <th class="px-4 py-3">Last Active</th>
-                                    <th class="px-4 py-3">Access Status</th>
-                                    <th class="px-4 py-3 text-right">Toggle Access</th>
+                                    <th class="px-4 py-3 whitespace-nowrap">Device Model</th>
+                                    <th class="px-4 py-3 whitespace-nowrap">Device ID</th>
+                                    <th class="px-4 py-3 whitespace-nowrap">App Version</th>
+                                    <th class="px-4 py-3 whitespace-nowrap">Last Active</th>
+                                    <th class="px-4 py-3 whitespace-nowrap">Access Status</th>
+                                    <th class="px-4 py-3 text-right whitespace-nowrap">Toggle Access</th>
                                 </tr>
                             </thead>
                             <tbody id="devicesTbody" class="divide-y divide-slate-800 font-medium">
@@ -884,12 +884,12 @@
 
                 return `
                     <tr onclick="viewVehicleDetailsByIndex(${idx})" class="hover:bg-slate-800/70 cursor-pointer transition-colors border-b border-slate-800">
-                        <td class="px-4 py-3">${photoHtml}</td>
-                        <td class="px-4 py-3 font-bold text-white"><i class="fa-solid fa-car text-emerald-400 mr-1.5"></i>${v.vehicleNumber || v.normalizedNumber}</td>
-                        <td class="px-4 py-3">${v.location || 'N/A'} • Slot: <span class="font-bold text-emerald-400">${v.slotNumber || 'N/A'}</span></td>
-                        <td class="px-4 py-3 text-slate-400">${dateStr}</td>
-                        <td class="px-4 py-3"><span class="bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 px-2 py-0.5 rounded-full text-[10px] font-bold">PARKED</span></td>
-                        <td class="px-4 py-3 text-right" onclick="event.stopPropagation()">
+                        <td class="px-4 py-3 shrink-0">${photoHtml}</td>
+                        <td class="px-4 py-3 font-bold text-white whitespace-nowrap"><i class="fa-solid fa-car text-emerald-400 mr-1.5"></i>${v.vehicleNumber || v.normalizedNumber}</td>
+                        <td class="px-4 py-3 whitespace-nowrap">${v.location || 'N/A'} • Slot: <span class="font-bold text-emerald-400">${v.slotNumber || 'N/A'}</span></td>
+                        <td class="px-4 py-3 text-slate-400 font-mono whitespace-nowrap">${dateStr}</td>
+                        <td class="px-4 py-3 whitespace-nowrap"><span class="bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 px-2.5 py-0.5 rounded-full text-[10px] font-bold">PARKED</span></td>
+                        <td class="px-4 py-3 text-right whitespace-nowrap" onclick="event.stopPropagation()">
                             <div class="flex justify-end gap-1.5">
                                 <button onclick="viewVehicleDetailsByIndex(${idx})" class="bg-blue-600/20 hover:bg-blue-600 text-blue-300 hover:text-white border border-blue-500/40 px-3 py-1 rounded-lg text-xs font-bold">DETAILS</button>
                                 <button onclick="removeVehicle('${docId}')" class="bg-rose-500/20 hover:bg-rose-500 text-rose-300 hover:text-white border border-rose-500/40 px-3 py-1 rounded-lg text-xs font-bold">REMOVE</button>
@@ -960,12 +960,16 @@
 
                 return `
                     <tr onclick="viewOverdueVehicleDetailsByIndex(${idx})" class="hover:bg-slate-800/70 cursor-pointer transition-colors border-b border-slate-800">
-                        <td class="px-4 py-3">${photoHtml}</td>
-                        <td class="px-4 py-3 font-bold text-white">${v.vehicleNumber || v.normalizedNumber}</td>
-                        <td class="px-4 py-3">${v.location || 'N/A'} • Slot: ${v.slotNumber || 'N/A'}</td>
-                        <td class="px-4 py-3 text-slate-400">${entryStr}</td>
-                        <td class="px-4 py-3"><span class="bg-orange-500/20 text-orange-400 border border-orange-500/40 px-2.5 py-1 rounded-full text-[10px] font-bold"><i class="fa-solid fa-triangle-exclamation mr-1"></i>${days} Days</span></td>
-                        <td class="px-4 py-3 text-right" onclick="event.stopPropagation()">
+                        <td class="px-4 py-3 shrink-0">${photoHtml}</td>
+                        <td class="px-4 py-3 font-bold text-white whitespace-nowrap">${v.vehicleNumber || v.normalizedNumber}</td>
+                        <td class="px-4 py-3 whitespace-nowrap">${v.location || 'N/A'} • Slot: <span class="font-bold text-emerald-400">${v.slotNumber || 'N/A'}</span></td>
+                        <td class="px-4 py-3 text-slate-400 font-mono whitespace-nowrap">${entryStr}</td>
+                        <td class="px-4 py-3 whitespace-nowrap">
+                            <span class="bg-orange-500/20 text-orange-400 border border-orange-500/40 px-3 py-1 rounded-full text-xs font-bold whitespace-nowrap inline-flex items-center gap-1">
+                                <i class="fa-solid fa-triangle-exclamation"></i> ${days} Days
+                            </span>
+                        </td>
+                        <td class="px-4 py-3 text-right whitespace-nowrap" onclick="event.stopPropagation()">
                             <div class="flex justify-end gap-1.5">
                                 <button onclick="viewOverdueVehicleDetailsByIndex(${idx})" class="bg-blue-600/20 hover:bg-blue-600 text-blue-300 hover:text-white border border-blue-500/40 px-3 py-1 rounded-lg text-xs font-bold">DETAILS</button>
                                 <button onclick="removeVehicle('${docId}')" class="bg-rose-500/20 hover:bg-rose-500 text-rose-300 hover:text-white border border-rose-500/40 px-3 py-1 rounded-lg text-xs font-bold">REMOVE</button>
@@ -1020,12 +1024,12 @@
 
                 return `
                     <tr class="hover:bg-slate-800/70 border-b border-slate-800">
-                        <td class="px-4 py-3">${photoHtml}</td>
-                        <td class="px-4 py-3 font-bold text-white">${v.vehicleNumber || v.normalizedNumber}</td>
-                        <td class="px-4 py-3">${v.location || 'N/A'} • Slot: ${v.slotNumber || 'N/A'}</td>
-                        <td class="px-4 py-3 text-slate-400">${entryStr}</td>
-                        <td class="px-4 py-3 text-slate-400">${removalStr}</td>
-                        <td class="px-4 py-3"><span class="bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 px-2.5 py-1 rounded-full text-[10px] font-bold">REMOVED</span></td>
+                        <td class="px-4 py-3 shrink-0">${photoHtml}</td>
+                        <td class="px-4 py-3 font-bold text-white whitespace-nowrap">${v.vehicleNumber || v.normalizedNumber}</td>
+                        <td class="px-4 py-3 whitespace-nowrap">${v.location || 'N/A'} • Slot: ${v.slotNumber || 'N/A'}</td>
+                        <td class="px-4 py-3 text-slate-400 font-mono whitespace-nowrap">${entryStr}</td>
+                        <td class="px-4 py-3 text-slate-400 font-mono whitespace-nowrap">${removalStr}</td>
+                        <td class="px-4 py-3 whitespace-nowrap"><span class="bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 px-2.5 py-1 rounded-full text-[10px] font-bold">REMOVED</span></td>
                     </tr>
                 `;
             }).join("");
@@ -1080,16 +1084,16 @@
                     const isBlocked = d.isBlocked === true;
                     return `
                         <tr class="hover:bg-slate-800/70 border-b border-slate-800">
-                            <td class="px-4 py-3 font-bold text-white"><i class="fa-solid fa-mobile text-indigo-400 mr-2"></i>${d.deviceModel || 'Android Device'}</td>
-                            <td class="px-4 py-3 font-mono text-xs text-slate-400">${d.deviceId}</td>
-                            <td class="px-4 py-3"><span class="bg-slate-800 text-slate-300 px-2.5 py-1 rounded-xl font-mono text-[11px]">v${d.appVersion || '1.15'}</span></td>
-                            <td class="px-4 py-3 text-slate-400">${dateStr}</td>
-                            <td class="px-4 py-3">
+                            <td class="px-4 py-3 font-bold text-white whitespace-nowrap"><i class="fa-solid fa-mobile text-indigo-400 mr-2"></i>${d.deviceModel || 'Android Device'}</td>
+                            <td class="px-4 py-3 font-mono text-xs text-slate-400 whitespace-nowrap">${d.deviceId}</td>
+                            <td class="px-4 py-3 whitespace-nowrap"><span class="bg-slate-800 text-slate-300 px-2.5 py-1 rounded-xl font-mono text-[11px]">v${d.appVersion || '1.15'}</span></td>
+                            <td class="px-4 py-3 text-slate-400 font-mono whitespace-nowrap">${dateStr}</td>
+                            <td class="px-4 py-3 whitespace-nowrap">
                                 ${isBlocked
                                     ? `<span class="bg-rose-500/10 text-rose-400 border border-rose-500/30 px-2.5 py-1 rounded-full text-[10px] font-extrabold"><i class="fa-solid fa-lock mr-1"></i>BLOCKED</span>`
                                     : `<span class="bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 px-2.5 py-1 rounded-full text-[10px] font-extrabold"><i class="fa-solid fa-check mr-1"></i>ACTIVE</span>`}
                             </td>
-                            <td class="px-4 py-3 text-right">
+                            <td class="px-4 py-3 text-right whitespace-nowrap">
                                 <button onclick="toggleDeviceBlock('${d.deviceId}', ${!isBlocked})" class="${isBlocked ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-rose-600 hover:bg-rose-700'} text-white px-4 py-1.5 rounded-xl text-xs font-bold transition-all shadow-md">
                                     ${isBlocked ? 'ALLOW ACCESS' : 'BLOCK ACCESS'}
                                 </button>
