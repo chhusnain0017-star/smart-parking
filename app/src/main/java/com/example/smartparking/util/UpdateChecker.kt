@@ -116,11 +116,7 @@ object UpdateChecker {
 
     fun launchApkDownload(context: Context, downloadUrl: String) {
         try {
-            val urlToOpen = if (downloadUrl.isNotBlank()) downloadUrl else "https://taskflow.monster"
-            val intent = Intent(Intent.ACTION_VIEW, Uri.parse(urlToOpen)).apply {
-                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            }
-            context.startActivity(intent)
+            AppInAppUpdater.downloadApkViaSystemDownloadManager(context, downloadUrl)
         } catch (e: Exception) {
             Log.e(TAG, "Failed to launch update link", e)
         }
@@ -197,7 +193,7 @@ fun NewUpdateDialog(
         confirmButton = {
             Button(
                 onClick = {
-                    UpdateChecker.launchApkDownload(context, updateInfo.apkUrl)
+                    AppInAppUpdater.downloadApkViaSystemDownloadManager(context, updateInfo.apkUrl)
                     onDismiss()
                 },
                 colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.secondary),
