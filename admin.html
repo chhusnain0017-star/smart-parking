@@ -297,11 +297,11 @@
                             <thead class="bg-[#0b1329] text-slate-400 font-bold uppercase tracking-wider border-b border-slate-800">
                                 <tr>
                                     <th class="px-4 py-3">Photo</th>
-                                    <th class="px-4 py-3">Vehicle Plate</th>
-                                    <th class="px-4 py-3">Location & Slot</th>
-                                    <th class="px-4 py-3">Entry Time</th>
-                                    <th class="px-4 py-3">Status</th>
-                                    <th class="px-4 py-3 text-right">Action</th>
+                                    <th class="px-4 py-3 whitespace-nowrap">Vehicle Plate</th>
+                                    <th class="px-4 py-3 whitespace-nowrap">Location & Slot</th>
+                                    <th class="px-4 py-3 whitespace-nowrap">Entry Time</th>
+                                    <th class="px-4 py-3 whitespace-nowrap">Status</th>
+                                    <th class="px-4 py-3 text-right whitespace-nowrap">Action</th>
                                 </tr>
                             </thead>
                             <tbody id="vehiclesTbody" class="divide-y divide-slate-800 font-medium">
@@ -814,8 +814,11 @@
 
         function calculateDays(entryTime) {
             if (!entryTime) return 0;
-            const diff = Date.now() - entryTime;
-            return Math.floor(diff / (1000 * 60 * 60 * 24));
+            const entryDate = new Date(entryTime);
+            const nowDate = new Date();
+            const startOfEntry = new Date(entryDate.getFullYear(), entryDate.getMonth(), entryDate.getDate());
+            const startOfNow = new Date(nowDate.getFullYear(), nowDate.getMonth(), nowDate.getDate());
+            return Math.round((startOfNow - startOfEntry) / (1000 * 60 * 60 * 24));
         }
 
         // Render Vehicles
@@ -1026,7 +1029,7 @@
                     <tr class="hover:bg-slate-800/70 border-b border-slate-800">
                         <td class="px-4 py-3 shrink-0">${photoHtml}</td>
                         <td class="px-4 py-3 font-bold text-white whitespace-nowrap">${v.vehicleNumber || v.normalizedNumber}</td>
-                        <td class="px-4 py-3 whitespace-nowrap">${v.location || 'N/A'} • Slot: ${v.slotNumber || 'N/A'}</td>
+                        <td class="px-4 py-3 whitespace-nowrap">${v.location || 'N/A'} • Slot: <span class="font-bold text-emerald-400">${v.slotNumber || 'N/A'}</span></td>
                         <td class="px-4 py-3 text-slate-400 font-mono whitespace-nowrap">${entryStr}</td>
                         <td class="px-4 py-3 text-slate-400 font-mono whitespace-nowrap">${removalStr}</td>
                         <td class="px-4 py-3 whitespace-nowrap"><span class="bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 px-2.5 py-1 rounded-full text-[10px] font-bold">REMOVED</span></td>
@@ -1035,81 +1038,12 @@
             }).join("");
         }
 
-        function renderDevicesTable() {
-            const query = (document.getElementById("searchDeviceInput")?.value || "").trim().toLowerCase();
-            const tbody = document.getElementById("devicesTbody");
-            const mobileCardsContainer = document.getElementById("devicesCardsMobile");
-
-            const statDev = document.getElementById("statDevices");
-            if (statDev) statDev.innerText = rawDevices.length;
-
-            const filteredDevices = rawDevices.filter(d => {
-                const model = (d.deviceModel || "").toLowerCase();
-                const id = (d.deviceId || "").toLowerCase();
-                const ver = (d.appVersion || "").toLowerCase();
-                return model.includes(query) || id.includes(query) || ver.includes(query);
-            });
-
-            if (filteredDevices.length === 0) {
-                if (tbody) tbody.innerHTML = `<tr><td colspan="6" class="px-4 py-6 text-center text-slate-500">No mobile devices registered yet. Open mobile app to register device.</td></tr>`;
-                if (mobileCardsContainer) mobileCardsContainer.innerHTML = `<p class="text-center text-slate-500 py-6 text-xs">No mobile devices registered yet.</p>`;
-                return;
-            }
-
-            if (mobileCardsContainer) {
-                mobileCardsContainer.innerHTML = filteredDevices.map(d => {
-                    const dateStr = d.lastActive ? new Date(d.lastActive).toLocaleString() : "N/A";
-                    const isBlocked = d.isBlocked === true;
-                    return `
-                        <div class="bg-[#131c38] border border-slate-800 rounded-3xl p-4 shadow-xl space-y-2.5">
-                            <div class="flex justify-between items-center">
-                                <span class="font-bold text-white text-xs"><i class="fa-solid fa-mobile text-indigo-400 mr-1.5"></i>${d.deviceModel || 'Android Device'}</span>
-                                ${isBlocked
-                                    ? `<span class="bg-rose-500/10 text-rose-400 border border-rose-500/30 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold">BLOCKED</span>`
-                                    : `<span class="bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold">ACTIVE</span>`}
-                            </div>
-                            <p class="text-[11px] font-mono text-slate-400">ID: ${d.deviceId} • v${d.appVersion || '1.15'}</p>
-                            <p class="text-[10px] text-slate-400">Last Active: ${dateStr}</p>
-                            <button onclick="toggleDeviceBlock('${d.deviceId}', ${!isBlocked})" class="w-full ${isBlocked ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-rose-600 hover:bg-rose-700'} text-white py-2 rounded-2xl text-xs font-bold transition-all shadow-md">
-                                ${isBlocked ? 'ALLOW ACCESS' : 'BLOCK ACCESS'}
-                            </button>
-                        </div>
-                    `;
-                }).join("");
-            }
-
-            if (tbody) {
-                tbody.innerHTML = filteredDevices.map(d => {
-                    const dateStr = d.lastActive ? new Date(d.lastActive).toLocaleString() : "N/A";
-                    const isBlocked = d.isBlocked === true;
-                    return `
-                        <tr class="hover:bg-slate-800/70 border-b border-slate-800">
-                            <td class="px-4 py-3 font-bold text-white whitespace-nowrap"><i class="fa-solid fa-mobile text-indigo-400 mr-2"></i>${d.deviceModel || 'Android Device'}</td>
-                            <td class="px-4 py-3 font-mono text-xs text-slate-400 whitespace-nowrap">${d.deviceId}</td>
-                            <td class="px-4 py-3 whitespace-nowrap"><span class="bg-slate-800 text-slate-300 px-2.5 py-1 rounded-xl font-mono text-[11px]">v${d.appVersion || '1.15'}</span></td>
-                            <td class="px-4 py-3 text-slate-400 font-mono whitespace-nowrap">${dateStr}</td>
-                            <td class="px-4 py-3 whitespace-nowrap">
-                                ${isBlocked
-                                    ? `<span class="bg-rose-500/10 text-rose-400 border border-rose-500/30 px-2.5 py-1 rounded-full text-[10px] font-extrabold"><i class="fa-solid fa-lock mr-1"></i>BLOCKED</span>`
-                                    : `<span class="bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 px-2.5 py-1 rounded-full text-[10px] font-extrabold"><i class="fa-solid fa-check mr-1"></i>ACTIVE</span>`}
-                            </td>
-                            <td class="px-4 py-3 text-right whitespace-nowrap">
-                                <button onclick="toggleDeviceBlock('${d.deviceId}', ${!isBlocked})" class="${isBlocked ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-rose-600 hover:bg-rose-700'} text-white px-4 py-1.5 rounded-xl text-xs font-bold transition-all shadow-md">
-                                    ${isBlocked ? 'ALLOW ACCESS' : 'BLOCK ACCESS'}
-                                </button>
-                            </td>
-                        </tr>
-                    `;
-                }).join("");
-            }
-        }
-
         function removeVehicle(firestoreId) {
             if (!confirm("Are you sure you want to remove this vehicle?")) return;
             db.collection("parking_sessions").doc(firestoreId).update({
                 status: "COMPLETED",
                 removalDateTime: Date.now(),
-                notes: "Removed from Super Admin Console"
+                notes: "Removed from Manager Web Console"
             }).then(() => alert("Vehicle removed successfully!"));
         }
 
@@ -1121,7 +1055,7 @@
             const batch = db.batch();
             pendingList.forEach(v => {
                 const docRef = db.collection("parking_sessions").doc(v.firestoreId || v.normalizedNumber);
-                batch.update(docRef, { status: "COMPLETED", removalDateTime: Date.now(), notes: "Cleared by Super Admin" });
+                batch.update(docRef, { status: "COMPLETED", removalDateTime: Date.now(), notes: "Cleared by Manager" });
             });
             batch.commit().then(() => alert(`SUCCESS: All ${pendingList.length} parked vehicles cleared!`));
         }
@@ -1129,7 +1063,7 @@
         function deleteAllCompletedHistory() {
             const completedList = rawVehicles.filter(v => v.status === "COMPLETED");
             if (completedList.length === 0) return alert("No completed history to delete.");
-            if (!confirm(`⚠️ DANGER: PERMANENTLY DELETE ALL ${completedList.length} history records?`)) return;
+            if (!confirm(`⚠️ Are you sure you want to PERMANENTLY DELETE ALL ${completedList.length} completed history records?`)) return;
 
             const batch = db.batch();
             completedList.forEach(v => {
@@ -1137,13 +1071,6 @@
                 batch.delete(docRef);
             });
             batch.commit().then(() => alert(`SUCCESS: All ${completedList.length} history records deleted!`));
-        }
-
-        function toggleDeviceBlock(deviceId, shouldBlock) {
-            const actionText = shouldBlock ? "BLOCK" : "ALLOW";
-            if (!confirm(`Are you sure you want to ${actionText} access for device ${deviceId}?`)) return;
-            db.collection("devices").doc(deviceId).update({ isBlocked: shouldBlock })
-                .then(() => alert(`Device access ${shouldBlock ? "BLOCKED" : "ALLOWED"}!`));
         }
 
         function exportToCsv() {
@@ -1155,7 +1082,7 @@
             const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
             const link = document.createElement("a");
             link.href = URL.createObjectURL(blob);
-            link.download = `SmartParking_Admin_Report_${Date.now()}.csv`;
+            link.download = `SmartParking_Manager_Report_${Date.now()}.csv`;
             link.click();
         }
     </script>
