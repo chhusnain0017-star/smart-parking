@@ -354,7 +354,7 @@
                     </div>
                 </section>
 
-                <!-- TAB 4: USER PROFILE & REALTIME PASSWORD CHANGE (NEW TAB) -->
+                <!-- TAB 4: USER PROFILE & REALTIME PASSWORD CHANGE -->
                 <section id="tabProfile" class="hidden bg-[#131c38] border border-slate-800/80 rounded-3xl p-5 sm:p-6 shadow-xl space-y-6">
                     <div>
                         <h2 class="text-base font-bold text-white flex items-center gap-2">
@@ -461,7 +461,7 @@
         </nav>
     </div>
 
-    <!-- VEHICLE DETAILS OVERLAY MODAL (EXACT LIGHT CARD DESIGN MATCHING MOCKUP) -->
+    <!-- VEHICLE DETAILS OVERLAY MODAL (EXACT LIGHT CARD DESIGN WITH 2 SEPARATE BOXES) -->
     <div id="detailsModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-3" style="display: none;" onclick="closeDetailsModal()">
         <div class="bg-white text-slate-800 rounded-3xl max-w-md w-full max-h-[90vh] flex flex-col overflow-hidden shadow-2xl" onclick="event.stopPropagation()">
             <!-- Header -->
@@ -474,16 +474,16 @@
                 </button>
             </div>
 
-            <div class="p-4 space-y-4 overflow-y-auto flex-1 bg-slate-50/50">
+            <div class="p-4 space-y-3.5 overflow-y-auto flex-1 bg-slate-50/50">
                 <!-- Vehicle Image -->
                 <div class="flex justify-center">
-                    <div id="detailsPhotoContainer" class="w-full h-44 bg-slate-100 rounded-2xl overflow-hidden border border-slate-200 flex items-center justify-center shadow-inner">
+                    <div id="detailsPhotoContainer" class="w-full h-40 bg-slate-100 rounded-2xl overflow-hidden border border-slate-200 flex items-center justify-center shadow-inner">
                         <i class="fa-solid fa-car text-4xl text-slate-400"></i>
                     </div>
                 </div>
 
                 <!-- Info Table Card -->
-                <div class="bg-white border border-slate-200/80 rounded-2xl p-4 space-y-2.5 text-xs shadow-sm">
+                <div class="bg-white border border-slate-200/80 rounded-2xl p-3.5 space-y-2 text-xs shadow-sm">
                     <div class="flex justify-between items-center border-b border-slate-100 pb-2">
                         <span class="text-slate-500 font-medium">Vehicle Plate</span>
                         <div class="flex items-center gap-1.5 font-extrabold text-slate-900 font-mono text-xs">
@@ -502,25 +502,35 @@
                             <span id="detailTime"></span>
                         </div>
                     </div>
-                    <div class="flex justify-between items-center border-b border-slate-100 pb-2">
+                    <div class="flex justify-between items-center">
                         <span class="text-slate-500 font-medium">Parking Status</span>
                         <span class="bg-emerald-500 text-white font-extrabold px-2.5 py-0.5 rounded-full text-[10px] tracking-wider">PARKED</span>
                     </div>
-                    <div class="flex justify-between items-center">
-                        <span class="text-slate-500 font-medium">Current Notes</span>
-                        <span id="detailNotes" class="text-slate-600 italic font-medium">None</span>
+                </div>
+
+                <!-- BOX 1: CURRENT NOTES -->
+                <div class="bg-white border border-slate-200/80 rounded-2xl p-3.5 space-y-2 shadow-sm">
+                    <label class="block text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                        <i class="fa-solid fa-note-sticky text-amber-500"></i> Current Notes (Parking Location Note)
+                    </label>
+                    <div class="flex gap-2">
+                        <input type="text" id="detailNotesInput" placeholder="e.g. Back side of LTC building"
+                               class="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-xs text-slate-800 focus:outline-none focus:border-amber-500 focus:bg-white font-medium">
+                        <button onclick="saveNotes()" class="bg-amber-500 hover:bg-amber-600 text-white font-bold px-3 py-1.5 rounded-xl text-xs transition-all shadow-sm">
+                            Save
+                        </button>
                     </div>
                 </div>
 
-                <!-- Manager Remark / Owner Info Box -->
-                <div class="bg-white border border-slate-200/80 rounded-2xl p-4 space-y-2.5 shadow-sm">
-                    <label class="block text-xs font-bold text-slate-700 flex items-center gap-2">
-                        <i class="fa-solid fa-user-gear text-emerald-600"></i> Manager Remark / Owner Info
+                <!-- BOX 2: OWNER INFO / MANAGER REMARK (SEPARATE BOX) -->
+                <div class="bg-white border border-slate-200/80 rounded-2xl p-3.5 space-y-2 shadow-sm">
+                    <label class="block text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                        <i class="fa-solid fa-user-gear text-emerald-600"></i> Owner Info / Manager Remark
                     </label>
                     <div class="flex gap-2">
-                        <input type="text" id="detailRemarkInput" placeholder="Enter owner info or manager notes..."
-                               class="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-xs text-slate-800 focus:outline-none focus:border-emerald-500 focus:bg-white font-medium">
-                        <button onclick="saveManagerRemark()" class="bg-emerald-500 hover:bg-emerald-600 text-white font-bold px-4 py-2 rounded-xl text-xs transition-all shadow-sm">
+                        <input type="text" id="detailOwnerInfoInput" placeholder="e.g. Owner: Mr. Ahmed (0300-1234567)"
+                               class="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-xs text-slate-800 focus:outline-none focus:border-emerald-500 focus:bg-white font-medium">
+                        <button onclick="saveOwnerInfo()" class="bg-emerald-500 hover:bg-emerald-600 text-white font-bold px-3 py-1.5 rounded-xl text-xs transition-all shadow-sm">
                             Save
                         </button>
                     </div>
@@ -714,8 +724,8 @@
             document.getElementById("detailPlate").innerText = v.vehicleNumber || v.normalizedNumber;
             document.getElementById("detailLocation").innerText = `${v.location || 'General'} • Slot: ${v.slotNumber || 'N/A'}`;
             document.getElementById("detailTime").innerText = v.entryDateTime ? new Date(v.entryDateTime).toLocaleString() : "N/A";
-            document.getElementById("detailNotes").innerText = v.notes || "None";
-            document.getElementById("detailRemarkInput").value = v.notes || "";
+            document.getElementById("detailNotesInput").value = v.notes || "";
+            document.getElementById("detailOwnerInfoInput").value = v.ownerInfo || "";
 
             let imgSrc = getVehiclePhotoSrc(v);
             const container = document.getElementById("detailsPhotoContainer");
@@ -742,8 +752,8 @@
             document.getElementById("detailPlate").innerText = v.vehicleNumber || v.normalizedNumber;
             document.getElementById("detailLocation").innerText = `${v.location || 'General'} • Slot: ${v.slotNumber || 'N/A'}`;
             document.getElementById("detailTime").innerText = v.entryDateTime ? new Date(v.entryDateTime).toLocaleString() : "N/A";
-            document.getElementById("detailNotes").innerText = v.notes || "None";
-            document.getElementById("detailRemarkInput").value = v.notes || "";
+            document.getElementById("detailNotesInput").value = v.notes || "";
+            document.getElementById("detailOwnerInfoInput").value = v.ownerInfo || "";
 
             let imgSrc = getVehiclePhotoSrc(v);
             const container = document.getElementById("detailsPhotoContainer");
@@ -763,12 +773,18 @@
 
         function closeDetailsModal() { document.getElementById("detailsModal").style.display = "none"; }
 
-        function saveManagerRemark() {
+        function saveNotes() {
             if (!activeSelectedDocId) return;
-            const remark = (document.getElementById("detailRemarkInput").value || "").trim();
-            if (!remark) return alert("Please enter a remark.");
-            db.collection("parking_sessions").doc(activeSelectedDocId).update({ notes: remark })
-                .then(() => { alert("Manager Remark saved!"); closeDetailsModal(); });
+            const txt = (document.getElementById("detailNotesInput").value || "").trim();
+            db.collection("parking_sessions").doc(activeSelectedDocId).update({ notes: txt })
+                .then(() => alert("Current Notes saved successfully!"));
+        }
+
+        function saveOwnerInfo() {
+            if (!activeSelectedDocId) return;
+            const txt = (document.getElementById("detailOwnerInfoInput").value || "").trim();
+            db.collection("parking_sessions").doc(activeSelectedDocId).update({ ownerInfo: txt })
+                .then(() => alert("Owner Info saved successfully!"));
         }
 
         function getVehiclePhotoSrc(v) {
@@ -902,7 +918,7 @@
 
                 return `
                     <div onclick="viewOverdueVehicleDetailsByIndex(${idx})" class="bg-[#131c38] border border-orange-500/60 rounded-3xl p-4 shadow-xl space-y-3 cursor-pointer">
-                        <div class="bg-orange-500/20 border border-orange-500/40 text-orange-400 text-[10px] font-bold px-2.5 py-1 rounded-xl flex items-center gap-1.5"><i class="fa-solid fa-triangle-exclamation"></i> OVERDUE VEHICLE • Parked for ${days} Days</div>
+                        ${isOverdue ? `<div class="bg-orange-500/20 border border-orange-500/40 text-orange-400 text-[10px] font-bold px-2.5 py-1 rounded-xl flex items-center gap-1.5"><i class="fa-solid fa-triangle-exclamation"></i> OVERDUE VEHICLE • Parked for ${days} Days</div>` : ''}
                         <div class="flex items-center gap-3">
                             ${photoImg}
                             <div class="flex-1 space-y-1">
@@ -1045,9 +1061,9 @@
 
         function exportToCsv() {
             if (rawVehicles.length === 0) return alert("No records to export.");
-            let csv = "Vehicle Plate,Location,Slot Number,Entry Time,Removal Time,Status,Notes\n";
+            let csv = "Vehicle Plate,Location,Slot Number,Entry Time,Removal Time,Status,Notes,Owner Info\n";
             rawVehicles.forEach(v => {
-                csv += `"${v.vehicleNumber || v.normalizedNumber}","${v.location || ''}","${v.slotNumber || ''}","${v.entryDateTime ? new Date(v.entryDateTime).toLocaleString() : ''}","${v.removalDateTime ? new Date(v.removalDateTime).toLocaleString() : ''}","${v.status || 'PENDING'}","${v.notes || ''}"\n`;
+                csv += `"${v.vehicleNumber || v.normalizedNumber}","${v.location || ''}","${v.slotNumber || ''}","${v.entryDateTime ? new Date(v.entryDateTime).toLocaleString() : ''}","${v.removalDateTime ? new Date(v.removalDateTime).toLocaleString() : ''}","${v.status || 'PENDING'}","${v.notes || ''}","${v.ownerInfo || ''}"\n`;
             });
             const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
             const link = document.createElement("a");
