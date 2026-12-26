@@ -104,6 +104,11 @@
                     <i class="fa-solid fa-mobile-screen text-base"></i>
                     <span>Devices & Access</span>
                 </button>
+
+                <button onclick="switchTab('profile')" id="sideNavProfile" class="w-full flex items-center space-x-3 px-4 py-3 rounded-2xl text-xs font-bold transition-all text-slate-400 hover:text-white hover:bg-slate-800/50">
+                    <i class="fa-solid fa-user-gear text-base"></i>
+                    <span>User Profile & Pass</span>
+                </button>
             </nav>
 
             <div class="bg-[#0b1329] border border-slate-800 rounded-2xl p-3 flex items-center justify-between">
@@ -262,6 +267,7 @@
                     <button onclick="switchTab('parked')" id="mobTabParked" class="px-4 py-2 rounded-2xl text-xs font-bold whitespace-nowrap transition-all bg-[#131c38] text-slate-400 border border-slate-800">Currently Parked</button>
                     <button onclick="switchTab('overdue')" id="mobTabOverdue" class="px-4 py-2 rounded-2xl text-xs font-bold whitespace-nowrap transition-all bg-[#131c38] text-amber-400 border border-slate-800">Overdue (<span id="mobOverdueCount">0</span>)</button>
                     <button onclick="switchTab('completed')" id="mobTabCompleted" class="px-4 py-2 rounded-2xl text-xs font-bold whitespace-nowrap transition-all bg-[#131c38] text-slate-400 border border-slate-800">Completed</button>
+                    <button onclick="switchTab('profile')" id="mobTabProfile" class="px-4 py-2 rounded-2xl text-xs font-bold whitespace-nowrap transition-all bg-[#131c38] text-slate-400 border border-slate-800">User Profile</button>
                 </div>
 
                 <!-- TAB 1: CURRENTLY PARKED VEHICLES -->
@@ -452,26 +458,113 @@
                     </div>
                 </section>
 
+                <!-- TAB 4: USER PROFILE & REALTIME PASSWORD CHANGE (NEW TAB) -->
+                <section id="tabProfile" class="hidden bg-[#131c38] border border-slate-800/80 rounded-3xl p-5 sm:p-6 shadow-xl space-y-6">
+                    <div>
+                        <h2 class="text-base font-bold text-white flex items-center gap-2">
+                            <i class="fa-solid fa-user-gear text-blue-400"></i> User Account & Password Settings
+                        </h2>
+                        <p class="text-xs text-slate-400">View logged-in credentials and change your password in real-time</p>
+                    </div>
+
+                    <!-- USER INFO CARD -->
+                    <div class="bg-[#0b1329] border border-slate-800 rounded-2xl p-5 space-y-3">
+                        <div class="flex items-center space-x-3 border-b border-slate-800 pb-3">
+                            <div class="w-12 h-12 bg-blue-500/20 text-blue-400 rounded-2xl flex items-center justify-center text-xl font-bold border border-blue-500/30">
+                                <i class="fa-solid fa-user-shield"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-sm font-extrabold text-white">Super Admin Account</h3>
+                                <p id="profileEmailDisplay" class="text-xs font-mono text-blue-400 font-semibold">chhusnain0017@gmail.com</p>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3 text-xs pt-1">
+                            <div>
+                                <span class="text-slate-500">Account Role:</span>
+                                <p class="font-bold text-slate-200">Super Administrator</p>
+                            </div>
+                            <div>
+                                <span class="text-slate-500">Cloud Status:</span>
+                                <p class="font-bold text-emerald-400">🟢 Realtime Connected</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- REALTIME CHANGE PASSWORD FORM -->
+                    <div class="bg-[#0b1329] border border-slate-800 rounded-2xl p-5 space-y-4">
+                        <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
+                            <i class="fa-solid fa-key text-amber-400"></i> Realtime Change Password
+                        </h3>
+
+                        <form onsubmit="handlePasswordChange(event)" class="space-y-4 max-w-lg">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-400 mb-1.5">Old / Current Password</label>
+                                <div class="relative">
+                                    <input type="password" id="oldPasswordInput" required placeholder="Enter old password"
+                                           class="w-full bg-[#131c38] border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-blue-500 pl-9 pr-10 font-medium">
+                                    <i class="fa-solid fa-lock absolute left-3 top-3 text-xs text-slate-500"></i>
+                                    <button type="button" onclick="togglePasswordVisibility('oldPasswordInput', 'eyeIconOld')" class="absolute right-3 top-3 text-slate-500 hover:text-white">
+                                        <i id="eyeIconOld" class="fa-solid fa-eye text-xs"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold text-slate-400 mb-1.5">New Password</label>
+                                <div class="relative">
+                                    <input type="password" id="newPasswordInput" required placeholder="Enter new password"
+                                           class="w-full bg-[#0b1329] border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-blue-500 pl-9 pr-10 font-medium">
+                                    <i class="fa-solid fa-key absolute left-3 top-3 text-xs text-slate-500"></i>
+                                    <button type="button" onclick="togglePasswordVisibility('newPasswordInput', 'eyeIconNew')" class="absolute right-3 top-3 text-slate-500 hover:text-white">
+                                        <i id="eyeIconNew" class="fa-solid fa-eye text-xs"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold text-slate-400 mb-1.5">Confirm New Password</label>
+                                <div class="relative">
+                                    <input type="password" id="confirmPasswordInput" required placeholder="Confirm new password"
+                                           class="w-full bg-[#0b1329] border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-blue-500 pl-9 pr-10 font-medium">
+                                    <i class="fa-solid fa-check-double absolute left-3 top-3 text-xs text-slate-500"></i>
+                                    <button type="button" onclick="togglePasswordVisibility('confirmPasswordInput', 'eyeIconConfirm')" class="absolute right-3 top-3 text-slate-500 hover:text-white">
+                                        <i id="eyeIconConfirm" class="fa-solid fa-eye text-xs"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white font-extrabold px-6 py-3 rounded-xl text-xs shadow-lg shadow-blue-600/30 transition-all flex items-center gap-2">
+                                <i class="fa-solid fa-shield"></i> UPDATE PASSWORD NOW
+                            </button>
+                        </form>
+                    </div>
+                </section>
+
             </main>
         </div>
 
         <!-- EXACT APK BOTTOM NAVIGATION BAR (Visible on Phones) -->
-        <nav class="md:hidden fixed bottom-0 left-0 right-0 bg-[#131c38] border-t border-slate-800 flex justify-around items-center py-2 z-40 text-[10px]">
-            <button onclick="switchTab('devices')" id="mobNavDevices" class="flex flex-col items-center text-blue-400 font-bold">
-                <i class="fa-solid fa-mobile-screen text-base mb-0.5"></i>
-                <span>Devices</span>
-            </button>
+        <nav class="md:hidden fixed bottom-0 left-0 right-0 bg-[#131c38] border-t border-slate-800 flex justify-around items-center py-2 z-40 text-[9px]">
             <button onclick="switchTab('parked')" id="mobNavParked" class="flex flex-col items-center text-slate-400 font-bold">
-                <i class="fa-solid fa-car text-base mb-0.5"></i>
+                <i class="fa-solid fa-car text-sm mb-0.5"></i>
                 <span>Pending</span>
             </button>
             <button onclick="switchTab('overdue')" id="mobNavOverdue" class="flex flex-col items-center text-amber-400 font-bold">
-                <i class="fa-solid fa-triangle-exclamation text-base mb-0.5"></i>
+                <i class="fa-solid fa-triangle-exclamation text-sm mb-0.5"></i>
                 <span>Overdue</span>
             </button>
             <button onclick="switchTab('completed')" id="mobNavCompleted" class="flex flex-col items-center text-slate-400 font-bold">
-                <i class="fa-solid fa-clock-rotate-left text-base mb-0.5"></i>
+                <i class="fa-solid fa-clock-rotate-left text-sm mb-0.5"></i>
                 <span>Completed</span>
+            </button>
+            <button onclick="switchTab('devices')" id="mobNavDevices" class="flex flex-col items-center text-blue-400 font-bold">
+                <i class="fa-solid fa-mobile-screen text-sm mb-0.5"></i>
+                <span>Devices</span>
+            </button>
+            <button onclick="switchTab('profile')" id="mobNavProfile" class="flex flex-col items-center text-slate-400 font-bold">
+                <i class="fa-solid fa-user-gear text-sm mb-0.5"></i>
+                <span>User</span>
             </button>
         </nav>
     </div>
@@ -582,6 +675,7 @@
         let rawDevices = [];
         let activeSelectedDocId = null;
         let isManagerBlocked = false;
+        let userPassConfig = { adminPass: "Iphone15pro", managerPass: "Manager123" };
 
         setInterval(() => {
             const clockEl = document.getElementById("liveClock");
@@ -589,6 +683,14 @@
         }, 1000);
 
         window.addEventListener('DOMContentLoaded', () => {
+            db.collection("app_config").doc("user_credentials").onSnapshot(doc => {
+                if (doc.exists) {
+                    const data = doc.data();
+                    if (data.adminPass) userPassConfig.adminPass = data.adminPass;
+                    if (data.managerPass) userPassConfig.managerPass = data.managerPass;
+                }
+            });
+
             const loggedUser = localStorage.getItem('smart_parking_admin');
             if (loggedUser) showDashboard(loggedUser);
         });
@@ -614,7 +716,7 @@
             const password = document.getElementById('loginPassword').value.trim();
             const errorDiv = document.getElementById('loginError');
 
-            if (email === 'chhusnain0017@gmail.com' && password === 'Iphone15pro') {
+            if (email === 'chhusnain0017@gmail.com' && password === userPassConfig.adminPass) {
                 errorDiv.classList.add('hidden');
                 localStorage.setItem('smart_parking_admin', email);
                 showDashboard(email);
@@ -655,6 +757,34 @@
             });
         }
 
+        function handlePasswordChange(e) {
+            e.preventDefault();
+            const oldPass = document.getElementById("oldPasswordInput").value.trim();
+            const newPass = document.getElementById("newPasswordInput").value.trim();
+            const confirmPass = document.getElementById("confirmPasswordInput").value.trim();
+
+            if (oldPass !== userPassConfig.adminPass) {
+                return alert("⚠️ Incorrect Old Password!");
+            }
+            if (newPass.length < 4) {
+                return alert("⚠️ New Password must be at least 4 characters.");
+            }
+            if (newPass !== confirmPass) {
+                return alert("⚠️ New Password and Confirm Password do not match!");
+            }
+
+            db.collection("app_config").doc("user_credentials").set({
+                adminPass: newPass,
+                managerPass: userPassConfig.managerPass,
+                lastUpdated: Date.now()
+            }, { merge: true }).then(() => {
+                alert("🎉 SUCCESS: Super Admin Password updated in Realtime!");
+                document.getElementById("oldPasswordInput").value = "";
+                document.getElementById("newPasswordInput").value = "";
+                document.getElementById("confirmPasswordInput").value = "";
+            }).catch(err => alert("Error updating password: " + err.message));
+        }
+
         function updateManagerAccessUI() {
             const statEl = document.getElementById("statManagerStatus");
             const badgeEl = document.getElementById("managerStatusBadge");
@@ -683,7 +813,7 @@
         }
 
         function switchTab(tab) {
-            const tabs = ['parked', 'overdue', 'completed', 'devices'];
+            const tabs = ['parked', 'overdue', 'completed', 'devices', 'profile'];
             tabs.forEach(t => {
                 const section = document.getElementById(`tab${capitalize(t)}`);
                 const btn = document.getElementById(`tabBtn${capitalize(t)}`);
@@ -821,7 +951,6 @@
             return Math.round((startOfNow - startOfEntry) / (1000 * 60 * 60 * 24));
         }
 
-        // Render Vehicles
         function renderVehiclesTable() {
             const query = (document.getElementById("searchVehicleInput").value || "").trim().toLowerCase();
             const tbody = document.getElementById("vehiclesTbody");
@@ -1038,12 +1167,81 @@
             }).join("");
         }
 
+        function renderDevicesTable() {
+            const query = (document.getElementById("searchDeviceInput")?.value || "").trim().toLowerCase();
+            const tbody = document.getElementById("devicesTbody");
+            const mobileCardsContainer = document.getElementById("devicesCardsMobile");
+
+            const statDev = document.getElementById("statDevices");
+            if (statDev) statDev.innerText = rawDevices.length;
+
+            const filteredDevices = rawDevices.filter(d => {
+                const model = (d.deviceModel || "").toLowerCase();
+                const id = (d.deviceId || "").toLowerCase();
+                const ver = (d.appVersion || "").toLowerCase();
+                return model.includes(query) || id.includes(query) || ver.includes(query);
+            });
+
+            if (filteredDevices.length === 0) {
+                if (tbody) tbody.innerHTML = `<tr><td colspan="6" class="px-4 py-6 text-center text-slate-500">No mobile devices registered yet. Open mobile app to register device.</td></tr>`;
+                if (mobileCardsContainer) mobileCardsContainer.innerHTML = `<p class="text-center text-slate-500 py-6 text-xs">No mobile devices registered yet.</p>`;
+                return;
+            }
+
+            if (mobileCardsContainer) {
+                mobileCardsContainer.innerHTML = filteredDevices.map(d => {
+                    const dateStr = d.lastActive ? new Date(d.lastActive).toLocaleString() : "N/A";
+                    const isBlocked = d.isBlocked === true;
+                    return `
+                        <div class="bg-[#131c38] border border-slate-800 rounded-3xl p-4 shadow-xl space-y-2.5">
+                            <div class="flex justify-between items-center">
+                                <span class="font-bold text-white text-xs"><i class="fa-solid fa-mobile text-indigo-400 mr-1.5"></i>${d.deviceModel || 'Android Device'}</span>
+                                ${isBlocked
+                                    ? `<span class="bg-rose-500/10 text-rose-400 border border-rose-500/30 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold">BLOCKED</span>`
+                                    : `<span class="bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold">ACTIVE</span>`}
+                            </div>
+                            <p class="text-[11px] font-mono text-slate-400">ID: ${d.deviceId} • v${d.appVersion || '1.15'}</p>
+                            <p class="text-[10px] text-slate-400">Last Active: ${dateStr}</p>
+                            <button onclick="toggleDeviceBlock('${d.deviceId}', ${!isBlocked})" class="w-full ${isBlocked ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-rose-600 hover:bg-rose-700'} text-white py-2 rounded-2xl text-xs font-bold transition-all shadow-md">
+                                ${isBlocked ? 'ALLOW ACCESS' : 'BLOCK ACCESS'}
+                            </button>
+                        </div>
+                    `;
+                }).join("");
+            }
+
+            if (tbody) {
+                tbody.innerHTML = filteredDevices.map(d => {
+                    const dateStr = d.lastActive ? new Date(d.lastActive).toLocaleString() : "N/A";
+                    const isBlocked = d.isBlocked === true;
+                    return `
+                        <tr class="hover:bg-slate-800/70 border-b border-slate-800">
+                            <td class="px-4 py-3 font-bold text-white whitespace-nowrap"><i class="fa-solid fa-mobile text-indigo-400 mr-2"></i>${d.deviceModel || 'Android Device'}</td>
+                            <td class="px-4 py-3 font-mono text-xs text-slate-400 whitespace-nowrap">${d.deviceId}</td>
+                            <td class="px-4 py-3 whitespace-nowrap"><span class="bg-slate-800 text-slate-300 px-2.5 py-1 rounded-xl font-mono text-[11px]">v${d.appVersion || '1.15'}</span></td>
+                            <td class="px-4 py-3 text-slate-400 font-mono whitespace-nowrap">${dateStr}</td>
+                            <td class="px-4 py-3 whitespace-nowrap">
+                                ${isBlocked
+                                    ? `<span class="bg-rose-500/10 text-rose-400 border border-rose-500/30 px-2.5 py-1 rounded-full text-[10px] font-extrabold"><i class="fa-solid fa-lock mr-1"></i>BLOCKED</span>`
+                                    : `<span class="bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 px-2.5 py-1 rounded-full text-[10px] font-extrabold"><i class="fa-solid fa-check mr-1"></i>ACTIVE</span>`}
+                            </td>
+                            <td class="px-4 py-3 text-right whitespace-nowrap">
+                                <button onclick="toggleDeviceBlock('${d.deviceId}', ${!isBlocked})" class="${isBlocked ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-rose-600 hover:bg-rose-700'} text-white px-4 py-1.5 rounded-xl text-xs font-bold transition-all shadow-md">
+                                    ${isBlocked ? 'ALLOW ACCESS' : 'BLOCK ACCESS'}
+                                </button>
+                            </td>
+                        </tr>
+                    `;
+                }).join("");
+            }
+        }
+
         function removeVehicle(firestoreId) {
             if (!confirm("Are you sure you want to remove this vehicle?")) return;
             db.collection("parking_sessions").doc(firestoreId).update({
                 status: "COMPLETED",
                 removalDateTime: Date.now(),
-                notes: "Removed from Manager Web Console"
+                notes: "Removed from Super Admin Console"
             }).then(() => alert("Vehicle removed successfully!"));
         }
 
@@ -1055,7 +1253,7 @@
             const batch = db.batch();
             pendingList.forEach(v => {
                 const docRef = db.collection("parking_sessions").doc(v.firestoreId || v.normalizedNumber);
-                batch.update(docRef, { status: "COMPLETED", removalDateTime: Date.now(), notes: "Cleared by Manager" });
+                batch.update(docRef, { status: "COMPLETED", removalDateTime: Date.now(), notes: "Cleared by Super Admin" });
             });
             batch.commit().then(() => alert(`SUCCESS: All ${pendingList.length} parked vehicles cleared!`));
         }
@@ -1063,7 +1261,7 @@
         function deleteAllCompletedHistory() {
             const completedList = rawVehicles.filter(v => v.status === "COMPLETED");
             if (completedList.length === 0) return alert("No completed history to delete.");
-            if (!confirm(`⚠️ Are you sure you want to PERMANENTLY DELETE ALL ${completedList.length} completed history records?`)) return;
+            if (!confirm(`⚠️ DANGER: PERMANENTLY DELETE ALL ${completedList.length} history records?`)) return;
 
             const batch = db.batch();
             completedList.forEach(v => {
@@ -1071,6 +1269,13 @@
                 batch.delete(docRef);
             });
             batch.commit().then(() => alert(`SUCCESS: All ${completedList.length} history records deleted!`));
+        }
+
+        function toggleDeviceBlock(deviceId, shouldBlock) {
+            const actionText = shouldBlock ? "BLOCK" : "ALLOW";
+            if (!confirm(`Are you sure you want to ${actionText} access for device ${deviceId}?`)) return;
+            db.collection("devices").doc(deviceId).update({ isBlocked: shouldBlock })
+                .then(() => alert(`Device access ${shouldBlock ? "BLOCKED" : "ALLOWED"}!`));
         }
 
         function exportToCsv() {
@@ -1082,7 +1287,7 @@
             const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
             const link = document.createElement("a");
             link.href = URL.createObjectURL(blob);
-            link.download = `SmartParking_Manager_Report_${Date.now()}.csv`;
+            link.download = `SmartParking_Admin_Report_${Date.now()}.csv`;
             link.click();
         }
     </script>
