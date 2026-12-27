@@ -13,8 +13,8 @@ android {
         applicationId = "com.example.smartparking"
         minSdk = 26
         targetSdk = 35
-        versionCode = 17
-        versionName = "1.17"
+        versionCode = 16
+        versionName = "1.16"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
