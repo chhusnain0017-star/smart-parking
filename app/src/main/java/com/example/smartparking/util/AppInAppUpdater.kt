@@ -12,17 +12,17 @@ object AppInAppUpdater {
 
     private const val TAG = "AppInAppUpdater"
 
-    fun downloadApkViaSystemDownloadManager(context: Context, downloadUrl: String) {
+    fun downloadApkViaSystemDownloadManager(context: Context, downloadUrl: String, versionName: String = "1.17") {
         if (downloadUrl.isBlank()) {
             Toast.makeText(context, "Update download link not available.", Toast.LENGTH_SHORT).show()
             return
         }
 
         try {
-            val fileName = "SmartParkingTracker_v1.10.apk"
+            val fileName = "SmartParkingTracker_v$versionName.apk"
 
             val request = DownloadManager.Request(Uri.parse(downloadUrl)).apply {
-                setTitle("Smart Parking Tracker v1.10 Update")
+                setTitle("Smart Parking Tracker v$versionName Update")
                 setDescription("Downloading latest app update...")
                 setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
                 setDestinationInExternalPublicDir(

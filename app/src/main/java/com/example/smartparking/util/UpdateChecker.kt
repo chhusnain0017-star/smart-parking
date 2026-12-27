@@ -1,18 +1,16 @@
 package com.example.smartparking.util
 
 import android.content.Context
-import android.content.Intent
-import android.net.Uri
 import android.os.Build
 import android.util.Log
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -61,15 +59,15 @@ object UpdateChecker {
                 packageInfo.versionCode
             }
         } catch (e: Exception) {
-            16
+            17
         }
     }
 
     fun getInstalledVersionName(context: Context): String {
         return try {
-            context.packageManager.getPackageInfo(context.packageName, 0).versionName ?: "1.15"
+            context.packageManager.getPackageInfo(context.packageName, 0).versionName ?: "1.17"
         } catch (e: Exception) {
-            "1.15"
+            "1.17"
         }
     }
 
@@ -114,9 +112,9 @@ object UpdateChecker {
         )
     }
 
-    fun launchApkDownload(context: Context, downloadUrl: String) {
+    fun launchApkDownload(context: Context, downloadUrl: String, versionName: String = "1.17") {
         try {
-            AppInAppUpdater.downloadApkViaSystemDownloadManager(context, downloadUrl)
+            AppInAppUpdater.downloadApkViaSystemDownloadManager(context, downloadUrl, versionName)
         } catch (e: Exception) {
             Log.e(TAG, "Failed to launch update link", e)
         }
@@ -149,25 +147,15 @@ fun NewUpdateDialog(
                         modifier = Modifier.size(24.dp)
                     )
                 }
-                Spacer(modifier = Modifier.width(10.dp))
+                Spacer(modifier = Modifier.width(12.dp))
                 Column {
-                    Text(
-                        text = "NEW UPDATE AVAILABLE!",
-                        fontSize = 15.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                    Text(
-                        text = "Version ${updateInfo.latestVersionName}",
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.secondary
-                    )
+                    Text("NEW UPDATE AVAILABLE!", fontWeight = FontWeight.Black, fontSize = 15.sp)
+                    Text("Version ${updateInfo.latestVersionName}", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.secondary, fontSize = 12.sp)
                 }
             }
         },
         text = {
-            Column {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
                     text = "A new version of Smart Parking Tracker is ready with new features and updates.",
                     fontSize = 13.sp,
@@ -175,13 +163,8 @@ fun NewUpdateDialog(
                 )
 
                 if (updateInfo.releaseNotes.isNotBlank()) {
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Text(
-                        text = "What's New:",
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text("What's New:", fontWeight = FontWeight.Bold, fontSize = 12.sp)
                     Text(
                         text = updateInfo.releaseNotes,
                         fontSize = 12.sp,
@@ -193,7 +176,7 @@ fun NewUpdateDialog(
         confirmButton = {
             Button(
                 onClick = {
-                    AppInAppUpdater.downloadApkViaSystemDownloadManager(context, updateInfo.apkUrl)
+                    AppInAppUpdater.downloadApkViaSystemDownloadManager(context, updateInfo.apkUrl, updateInfo.latestVersionName)
                     onDismiss()
                 },
                 colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.secondary),
