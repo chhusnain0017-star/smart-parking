@@ -38,7 +38,8 @@ data class ParkingSessionEntity(
     val entryDateTime: Long = System.currentTimeMillis(),
     val removalDateTime: Long? = null,
     val status: String = STATUS_PENDING, // PENDING or COMPLETED
-    val notes: String = ""
+    val notes: String = "",
+    val ownerInfo: String = ""
 ) {
     companion object {
         const val STATUS_PENDING = "PENDING"

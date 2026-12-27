@@ -21,6 +21,9 @@ interface ParkingSessionDao {
     @Query("DELETE FROM parking_sessions WHERE id = :sessionId")
     suspend fun deleteSession(sessionId: Long): Int
 
+    @Query("DELETE FROM parking_sessions")
+    suspend fun deleteAllSessions(): Int
+
     @Transaction
     @Query("SELECT * FROM parking_sessions WHERE id = :sessionId LIMIT 1")
     suspend fun getFullSessionById(sessionId: Long): FullParkingSession?

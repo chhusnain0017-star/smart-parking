@@ -13,6 +13,7 @@ import com.example.smartparking.data.model.VehicleEntity
 import com.example.smartparking.data.model.VehiclePhotoEntity
 import com.example.smartparking.util.VehicleNumberNormalizer
 import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.firestore.DocumentChange
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.ListenerRegistration
 import com.google.firebase.storage.FirebaseStorage
@@ -80,12 +81,12 @@ object FirebaseSyncManager {
         status: String,
         notes: String,
         photoUrls: List<String>,
-        localPhotoPaths: List<String> = emptyList()
+        localPhotoPaths: List<String> = emptyList(),
+        ownerInfo: String = ""
     ) {
         try {
             val firestore = FirebaseFirestore.getInstance()
 
-            // Encode photos into compact Base64 strings (~20KB) so photos sync 100% guaranteed even if Storage fails
             val base64Photos = localPhotoPaths.mapNotNull { path ->
                 encodeFileToBase64(path)
             }
@@ -99,6 +100,7 @@ object FirebaseSyncManager {
                 "entryDateTime" to entryDateTime,
                 "status" to status,
                 "notes" to notes,
+                "ownerInfo" to ownerInfo,
                 "photoUrls" to photoUrls,
                 "base64Photos" to base64Photos,
                 "lastUpdated" to System.currentTimeMillis()
@@ -109,7 +111,7 @@ object FirebaseSyncManager {
                 .set(sessionData)
                 .await()
 
-            Log.d(TAG, "Session synced to Firestore: $firestoreId with ${base64Photos.size} embedded photos")
+            Log.d(TAG, "Session synced to Firestore: $firestoreId with ownerInfo: $ownerInfo")
         } catch (e: Exception) {
             Log.e(TAG, "Firestore sync failed", e)
         }
@@ -129,13 +131,14 @@ object FirebaseSyncManager {
                         return@addSnapshotListener
                     }
 
-                    if (snapshots != null && !snapshots.isEmpty) {
+                    if (snapshots != null) {
                         CoroutineScope(Dispatchers.IO).launch {
                             val vehicleDao = db.vehicleDao()
                             val sessionDao = db.parkingSessionDao()
                             val photoDao = db.vehiclePhotoDao()
 
-                            for (doc in snapshots.documents) {
+                            for (change in snapshots.documentChanges) {
+                                val doc = change.document
                                 val normalizedNumber = doc.getString("normalizedNumber") ?: continue
                                 val displayVehicleNumber = doc.getString("vehicleNumber") ?: normalizedNumber
                                 val location = doc.getString("location") ?: ""
@@ -143,12 +146,13 @@ object FirebaseSyncManager {
                                 val entryDateTime = doc.getLong("entryDateTime") ?: System.currentTimeMillis()
                                 val status = doc.getString("status") ?: ParkingSessionEntity.STATUS_PENDING
                                 val notes = doc.getString("notes") ?: ""
+                                val ownerInfo = doc.getString("ownerInfo") ?: ""
+
                                 @Suppress("UNCHECKED_CAST")
                                 val photoUrls = doc.get("photoUrls") as? List<String> ?: emptyList()
                                 @Suppress("UNCHECKED_CAST")
                                 val base64Photos = doc.get("base64Photos") as? List<String> ?: emptyList()
 
-                                // Get or insert vehicle locally
                                 var vehicle = vehicleDao.getVehicleByNormalizedNumber(normalizedNumber)
                                 val vehicleId = if (vehicle != null) {
                                     vehicle.id
@@ -160,8 +164,15 @@ object FirebaseSyncManager {
                                     vehicleDao.insertVehicle(newVehicle)
                                 }
 
-                                // Check if active session exists locally
                                 val activeSession = sessionDao.getActivePendingSessionForVehicle(vehicleId)
+
+                                if (change.type == DocumentChange.Type.REMOVED) {
+                                    if (activeSession != null) {
+                                        sessionDao.deleteSession(activeSession.session.id)
+                                    }
+                                    continue
+                                }
+
                                 if (status == ParkingSessionEntity.STATUS_PENDING) {
                                     if (activeSession == null) {
                                         val newSession = ParkingSessionEntity(
@@ -170,13 +181,13 @@ object FirebaseSyncManager {
                                             slotNumber = slotNumber,
                                             entryDateTime = entryDateTime,
                                             status = status,
-                                            notes = notes
+                                            notes = notes,
+                                            ownerInfo = ownerInfo
                                         )
                                         val newSessionId = sessionDao.insertSession(newSession)
 
                                         val photoEntities = mutableListOf<VehiclePhotoEntity>()
 
-                                        // 1. Decode Base64 photos into local bitmaps on this device
                                         for (b64 in base64Photos) {
                                             val bitmap = decodeBase64ToBitmap(b64)
                                             if (bitmap != null) {
@@ -192,7 +203,6 @@ object FirebaseSyncManager {
                                             }
                                         }
 
-                                        // 2. Add HTTPS Storage URLs if not already covered
                                         for (url in photoUrls) {
                                             if ((url.startsWith("http://") || url.startsWith("https://")) &&
                                                 photoEntities.none { it.localImagePath == url }
@@ -210,22 +220,25 @@ object FirebaseSyncManager {
                                             photoDao.insertPhotos(photoEntities)
                                         }
                                     } else {
-                                        // Update active session details
                                         val updatedSession = activeSession.session.copy(
                                             parkingLocation = location,
                                             slotNumber = slotNumber,
                                             entryDateTime = entryDateTime,
-                                            notes = notes
+                                            notes = notes,
+                                            ownerInfo = ownerInfo
                                         )
                                         sessionDao.updateSession(updatedSession)
                                     }
-                                } else if (status == ParkingSessionEntity.STATUS_COMPLETED && activeSession != null) {
-                                    val updatedSession = activeSession.session.copy(
-                                        status = ParkingSessionEntity.STATUS_COMPLETED,
-                                        removalDateTime = System.currentTimeMillis(),
-                                        notes = notes
-                                    )
-                                    sessionDao.updateSession(updatedSession)
+                                } else if (status == ParkingSessionEntity.STATUS_COMPLETED) {
+                                    if (activeSession != null) {
+                                        val updatedSession = activeSession.session.copy(
+                                            status = ParkingSessionEntity.STATUS_COMPLETED,
+                                            removalDateTime = System.currentTimeMillis(),
+                                            notes = notes,
+                                            ownerInfo = ownerInfo
+                                        )
+                                        sessionDao.updateSession(updatedSession)
+                                    }
                                 }
                             }
                         }
@@ -258,24 +271,24 @@ object FirebaseSyncManager {
             val decodeOptions = BitmapFactory.Options().apply {
                 this.inSampleSize = inSampleSize
             }
-            val bitmap = BitmapFactory.decodeFile(file.absolutePath, decodeOptions) ?: return null
 
-            val baos = ByteArrayOutputStream()
-            bitmap.compress(Bitmap.CompressFormat.JPEG, 55, baos)
-            val bytes = baos.toByteArray()
-            Base64.encodeToString(bytes, Base64.NO_WRAP)
+            val bitmap = BitmapFactory.decodeFile(file.absolutePath, decodeOptions) ?: return null
+            val outputStream = ByteArrayOutputStream()
+            bitmap.compress(Bitmap.CompressFormat.JPEG, 60, outputStream)
+            val byteArray = outputStream.toByteArray()
+            Base64.encodeToString(byteArray, Base64.NO_WRAP)
         } catch (e: Exception) {
-            e.printStackTrace()
+            Log.e(TAG, "Error encoding Base64 photo", e)
             null
         }
     }
 
     private fun decodeBase64ToBitmap(base64Str: String): Bitmap? {
         return try {
-            val decodedBytes = Base64.decode(base64Str, Base64.NO_WRAP)
+            val decodedBytes = Base64.decode(base64Str, Base64.DEFAULT)
             BitmapFactory.decodeByteArray(decodedBytes, 0, decodedBytes.size)
         } catch (e: Exception) {
-            e.printStackTrace()
+            Log.e(TAG, "Error decoding Base64 string", e)
             null
         }
     }

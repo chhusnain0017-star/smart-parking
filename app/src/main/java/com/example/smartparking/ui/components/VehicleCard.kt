@@ -19,6 +19,7 @@ import androidx.compose.material.icons.filled.AccessTime
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.DirectionsCar
 import androidx.compose.material.icons.filled.LocationOn
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Button
@@ -50,11 +51,12 @@ import java.io.File
 @Composable
 fun VehicleCard(
     fullSession: FullParkingSession,
-    overdueThresholdDays: Int = 10,
+    onCardClick: () -> Unit,
     onRemoveClick: (() -> Unit)? = null,
     onStillPendingClick: (() -> Unit)? = null,
     onShareWhatsAppClick: (() -> Unit)? = null,
-    onCardClick: (() -> Unit)? = null
+    overdueThresholdDays: Int = 10,
+    modifier: Modifier = Modifier
 ) {
     val session = fullSession.session
     val vehicle = fullSession.vehicle
@@ -64,25 +66,26 @@ fun VehicleCard(
     val daysParked = DateTimeFormatter.calculateDays(session.entryDateTime, session.removalDateTime ?: System.currentTimeMillis())
     val isOverdue = isPending && daysParked >= overdueThresholdDays
 
-    val cardBgColor = when {
+    val cardBackgroundColor = when {
         isOverdue -> WarningOrangeLight.copy(alpha = 0.25f)
-        else -> MaterialTheme.colorScheme.surface
+        isPending -> MaterialTheme.colorScheme.surface
+        else -> MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
     }
 
     Card(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
+            .clickable { onCardClick() }
             .border(
                 width = if (isOverdue) 2.dp else 1.dp,
                 color = if (isOverdue) WarningOrange else MaterialTheme.colorScheme.outlineVariant,
                 shape = RoundedCornerShape(16.dp)
-            )
-            .clickable { onCardClick?.invoke() },
-        colors = CardDefaults.cardColors(containerColor = cardBgColor),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+            ),
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = cardBackgroundColor),
+        elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
     ) {
-        Column(modifier = Modifier.padding(16.dp)) {
+        Column(modifier = Modifier.padding(14.dp)) {
 
             // Overdue Warning Banner
             if (isOverdue) {
@@ -91,16 +94,16 @@ fun VehicleCard(
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(8.dp))
                         .background(WarningOrange)
-                        .padding(horizontal = 12.dp, vertical = 6.dp),
+                        .padding(horizontal = 10.dp, vertical = 6.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Icon(
                         imageVector = Icons.Default.Warning,
                         contentDescription = "Overdue Alert",
                         tint = Color.White,
-                        modifier = Modifier.size(18.dp)
+                        modifier = Modifier.size(16.dp)
                     )
-                    Spacer(modifier = Modifier.width(8.dp))
+                    Spacer(modifier = Modifier.width(6.dp))
                     Text(
                         text = "OVERDUE VEHICLE • Parked for $daysParked Days",
                         color = Color.White,
@@ -108,14 +111,18 @@ fun VehicleCard(
                         fontWeight = FontWeight.Bold
                     )
                 }
-                Spacer(modifier = Modifier.height(12.dp))
+                Spacer(modifier = Modifier.height(10.dp))
             }
 
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                // Photo Thumbnail (Supports Local Files AND Remote HTTPS Storage URLs)
+            // Main Info Row
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                // Vehicle Photo Thumbnail
                 val primaryPhotoPath = photos.firstOrNull()?.localImagePath
-                val photoModel: Any? = when {
-                    primaryPhotoPath.isNullOrBlank() -> null
+                val photoModel = when {
+                    primaryPhotoPath.isNullOrEmpty() -> null
                     primaryPhotoPath.startsWith("http://") || primaryPhotoPath.startsWith("https://") -> primaryPhotoPath
                     File(primaryPhotoPath).exists() -> File(primaryPhotoPath)
                     else -> null
@@ -201,6 +208,25 @@ fun VehicleCard(
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
+
+                    if (session.ownerInfo.isNotBlank()) {
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(
+                                imageVector = Icons.Default.Person,
+                                contentDescription = "Owner Info",
+                                tint = MaterialTheme.colorScheme.tertiary,
+                                modifier = Modifier.size(14.dp)
+                            )
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Text(
+                                text = "Owner: ${session.ownerInfo}",
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.tertiary
+                            )
+                        }
+                    }
                 }
             }
 
@@ -247,8 +273,6 @@ fun VehicleCard(
                             tint = Color.White,
                             modifier = Modifier.size(16.dp)
                         )
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text(text = "Share", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                     }
                 }
             }
