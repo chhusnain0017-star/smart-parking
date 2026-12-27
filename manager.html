@@ -342,7 +342,7 @@
                                     <th class="px-4 py-3 whitespace-nowrap">Location & Slot</th>
                                     <th class="px-4 py-3 whitespace-nowrap">Entry Time</th>
                                     <th class="px-4 py-3 whitespace-nowrap">Removal Time</th>
-                                    <th class="px-4 py-3 whitespace-nowrap">Status</th>
+                                    <th class="px-4 py-3 text-right whitespace-nowrap">Action</th>
                                 </tr>
                             </thead>
                             <tbody id="completedTbody" class="divide-y divide-slate-800 font-medium">
@@ -822,6 +822,14 @@
             document.getElementById("detailsModal").style.display = "flex";
         }
 
+        function deleteCompletedVehicle(firestoreId, event) {
+            if (event) event.stopPropagation();
+            if (!confirm("Are you sure you want to PERMANENTLY DELETE this completed vehicle record?")) return;
+            db.collection("parking_sessions").doc(firestoreId).delete()
+                .then(() => alert("Vehicle record deleted permanently!"))
+                .catch(err => alert("Error deleting record: " + err.message));
+        }
+
         function closeDetailsModal() { document.getElementById("detailsModal").style.display = "none"; }
 
         function saveNotes() {
@@ -1034,20 +1042,30 @@
 
             mobileCardsContainer.innerHTML = completedList.map((v, idx) => {
                 const entryStr = v.entryDateTime ? new Date(v.entryDateTime).toLocaleString() : "N/A";
+                const removalStr = v.removalDateTime ? new Date(v.removalDateTime).toLocaleString() : "N/A";
+                const docId = v.firestoreId || v.normalizedNumber;
                 let imgSrc = getVehiclePhotoSrc(v);
 
                 const photoImg = imgSrc
-                    ? `<img src="${imgSrc}" onclick="openPhotoModal('${imgSrc}', event)" class="w-16 h-16 object-cover rounded-xl border border-slate-800">`
-                    : `<div class="w-16 h-16 bg-slate-800 text-slate-500 rounded-xl flex items-center justify-center text-xl"><i class="fa-solid fa-car"></i></div>`;
+                    ? `<img src="${imgSrc}" onclick="openPhotoModal('${imgSrc}', event)" class="w-20 h-20 object-cover rounded-2xl border border-slate-700 cursor-pointer shadow-sm">`
+                    : `<div class="w-20 h-20 bg-slate-800 text-slate-500 rounded-2xl flex items-center justify-center text-2xl border border-slate-700"><i class="fa-solid fa-car"></i></div>`;
 
                 return `
-                    <div onclick="viewCompletedVehicleDetailsByIndex(${idx})" class="bg-[#131c38] border border-slate-800 rounded-3xl p-4 shadow-xl flex items-center gap-3 cursor-pointer hover:border-slate-700">
-                        ${photoImg}
-                        <div class="space-y-1">
-                            <span class="text-white font-extrabold text-sm font-mono">${v.vehicleNumber || v.normalizedNumber}</span>
-                            <p class="text-xs text-slate-300">${v.location || 'N/A'} • Slot: ${v.slotNumber || 'N/A'}</p>
-                            <p class="text-[10px] text-slate-400">${entryStr}</p>
-                            <span class="bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 px-2 py-0.5 rounded-full text-[9px] font-bold">REMOVED</span>
+                    <div onclick="viewCompletedVehicleDetailsByIndex(${idx})" class="bg-[#131c38] border border-slate-800 rounded-3xl p-4 shadow-xl space-y-3 cursor-pointer hover:border-slate-700">
+                        <div class="flex items-center gap-3">
+                            ${photoImg}
+                            <div class="flex-1 space-y-1">
+                                <span class="text-white font-extrabold text-sm font-mono">${v.vehicleNumber || v.normalizedNumber}</span>
+                                <p class="text-xs text-slate-300">${v.location || 'N/A'} • Slot: ${v.slotNumber || 'N/A'}</p>
+                                <p class="text-[10px] text-slate-400">Entry: ${entryStr}</p>
+                                <p class="text-[10px] text-emerald-400">Removed: ${removalStr}</p>
+                            </div>
+                        </div>
+                        <div class="flex gap-2 pt-1" onclick="event.stopPropagation()">
+                            <button onclick="viewCompletedVehicleDetailsByIndex(${idx})" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 rounded-2xl text-xs">DETAILS</button>
+                            <button onclick="deleteCompletedVehicle('${docId}', event)" class="bg-rose-600 hover:bg-rose-700 text-white font-bold py-2 px-4 rounded-2xl text-xs flex items-center gap-1">
+                                <i class="fa-solid fa-trash-can"></i> DELETE
+                            </button>
                         </div>
                     </div>
                 `;
@@ -1056,20 +1074,26 @@
             tbody.innerHTML = completedList.map((v, idx) => {
                 const entryStr = v.entryDateTime ? new Date(v.entryDateTime).toLocaleString() : "N/A";
                 const removalStr = v.removalDateTime ? new Date(v.removalDateTime).toLocaleString() : "N/A";
+                const docId = v.firestoreId || v.normalizedNumber;
                 let imgSrc = getVehiclePhotoSrc(v);
 
                 const photoHtml = imgSrc
-                    ? `<img src="${imgSrc}" onclick="openPhotoModal('${imgSrc}', event)" class="w-10 h-10 object-cover rounded-xl border border-slate-700 cursor-pointer">`
-                    : `<div class="w-10 h-10 bg-slate-800 text-slate-500 rounded-xl flex items-center justify-center text-sm"><i class="fa-solid fa-car"></i></div>`;
+                    ? `<img src="${imgSrc}" onclick="openPhotoModal('${imgSrc}', event)" class="w-12 h-12 object-cover rounded-xl border border-slate-700 cursor-pointer shadow-sm">`
+                    : `<div class="w-12 h-12 bg-slate-800 text-slate-500 rounded-xl flex items-center justify-center text-sm border border-slate-700"><i class="fa-solid fa-car"></i></div>`;
 
                 return `
                     <tr onclick="viewCompletedVehicleDetailsByIndex(${idx})" class="hover:bg-slate-800/70 cursor-pointer transition-colors border-b border-slate-800">
                         <td class="px-4 py-3 shrink-0">${photoHtml}</td>
-                        <td class="px-4 py-3 font-bold text-white whitespace-nowrap">${v.vehicleNumber || v.normalizedNumber}</td>
+                        <td class="px-4 py-3 font-bold text-white whitespace-nowrap"><i class="fa-solid fa-car text-emerald-400 mr-1.5"></i>${v.vehicleNumber || v.normalizedNumber}</td>
                         <td class="px-4 py-3 whitespace-nowrap">${v.location || 'N/A'} • Slot: <span class="font-bold text-emerald-400">${v.slotNumber || 'N/A'}</span></td>
                         <td class="px-4 py-3 text-slate-400 font-mono whitespace-nowrap">${entryStr}</td>
                         <td class="px-4 py-3 text-slate-400 font-mono whitespace-nowrap">${removalStr}</td>
-                        <td class="px-4 py-3 whitespace-nowrap"><span class="bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 px-2.5 py-1 rounded-full text-[10px] font-bold">REMOVED</span></td>
+                        <td class="px-4 py-3 text-right whitespace-nowrap" onclick="event.stopPropagation()">
+                            <div class="flex justify-end gap-1.5">
+                                <button onclick="viewCompletedVehicleDetailsByIndex(${idx})" class="bg-blue-600/20 hover:bg-blue-600 text-blue-300 hover:text-white border border-blue-500/40 px-3 py-1 rounded-lg text-xs font-bold">DETAILS</button>
+                                <button onclick="deleteCompletedVehicle('${docId}', event)" class="bg-rose-500/20 hover:bg-rose-500 text-rose-300 hover:text-white border border-rose-500/40 px-3 py-1 rounded-lg text-xs font-bold"><i class="fa-solid fa-trash-can mr-1"></i>DELETE</button>
+                            </div>
+                        </td>
                     </tr>
                 `;
             }).join("");
