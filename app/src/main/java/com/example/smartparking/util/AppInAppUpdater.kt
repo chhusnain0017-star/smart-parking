@@ -12,7 +12,7 @@ object AppInAppUpdater {
 
     private const val TAG = "AppInAppUpdater"
 
-    fun downloadApkViaSystemDownloadManager(context: Context, downloadUrl: String, versionName: String = "1.17") {
+    fun downloadApkViaSystemDownloadManager(context: Context, downloadUrl: String, versionName: String = "1.18") {
         if (downloadUrl.isBlank()) {
             Toast.makeText(context, "Update download link not available.", Toast.LENGTH_SHORT).show()
             return
