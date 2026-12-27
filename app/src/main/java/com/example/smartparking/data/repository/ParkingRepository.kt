@@ -113,7 +113,8 @@ class ParkingRepository(
             )
 
             val cloudPhotoUrls = photoPaths.mapNotNull { localPath ->
-                FirebaseSyncManager.uploadPhotoToStorage(localPath) ?: localPath
+                if (localPath.startsWith("http://") || localPath.startsWith("https://")) localPath
+                else FirebaseSyncManager.uploadPhotoToStorage(localPath) ?: localPath
             }
 
             FirebaseSyncManager.syncSessionToFirestore(
@@ -164,6 +165,11 @@ class ParkingRepository(
                 photoPaths = photoPaths
             )
 
+            val cloudPhotoUrls = photoPaths.mapNotNull { localPath ->
+                if (localPath.startsWith("http://") || localPath.startsWith("https://")) localPath
+                else FirebaseSyncManager.uploadPhotoToStorage(localPath) ?: localPath
+            }
+
             FirebaseSyncManager.syncSessionToFirestore(
                 firestoreId = sessionId.toString(),
                 rawVehicleNumber = fullSession.vehicle.displayVehicleNumber,
@@ -172,7 +178,8 @@ class ParkingRepository(
                 entryDateTime = fullSession.session.entryDateTime,
                 status = ParkingSessionEntity.STATUS_COMPLETED,
                 notes = updatedNotes,
-                photoUrls = photoPaths,
+                photoUrls = cloudPhotoUrls,
+                localPhotoPaths = photoPaths,
                 ownerInfo = fullSession.session.ownerInfo
             )
         }
@@ -217,6 +224,7 @@ class ParkingRepository(
                 status = fullSession.session.status,
                 notes = notes,
                 photoUrls = photoPaths,
+                localPhotoPaths = photoPaths,
                 ownerInfo = fullSession.session.ownerInfo
             )
         }

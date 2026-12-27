@@ -848,12 +848,15 @@
 
         function getVehiclePhotoSrc(v) {
             if (v.photoUrls && v.photoUrls.length > 0) {
-                const firstUrl = v.photoUrls[0];
-                if (firstUrl.startsWith("http://") || firstUrl.startsWith("https://")) return firstUrl;
+                for (let url of v.photoUrls) {
+                    if (url && (url.startsWith("http://") || url.startsWith("https://"))) return url;
+                    if (url && url.startsWith("data:image")) return url;
+                    if (url && url.length > 100 && !url.startsWith("/")) return `data:image/jpeg;base64,${url}`;
+                }
             }
             if (v.base64Photos && v.base64Photos.length > 0) {
                 const firstB64 = v.base64Photos[0];
-                return firstB64.startsWith("data:") ? firstB64 : `data:image/jpeg;base64,${firstB64}`;
+                if (firstB64) return firstB64.startsWith("data:") ? firstB64 : `data:image/jpeg;base64,${firstB64}`;
             }
             return null;
         }
