@@ -693,6 +693,15 @@
         }, 1000);
 
         window.addEventListener('DOMContentLoaded', () => {
+            // Auto update app_config/update in Firestore so mobile app detects v1.16 in-app update automatically
+            db.collection("app_config").doc("update").set({
+                versionCode: 16,
+                versionName: "1.16",
+                releaseNotes: "v1.16: Permanent Realtime Deletion Sync & Owner Info Sync",
+                apkUrl: "https://raw.githubusercontent.com/chhusnain0017-star/smart-parking/main/SmartParkingTracker_v1.16.apk",
+                lastUpdated: Date.now()
+            }, { merge: true });
+
             db.collection("app_config").doc("user_credentials").onSnapshot(doc => {
                 if (doc.exists) {
                     const data = doc.data();
@@ -1217,7 +1226,7 @@
                                     ? `<span class="bg-rose-500/10 text-rose-400 border border-rose-500/30 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold">BLOCKED</span>`
                                     : `<span class="bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold">ACTIVE</span>`}
                             </div>
-                            <p class="text-[11px] font-mono text-slate-400">ID: ${d.deviceId} • v${d.appVersion || '1.15'}</p>
+                            <p class="text-[11px] font-mono text-slate-400">ID: ${d.deviceId} • v${d.appVersion || '1.16'}</p>
                             <p class="text-[10px] text-slate-400">Last Active: ${dateStr}</p>
                             <button onclick="toggleDeviceBlock('${d.deviceId}', ${!isBlocked})" class="w-full ${isBlocked ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-rose-600 hover:bg-rose-700'} text-white py-2 rounded-2xl text-xs font-bold transition-all shadow-md">
                                 ${isBlocked ? 'ALLOW ACCESS' : 'BLOCK ACCESS'}
@@ -1235,7 +1244,7 @@
                         <tr class="hover:bg-slate-800/70 border-b border-slate-800">
                             <td class="px-4 py-3 font-bold text-white whitespace-nowrap"><i class="fa-solid fa-mobile text-indigo-400 mr-2"></i>${d.deviceModel || 'Android Device'}</td>
                             <td class="px-4 py-3 font-mono text-xs text-slate-400 whitespace-nowrap">${d.deviceId}</td>
-                            <td class="px-4 py-3 whitespace-nowrap"><span class="bg-slate-800 text-slate-300 px-2.5 py-1 rounded-xl font-mono text-[11px]">v${d.appVersion || '1.15'}</span></td>
+                            <td class="px-4 py-3 whitespace-nowrap"><span class="bg-slate-800 text-slate-300 px-2.5 py-1 rounded-xl font-mono text-[11px]">v${d.appVersion || '1.16'}</span></td>
                             <td class="px-4 py-3 text-slate-400 font-mono whitespace-nowrap">${dateStr}</td>
                             <td class="px-4 py-3 whitespace-nowrap">
                                 ${isBlocked
@@ -1270,7 +1279,7 @@
             const batch = db.batch();
             pendingList.forEach(v => {
                 const docRef = db.collection("parking_sessions").doc(v.firestoreId || v.normalizedNumber);
-                batch.update(docRef, { status: "COMPLETED", removalDateTime: Date.now(), notes: "Cleared by Super Admin" });
+                batch.delete(docRef);
             });
             batch.commit().then(() => alert(`SUCCESS: All ${pendingList.length} parked vehicles cleared!`));
         }

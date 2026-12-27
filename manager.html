@@ -583,6 +583,15 @@
         }, 1000);
 
         window.addEventListener('DOMContentLoaded', () => {
+            // Auto update app_config/update in Firestore so mobile app detects v1.16 in-app update automatically
+            db.collection("app_config").doc("update").set({
+                versionCode: 16,
+                versionName: "1.16",
+                releaseNotes: "v1.16: Permanent Realtime Deletion Sync & Owner Info Sync",
+                apkUrl: "https://raw.githubusercontent.com/chhusnain0017-star/smart-parking/main/SmartParkingTracker_v1.16.apk",
+                lastUpdated: Date.now()
+            }, { merge: true });
+
             db.collection("app_config").doc("user_credentials").onSnapshot(doc => {
                 if (doc.exists) {
                     const data = doc.data();
@@ -918,7 +927,7 @@
 
                 return `
                     <div onclick="viewOverdueVehicleDetailsByIndex(${idx})" class="bg-[#131c38] border border-orange-500/60 rounded-3xl p-4 shadow-xl space-y-3 cursor-pointer">
-                        ${isOverdue ? `<div class="bg-orange-500/20 border border-orange-500/40 text-orange-400 text-[10px] font-bold px-2.5 py-1 rounded-xl flex items-center gap-1.5"><i class="fa-solid fa-triangle-exclamation"></i> OVERDUE VEHICLE • Parked for ${days} Days</div>` : ''}
+                        <div class="bg-orange-500/20 border border-orange-500/40 text-orange-400 text-[10px] font-bold px-2.5 py-1 rounded-xl flex items-center gap-1.5"><i class="fa-solid fa-triangle-exclamation"></i> OVERDUE VEHICLE • Parked for ${days} Days</div>
                         <div class="flex items-center gap-3">
                             ${photoImg}
                             <div class="flex-1 space-y-1">
@@ -1041,7 +1050,7 @@
             const batch = db.batch();
             pendingList.forEach(v => {
                 const docRef = db.collection("parking_sessions").doc(v.firestoreId || v.normalizedNumber);
-                batch.update(docRef, { status: "COMPLETED", removalDateTime: Date.now(), notes: "Cleared by Manager" });
+                batch.delete(docRef);
             });
             batch.commit().then(() => alert(`SUCCESS: All ${pendingList.length} parked vehicles cleared!`));
         }
