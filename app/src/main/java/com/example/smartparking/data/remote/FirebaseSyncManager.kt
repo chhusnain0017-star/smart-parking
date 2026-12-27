@@ -91,10 +91,13 @@ object FirebaseSyncManager {
                 encodeFileToBase64(path)
             }
 
+            val formattedVehicleNumber = VehicleNumberNormalizer.formatDisplay(rawVehicleNumber)
+            val normalizedNum = VehicleNumberNormalizer.normalize(rawVehicleNumber)
+
             val sessionData = hashMapOf(
                 "firestoreId" to firestoreId,
-                "vehicleNumber" to VehicleNumberNormalizer.formatDisplay(rawVehicleNumber),
-                "normalizedNumber" to VehicleNumberNormalizer.normalize(rawVehicleNumber),
+                "vehicleNumber" to formattedVehicleNumber,
+                "normalizedNumber" to normalizedNum,
                 "location" to location,
                 "slotNumber" to slotNumber,
                 "entryDateTime" to entryDateTime,
@@ -131,7 +134,10 @@ object FirebaseSyncManager {
     }
 
     private fun startRealtimeListener(context: Context) {
-        if (listenerRegistration != null) return
+        if (listenerRegistration != null) {
+            listenerRegistration?.remove()
+            listenerRegistration = null
+        }
 
         try {
             val firestore = FirebaseFirestore.getInstance()
@@ -152,8 +158,17 @@ object FirebaseSyncManager {
 
                             for (change in snapshots.documentChanges) {
                                 val doc = change.document
-                                val normalizedNumber = doc.getString("normalizedNumber") ?: continue
-                                val displayVehicleNumber = doc.getString("vehicleNumber") ?: normalizedNumber
+                                val docId = doc.id
+                                val firestoreId = doc.getString("firestoreId") ?: docId
+
+                                val rawVehicleNumber = doc.getString("vehicleNumber") ?: doc.getString("normalizedNumber") ?: docId
+                                val normalizedNumber = doc.getString("normalizedNumber")
+                                    ?.ifBlank { null }
+                                    ?: VehicleNumberNormalizer.normalize(rawVehicleNumber)
+                                val displayVehicleNumber = doc.getString("vehicleNumber")
+                                    ?.ifBlank { null }
+                                    ?: VehicleNumberNormalizer.formatDisplay(rawVehicleNumber)
+
                                 val location = doc.getString("location") ?: ""
                                 val slotNumber = doc.getString("slotNumber") ?: ""
                                 val entryDateTime = doc.getLong("entryDateTime") ?: System.currentTimeMillis()
