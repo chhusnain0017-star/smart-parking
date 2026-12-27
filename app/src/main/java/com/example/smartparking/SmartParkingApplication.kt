@@ -1,6 +1,7 @@
 package com.example.smartparking
 
 import android.app.Application
+import android.util.Log
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
@@ -28,15 +29,19 @@ class SmartParkingApplication : Application() {
     override fun onCreate() {
         super.onCreate()
         instance = this
-        database = AppDatabase.getInstance(this)
-        preferencesManager = PreferencesManager(this)
-        repository = ParkingRepository(database, preferencesManager)
+        try {
+            database = AppDatabase.getInstance(this)
+            preferencesManager = PreferencesManager(this)
+            repository = ParkingRepository(database, preferencesManager)
 
-        FirebaseSyncManager.initialize(this)
-        CloudSyncManager.startRealtimeCloudSync(this)
-        DeviceManager.registerAndListenDevice(this)
-        BroadcastManager.startBroadcastListener()
-        setupOverdueWorker()
+            FirebaseSyncManager.initialize(this)
+            CloudSyncManager.startRealtimeCloudSync(this)
+            DeviceManager.registerAndListenDevice(this)
+            BroadcastManager.startBroadcastListener()
+            setupOverdueWorker()
+        } catch (e: Exception) {
+            Log.e("SmartParkingApp", "Error during application startup", e)
+        }
     }
 
     private fun setupOverdueWorker() {
@@ -50,7 +55,7 @@ class SmartParkingApplication : Application() {
                 workRequest
             )
         } catch (e: Exception) {
-            e.printStackTrace()
+            Log.e("SmartParkingApp", "Error setting up worker", e)
         }
     }
 

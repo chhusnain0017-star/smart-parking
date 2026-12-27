@@ -14,7 +14,7 @@ import com.example.smartparking.data.model.VehiclePhotoEntity
         ParkingSessionEntity::class,
         VehiclePhotoEntity::class
     ],
-    version = 1,
+    version = 2,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
