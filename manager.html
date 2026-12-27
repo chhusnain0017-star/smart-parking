@@ -583,15 +583,6 @@
         }, 1000);
 
         window.addEventListener('DOMContentLoaded', () => {
-            // Auto update app_config/update in Firestore so mobile app detects v1.17
-            db.collection("app_config").doc("update").set({
-                versionCode: 21,
-                versionName: "1.17",
-                releaseNotes: "v1.17: Realtime, permanent vehicle sync across all platforms",
-                apkUrl: "https://raw.githubusercontent.com/chhusnain0017-star/smart-parking/main/SmartParkingTracker_v1.17.apk",
-                lastUpdated: Date.now()
-            }, { merge: true });
-
             db.collection("app_config").doc("user_credentials").onSnapshot(doc => {
                 if (doc.exists) {
                     const data = doc.data();
@@ -644,7 +635,15 @@
             document.getElementById('loginSection').classList.add('hidden');
             document.getElementById('dashboardSection').classList.remove('hidden');
 
-            firebase.auth().signInAnonymously().catch(err => console.error(err));
+            firebase.auth().signInAnonymously().then(() => {
+                db.collection("app_config").doc("update").set({
+                    versionCode: 25,
+                    versionName: "1.18",
+                    releaseNotes: "v1.18: Permanent Realtime Deletion Sync & Performance Optimizations",
+                    apkUrl: "https://raw.githubusercontent.com/chhusnain0017-star/smart-parking/main/SmartParkingTracker_v1.18.apk",
+                    lastUpdated: Date.now()
+                }, { merge: true }).catch(err => console.log("Update doc sync:", err));
+            }).catch(err => console.error("Auth error:", err));
 
             db.collection("app_config").doc("manager_access").onSnapshot(doc => {
                 if (doc.exists && doc.data().isBlocked === true) {
@@ -927,7 +926,7 @@
 
                 return `
                     <div onclick="viewOverdueVehicleDetailsByIndex(${idx})" class="bg-[#131c38] border border-orange-500/60 rounded-3xl p-4 shadow-xl space-y-3 cursor-pointer">
-                        <div class="bg-orange-500/20 border border-orange-500/40 text-orange-400 text-[10px] font-bold px-2.5 py-1 rounded-xl flex items-center gap-1.5"><i class="fa-solid fa-triangle-exclamation"></i> OVERDUE VEHICLE • Parked for ${days} Days</div>
+                        ${isOverdue ? `<div class="bg-orange-500/20 border border-orange-500/40 text-orange-400 text-[10px] font-bold px-2.5 py-1 rounded-xl flex items-center gap-1.5"><i class="fa-solid fa-triangle-exclamation"></i> OVERDUE VEHICLE • Parked for ${days} Days</div>` : ''}
                         <div class="flex items-center gap-3">
                             ${photoImg}
                             <div class="flex-1 space-y-1">
