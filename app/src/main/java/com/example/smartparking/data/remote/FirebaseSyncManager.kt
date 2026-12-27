@@ -62,7 +62,7 @@ object FirebaseSyncManager {
             val photoRef = storageRef.child("vehicle_photos/${System.currentTimeMillis()}_${file.name}")
             val fileUri = Uri.fromFile(file)
 
-            val uploadTask = photoRef.putFile(fileUri).await()
+            photoRef.putFile(fileUri).await()
             val downloadUrl = photoRef.downloadUrl.await().toString()
             Log.d(TAG, "Photo Uploaded Successfully: $downloadUrl")
             downloadUrl
@@ -192,17 +192,41 @@ object FirebaseSyncManager {
                                     vehicleDao.insertVehicle(newVehicle)
                                 }
 
-                                val activeSession = sessionDao.getActivePendingSessionForVehicle(vehicleId)
+                                val allSessions = sessionDao.getAllSessionsForVehicle(vehicleId)
+                                val activePendingSession = allSessions.firstOrNull { it.session.status == ParkingSessionEntity.STATUS_PENDING }
+                                val completedSession = allSessions.firstOrNull { it.session.status == ParkingSessionEntity.STATUS_COMPLETED }
 
                                 if (change.type == DocumentChange.Type.REMOVED) {
-                                    if (activeSession != null) {
-                                        sessionDao.deleteSession(activeSession.session.id)
-                                    }
+                                    allSessions.forEach { sessionDao.deleteSession(it.session.id) }
                                     continue
                                 }
 
-                                if (status == ParkingSessionEntity.STATUS_PENDING) {
-                                    if (activeSession == null) {
+                                if (status == ParkingSessionEntity.STATUS_COMPLETED) {
+                                    if (activePendingSession != null) {
+                                        val updatedSession = activePendingSession.session.copy(
+                                            status = ParkingSessionEntity.STATUS_COMPLETED,
+                                            removalDateTime = System.currentTimeMillis(),
+                                            notes = notes,
+                                            ownerInfo = ownerInfo
+                                        )
+                                        sessionDao.updateSession(updatedSession)
+                                    }
+                                } else if (status == ParkingSessionEntity.STATUS_PENDING) {
+                                    if (completedSession != null) {
+                                        // Vehicle was marked COMPLETED locally on this device! Sync COMPLETED status to Firestore so Firestore updates too!
+                                        syncSessionToFirestore(
+                                            firestoreId = firestoreId,
+                                            rawVehicleNumber = displayVehicleNumber,
+                                            location = location,
+                                            slotNumber = slotNumber,
+                                            entryDateTime = entryDateTime,
+                                            status = ParkingSessionEntity.STATUS_COMPLETED,
+                                            notes = completedSession.session.notes.ifBlank { notes },
+                                            photoUrls = photoUrls,
+                                            ownerInfo = ownerInfo
+                                        )
+                                    } else if (activePendingSession == null) {
+                                        // Brand new pending session from another device
                                         val newSession = ParkingSessionEntity(
                                             vehicleId = vehicleId,
                                             parkingLocation = location,
@@ -248,20 +272,10 @@ object FirebaseSyncManager {
                                             photoDao.insertPhotos(photoEntities)
                                         }
                                     } else {
-                                        val updatedSession = activeSession.session.copy(
+                                        val updatedSession = activePendingSession.session.copy(
                                             parkingLocation = location,
                                             slotNumber = slotNumber,
                                             entryDateTime = entryDateTime,
-                                            notes = notes,
-                                            ownerInfo = ownerInfo
-                                        )
-                                        sessionDao.updateSession(updatedSession)
-                                    }
-                                } else if (status == ParkingSessionEntity.STATUS_COMPLETED) {
-                                    if (activeSession != null) {
-                                        val updatedSession = activeSession.session.copy(
-                                            status = ParkingSessionEntity.STATUS_COMPLETED,
-                                            removalDateTime = System.currentTimeMillis(),
                                             notes = notes,
                                             ownerInfo = ownerInfo
                                         )
