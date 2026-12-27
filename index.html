@@ -504,7 +504,7 @@
                     </div>
                     <div class="flex justify-between items-center">
                         <span class="text-slate-500 font-medium">Parking Status</span>
-                        <span class="bg-emerald-500 text-white font-extrabold px-2.5 py-0.5 rounded-full text-[10px] tracking-wider">PARKED</span>
+                        <span id="detailStatusBadge" class="bg-emerald-500 text-white font-extrabold px-2.5 py-0.5 rounded-full text-[10px] tracking-wider">PARKED</span>
                     </div>
                 </div>
 
@@ -743,10 +743,17 @@
                 container.innerHTML = `<div class="text-center text-slate-400 py-6"><i class="fa-solid fa-car text-4xl mb-1 text-slate-300"></i><p class="text-xs font-semibold">No Photo Available</p></div>`;
             }
 
-            document.getElementById("detailRemoveBtn").onclick = () => {
-                closeDetailsModal();
-                removeVehicle(activeSelectedDocId);
-            };
+            const statusBadge = document.getElementById("detailStatusBadge");
+            if (statusBadge) { statusBadge.innerText = "PARKED"; statusBadge.className = "bg-emerald-500 text-white font-extrabold px-2.5 py-0.5 rounded-full text-[10px] tracking-wider"; }
+
+            const removeBtn = document.getElementById("detailRemoveBtn");
+            if (removeBtn) {
+                removeBtn.style.display = "flex";
+                removeBtn.onclick = () => {
+                    closeDetailsModal();
+                    removeVehicle(activeSelectedDocId);
+                };
+            }
 
             document.getElementById("detailsModal").style.display = "flex";
         }
@@ -771,10 +778,46 @@
                 container.innerHTML = `<div class="text-center text-slate-400 py-6"><i class="fa-solid fa-car text-4xl mb-1 text-slate-300"></i><p class="text-xs font-semibold">No Photo Available</p></div>`;
             }
 
-            document.getElementById("detailRemoveBtn").onclick = () => {
-                closeDetailsModal();
-                removeVehicle(activeSelectedDocId);
-            };
+            const statusBadge = document.getElementById("detailStatusBadge");
+            if (statusBadge) { statusBadge.innerText = "OVERDUE"; statusBadge.className = "bg-orange-500 text-white font-extrabold px-2.5 py-0.5 rounded-full text-[10px] tracking-wider"; }
+
+            const removeBtn = document.getElementById("detailRemoveBtn");
+            if (removeBtn) {
+                removeBtn.style.display = "flex";
+                removeBtn.onclick = () => {
+                    closeDetailsModal();
+                    removeVehicle(activeSelectedDocId);
+                };
+            }
+
+            document.getElementById("detailsModal").style.display = "flex";
+        }
+
+        function viewCompletedVehicleDetailsByIndex(idx) {
+            const completedList = rawVehicles.filter(v => v.status === "COMPLETED");
+            const v = completedList[idx];
+            if (!v) return;
+
+            activeSelectedDocId = v.firestoreId || v.normalizedNumber;
+            document.getElementById("detailPlate").innerText = v.vehicleNumber || v.normalizedNumber;
+            document.getElementById("detailLocation").innerText = `${v.location || 'General'} • Slot: ${v.slotNumber || 'N/A'}`;
+            document.getElementById("detailTime").innerText = v.entryDateTime ? new Date(v.entryDateTime).toLocaleString() : "N/A";
+            document.getElementById("detailNotesInput").value = v.notes || "";
+            document.getElementById("detailOwnerInfoInput").value = v.ownerInfo || "";
+
+            let imgSrc = getVehiclePhotoSrc(v);
+            const container = document.getElementById("detailsPhotoContainer");
+            if (imgSrc) {
+                container.innerHTML = `<img src="${imgSrc}" onclick="openPhotoModal('${imgSrc}', event)" class="w-full h-full object-cover cursor-pointer">`;
+            } else {
+                container.innerHTML = `<div class="text-center text-slate-400 py-6"><i class="fa-solid fa-car text-4xl mb-1 text-slate-300"></i><p class="text-xs font-semibold">No Photo Available</p></div>`;
+            }
+
+            const statusBadge = document.getElementById("detailStatusBadge");
+            if (statusBadge) { statusBadge.innerText = "REMOVED"; statusBadge.className = "bg-slate-600 text-white font-extrabold px-2.5 py-0.5 rounded-full text-[10px] tracking-wider"; }
+
+            const removeBtn = document.getElementById("detailRemoveBtn");
+            if (removeBtn) removeBtn.style.display = "none";
 
             document.getElementById("detailsModal").style.display = "flex";
         }
@@ -989,7 +1032,7 @@
                 return;
             }
 
-            mobileCardsContainer.innerHTML = completedList.map(v => {
+            mobileCardsContainer.innerHTML = completedList.map((v, idx) => {
                 const entryStr = v.entryDateTime ? new Date(v.entryDateTime).toLocaleString() : "N/A";
                 let imgSrc = getVehiclePhotoSrc(v);
 
@@ -998,7 +1041,7 @@
                     : `<div class="w-16 h-16 bg-slate-800 text-slate-500 rounded-xl flex items-center justify-center text-xl"><i class="fa-solid fa-car"></i></div>`;
 
                 return `
-                    <div class="bg-[#131c38] border border-slate-800 rounded-3xl p-4 shadow-xl flex items-center gap-3">
+                    <div onclick="viewCompletedVehicleDetailsByIndex(${idx})" class="bg-[#131c38] border border-slate-800 rounded-3xl p-4 shadow-xl flex items-center gap-3 cursor-pointer hover:border-slate-700">
                         ${photoImg}
                         <div class="space-y-1">
                             <span class="text-white font-extrabold text-sm font-mono">${v.vehicleNumber || v.normalizedNumber}</span>
@@ -1010,7 +1053,7 @@
                 `;
             }).join("");
 
-            tbody.innerHTML = completedList.map(v => {
+            tbody.innerHTML = completedList.map((v, idx) => {
                 const entryStr = v.entryDateTime ? new Date(v.entryDateTime).toLocaleString() : "N/A";
                 const removalStr = v.removalDateTime ? new Date(v.removalDateTime).toLocaleString() : "N/A";
                 let imgSrc = getVehiclePhotoSrc(v);
@@ -1020,7 +1063,7 @@
                     : `<div class="w-10 h-10 bg-slate-800 text-slate-500 rounded-xl flex items-center justify-center text-sm"><i class="fa-solid fa-car"></i></div>`;
 
                 return `
-                    <tr class="hover:bg-slate-800/70 border-b border-slate-800">
+                    <tr onclick="viewCompletedVehicleDetailsByIndex(${idx})" class="hover:bg-slate-800/70 cursor-pointer transition-colors border-b border-slate-800">
                         <td class="px-4 py-3 shrink-0">${photoHtml}</td>
                         <td class="px-4 py-3 font-bold text-white whitespace-nowrap">${v.vehicleNumber || v.normalizedNumber}</td>
                         <td class="px-4 py-3 whitespace-nowrap">${v.location || 'N/A'} • Slot: <span class="font-bold text-emerald-400">${v.slotNumber || 'N/A'}</span></td>
@@ -1051,13 +1094,13 @@
                 const docRef = db.collection("parking_sessions").doc(v.firestoreId || v.normalizedNumber);
                 batch.delete(docRef);
             });
-            batch.commit().then(() => alert(`SUCCESS: All ${pendingList.length} parked vehicles cleared!`));
+            batch.commit().then(() => alert(`SUCCESS: All ${pendingList.length} active parked vehicles cleared!`));
         }
 
         function deleteAllCompletedHistory() {
             const completedList = rawVehicles.filter(v => v.status === "COMPLETED");
             if (completedList.length === 0) return alert("No completed history to delete.");
-            if (!confirm(`⚠️ DANGER: PERMANENTLY DELETE ALL ${completedList.length} completed history records?`)) return;
+            if (!confirm(`⚠️ DANGER: PERMANENTLY DELETE ALL ${completedList.length} history records?`)) return;
 
             const batch = db.batch();
             completedList.forEach(v => {
