@@ -1,5 +1,6 @@
 package com.example.smartparking.data.repository
 
+import android.content.Context
 import com.example.smartparking.data.local.AppDatabase
 import com.example.smartparking.data.local.PreferencesManager
 import com.example.smartparking.data.model.DashboardStats
@@ -10,7 +11,7 @@ import com.example.smartparking.data.model.VehicleEntity
 import com.example.smartparking.data.model.VehiclePhotoEntity
 import com.example.smartparking.data.remote.CloudSyncManager
 import com.example.smartparking.data.remote.FirebaseSyncManager
-import com.example.smartparking.util.DateTimeFormatter
+import com.example.smartparking.util.CsvExporter
 import com.example.smartparking.util.VehicleNumberNormalizer
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -18,6 +19,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import java.io.File
 import java.util.Calendar
 
 class ParkingRepository(
@@ -39,13 +41,11 @@ class ParkingRepository(
 
         val existingVehicle = vehicleDao.getVehicleByNormalizedNumber(normalized)
         if (existingVehicle != null) {
-            // Check if there is an active pending session
             val activeSession = sessionDao.getActivePendingSessionForVehicle(existingVehicle.id)
             if (activeSession != null) {
                 return RegisterCheckResult.AlreadyPending(activeSession)
             }
 
-            // Check if repeat vehicle alerts are enabled and previous sessions exist
             if (!bypassRepeatCheck && preferencesManager.repeatAlertsEnabled) {
                 val previousSessions = sessionDao.getAllSessionsForVehicle(existingVehicle.id)
                 if (previousSessions.isNotEmpty()) {
@@ -100,9 +100,7 @@ class ParkingRepository(
             photoDao.insertPhotos(photoEntities)
         }
 
-        // Instant Multi-Phone Cloud Sync in Background
         CoroutineScope(Dispatchers.IO).launch {
-            // Zero-Config Cloud Realtime DB Sync
             CloudSyncManager.pushSessionToCloud(
                 sessionId = sessionId,
                 rawVehicleNumber = rawVehicleNumber,
@@ -114,7 +112,6 @@ class ParkingRepository(
                 photoPaths = photoPaths
             )
 
-            // Firebase Storage & Firestore Sync
             val cloudPhotoUrls = photoPaths.mapNotNull { localPath ->
                 FirebaseSyncManager.uploadPhotoToStorage(localPath) ?: localPath
             }
@@ -154,7 +151,6 @@ class ParkingRepository(
         )
         sessionDao.updateSession(updatedSession)
 
-        // Sync Status Update to Cloud
         CoroutineScope(Dispatchers.IO).launch {
             val photoPaths = fullSession.photos.map { it.localImagePath }
             CloudSyncManager.pushSessionToCloud(
@@ -176,7 +172,8 @@ class ParkingRepository(
                 entryDateTime = fullSession.session.entryDateTime,
                 status = ParkingSessionEntity.STATUS_COMPLETED,
                 notes = updatedNotes,
-                photoUrls = photoPaths
+                photoUrls = photoPaths,
+                ownerInfo = fullSession.session.ownerInfo
             )
         }
     }
@@ -208,10 +205,86 @@ class ParkingRepository(
             notes = notes.trim()
         )
         sessionDao.updateSession(updatedSession)
+
+        CoroutineScope(Dispatchers.IO).launch {
+            val photoPaths = fullSession.photos.map { it.localImagePath }
+            FirebaseSyncManager.syncSessionToFirestore(
+                firestoreId = sessionId.toString(),
+                rawVehicleNumber = vehicleNumber,
+                location = location,
+                slotNumber = slotNumber,
+                entryDateTime = entryDateTime,
+                status = fullSession.session.status,
+                notes = notes,
+                photoUrls = photoPaths,
+                ownerInfo = fullSession.session.ownerInfo
+            )
+        }
     }
 
     suspend fun deleteParkingSession(sessionId: Long) {
         sessionDao.deleteSession(sessionId)
+        CoroutineScope(Dispatchers.IO).launch {
+            FirebaseSyncManager.deleteSessionFromFirestore(sessionId.toString())
+        }
+    }
+
+    suspend fun getVehicleHistoryByNumber(rawVehicleNumber: String): List<FullParkingSession> {
+        val normalized = VehicleNumberNormalizer.normalize(rawVehicleNumber)
+        val existingVehicle = vehicleDao.getVehicleByNormalizedNumber(normalized) ?: return emptyList()
+        return sessionDao.getAllSessionsForVehicle(existingVehicle.id)
+    }
+
+    fun getPendingSessionsFlow(query: String = ""): Flow<List<FullParkingSession>> {
+        return sessionDao.getPendingSessionsFlow().map { list ->
+            if (query.isBlank()) {
+                list
+            } else {
+                val q = query.trim().lowercase()
+                list.filter { full ->
+                    full.vehicle.displayVehicleNumber.lowercase().contains(q) ||
+                    full.vehicle.normalizedVehicleNumber.lowercase().contains(q) ||
+                    full.session.parkingLocation.lowercase().contains(q) ||
+                    full.session.slotNumber.lowercase().contains(q)
+                }
+            }
+        }
+    }
+
+    fun getCompletedSessionsFlow(query: String = ""): Flow<List<FullParkingSession>> {
+        return sessionDao.getCompletedSessionsFlow().map { list ->
+            if (query.isBlank()) {
+                list
+            } else {
+                val q = query.trim().lowercase()
+                list.filter { full ->
+                    full.vehicle.displayVehicleNumber.lowercase().contains(q) ||
+                    full.vehicle.normalizedVehicleNumber.lowercase().contains(q) ||
+                    full.session.parkingLocation.lowercase().contains(q) ||
+                    full.session.slotNumber.lowercase().contains(q)
+                }
+            }
+        }
+    }
+
+    fun getAllSessionsFlow(query: String = ""): Flow<List<FullParkingSession>> {
+        return sessionDao.getAllSessionsFlow().map { list ->
+            if (query.isBlank()) {
+                list
+            } else {
+                val q = query.trim().lowercase()
+                list.filter { full ->
+                    full.vehicle.displayVehicleNumber.lowercase().contains(q) ||
+                    full.vehicle.normalizedVehicleNumber.lowercase().contains(q) ||
+                    full.session.parkingLocation.lowercase().contains(q) ||
+                    full.session.slotNumber.lowercase().contains(q)
+                }
+            }
+        }
+    }
+
+    fun getFullSessionByIdFlow(sessionId: Long): Flow<FullParkingSession?> {
+        return sessionDao.getFullSessionByIdFlow(sessionId)
     }
 
     fun getDashboardStatsFlow(): Flow<DashboardStats> {
@@ -240,50 +313,7 @@ class ParkingRepository(
         }
     }
 
-    fun getPendingSessionsFlow(query: String = ""): Flow<List<FullParkingSession>> {
-        return sessionDao.getPendingSessionsFlow().map { list ->
-            filterSessions(list, query)
-        }
-    }
-
-    fun getCompletedSessionsFlow(query: String = ""): Flow<List<FullParkingSession>> {
-        return sessionDao.getCompletedSessionsFlow().map { list ->
-            filterSessions(list, query)
-        }
-    }
-
-    fun getAllSessionsFlow(query: String = ""): Flow<List<FullParkingSession>> {
-        return sessionDao.getAllSessionsFlow().map { list ->
-            filterSessions(list, query)
-        }
-    }
-
-    fun getFullSessionByIdFlow(sessionId: Long): Flow<FullParkingSession?> {
-        return sessionDao.getFullSessionByIdFlow(sessionId)
-    }
-
-    suspend fun getFullSessionById(sessionId: Long): FullParkingSession? {
-        return sessionDao.getFullSessionById(sessionId)
-    }
-
-    suspend fun getVehicleHistoryByNumber(rawVehicleNumber: String): List<FullParkingSession> {
-        val normalized = VehicleNumberNormalizer.normalize(rawVehicleNumber)
-        val vehicle = vehicleDao.getVehicleByNormalizedNumber(normalized) ?: return emptyList()
-        return sessionDao.getAllSessionsForVehicle(vehicle.id)
-    }
-
-    private fun filterSessions(list: List<FullParkingSession>, query: String): List<FullParkingSession> {
-        if (query.isBlank()) return list
-        val q = query.trim().lowercase()
-        return list.filter { item ->
-            val v = item.vehicle
-            val s = item.session
-            v.displayVehicleNumber.lowercase().contains(q) ||
-                    v.normalizedVehicleNumber.lowercase().contains(q) ||
-                    s.parkingLocation.lowercase().contains(q) ||
-                    s.slotNumber.lowercase().contains(q) ||
-                    DateTimeFormatter.formatDate(s.entryDateTime).lowercase().contains(q) ||
-                    s.notes.lowercase().contains(q)
-        }
+    fun exportToCsv(context: Context): File? {
+        return CsvExporter.exportSessionsToCsv(context, emptyList())
     }
 }

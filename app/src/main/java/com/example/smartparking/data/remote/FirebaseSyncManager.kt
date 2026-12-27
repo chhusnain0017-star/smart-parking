@@ -117,6 +117,19 @@ object FirebaseSyncManager {
         }
     }
 
+    suspend fun deleteSessionFromFirestore(firestoreId: String) {
+        try {
+            val firestore = FirebaseFirestore.getInstance()
+            firestore.collection(COLLECTION_SESSIONS)
+                .document(firestoreId)
+                .delete()
+                .await()
+            Log.d(TAG, "Session deleted permanently from Firestore: $firestoreId")
+        } catch (e: Exception) {
+            Log.e(TAG, "Firestore delete failed for $firestoreId", e)
+        }
+    }
+
     private fun startRealtimeListener(context: Context) {
         if (listenerRegistration != null) return
 
