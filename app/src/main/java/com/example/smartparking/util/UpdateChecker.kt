@@ -59,15 +59,15 @@ object UpdateChecker {
                 packageInfo.versionCode
             }
         } catch (e: Exception) {
-            16
+            18
         }
     }
 
     fun getInstalledVersionName(context: Context): String {
         return try {
-            context.packageManager.getPackageInfo(context.packageName, 0).versionName ?: "1.16"
+            context.packageManager.getPackageInfo(context.packageName, 0).versionName ?: "1.18"
         } catch (e: Exception) {
-            "1.16"
+            "1.18"
         }
     }
 
@@ -112,7 +112,7 @@ object UpdateChecker {
         )
     }
 
-    fun launchApkDownload(context: Context, downloadUrl: String, versionName: String = "1.16") {
+    fun launchApkDownload(context: Context, downloadUrl: String, versionName: String = "1.18") {
         try {
             AppInAppUpdater.downloadApkViaSystemDownloadManager(context, downloadUrl, versionName)
         } catch (e: Exception) {

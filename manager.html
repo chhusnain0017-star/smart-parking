@@ -583,12 +583,12 @@
         }, 1000);
 
         window.addEventListener('DOMContentLoaded', () => {
-            // Auto update app_config/update in Firestore so mobile app detects v1.17 in-app update automatically
+            // Auto update app_config/update in Firestore so mobile app detects v1.16
             db.collection("app_config").doc("update").set({
-                versionCode: 17,
-                versionName: "1.17",
-                releaseNotes: "v1.17: Database Migration Fix, Permanent Deletion Sync & Owner Info Sync",
-                apkUrl: "https://raw.githubusercontent.com/chhusnain0017-star/smart-parking/main/SmartParkingTracker_v1.17.apk",
+                versionCode: 16,
+                versionName: "1.16",
+                releaseNotes: "v1.16: Permanent Realtime Deletion Sync & Owner Info Sync",
+                apkUrl: "https://raw.githubusercontent.com/chhusnain0017-star/smart-parking/main/SmartParkingTracker_v1.16.apk",
                 lastUpdated: Date.now()
             }, { merge: true });
 
