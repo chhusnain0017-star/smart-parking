@@ -918,7 +918,9 @@
         }
 
         function viewOverdueVehicleDetailsByIndex(idx) {
-            const overdueVehicles = rawVehicles.filter(v => (v.status || "PENDING") === "PENDING" && calculateDays(v.entryDateTime) >= 10);
+            const tenDaysMs = 10 * 24 * 60 * 60 * 1000;
+            const now = Date.now();
+            const overdueVehicles = rawVehicles.filter(v => (v.status || "PENDING") === "PENDING" && (now - (v.entryDateTime || now)) >= tenDaysMs);
             const v = overdueVehicles[idx];
             if (!v) return;
 
@@ -1115,7 +1117,14 @@
             const tbody = document.getElementById("overdueTbody");
             const mobileCardsContainer = document.getElementById("overdueCardsMobile");
 
-            const overdueList = rawVehicles.filter(v => (v.status || "PENDING") === "PENDING" && calculateDays(v.entryDateTime) >= 10);
+            const tenDaysMs = 10 * 24 * 60 * 60 * 1000;
+            const now = Date.now();
+            const overdueList = rawVehicles.filter(v => {
+                const isPending = (v.status || "PENDING") === "PENDING";
+                const isTenDaysOld = (now - (v.entryDateTime || now)) >= tenDaysMs;
+                return isPending && isTenDaysOld;
+            });
+
             document.getElementById("statOverdue").innerText = overdueList.length;
             const mobBadge = document.getElementById("mobOverdueCount");
             if (mobBadge) mobBadge.innerText = overdueList.length;
@@ -1140,7 +1149,7 @@
 
                 return `
                     <div onclick="viewOverdueVehicleDetailsByIndex(${idx})" class="bg-[#131c38] border border-orange-500/60 rounded-3xl p-4 shadow-xl space-y-3 cursor-pointer">
-                        ${isOverdue ? `<div class="bg-orange-500/20 border border-orange-500/40 text-orange-400 text-[10px] font-bold px-2.5 py-1 rounded-xl flex items-center gap-1.5"><i class="fa-solid fa-triangle-exclamation"></i> OVERDUE VEHICLE • Parked for ${days} Days</div>` : ''}
+                        <div class="bg-orange-500/20 border border-orange-500/40 text-orange-400 text-[10px] font-bold px-2.5 py-1 rounded-xl flex items-center gap-1.5"><i class="fa-solid fa-triangle-exclamation"></i> OVERDUE VEHICLE • Parked for ${days} Days</div>
                         <div class="flex items-center gap-3">
                             ${photoImg}
                             <div class="flex-1 space-y-1">
