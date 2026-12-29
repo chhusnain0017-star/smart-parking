@@ -1,0 +1,95 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/admin_users/$(request.auth.uid));
+    }
+
+    function isManager() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/manager_users/$(request.auth.uid));
+    }
+
+    function isOperator() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/operator_users/$(request.auth.uid));
+    }
+
+    function isStaff() {
+      return isAdmin() || isManager() || isOperator();
+    }
+
+    function managerAccessEnabled() {
+      return !exists(/databases/$(database)/documents/app_config/manager_access)
+        || get(/databases/$(database)/documents/app_config/manager_access).data.isBlocked != true;
+    }
+
+    function canManageParking() {
+      return isAdmin() || isOperator() || (isManager() && managerAccessEnabled());
+    }
+
+    match /admin_users/{userId} {
+      allow get: if signedIn() && (request.auth.uid == userId || isAdmin());
+      allow list: if isAdmin();
+      allow write: if false;
+    }
+
+    match /manager_users/{userId} {
+      allow get: if signedIn() && (request.auth.uid == userId || isAdmin());
+      allow list: if isAdmin();
+      allow write: if false;
+    }
+
+    match /operator_users/{userId} {
+      allow get: if signedIn() && (request.auth.uid == userId || isAdmin());
+      allow list: if isAdmin();
+      allow write: if false;
+    }
+
+    match /parking_sessions/{sessionId} {
+      allow read, write: if canManageParking();
+    }
+
+    match /devices/{deviceId} {
+      allow get: if isAdmin()
+        || (isStaff()
+          && (!resource.data.keys().hasAny(['ownerUid']) || resource.data.ownerUid == request.auth.uid));
+      allow list: if isAdmin();
+      allow create: if isStaff()
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.deviceId == deviceId
+        && request.resource.data.isBlocked == false
+        && request.resource.data.closeRequested == false;
+      allow update: if isAdmin()
+        || (isStaff()
+          && (!resource.data.keys().hasAny(['ownerUid']) || resource.data.ownerUid == request.auth.uid)
+          && request.resource.data.ownerUid == request.auth.uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['ownerUid', 'lastActive', 'appVersion']));
+      allow delete: if isAdmin();
+    }
+
+    match /app_config/{documentId} {
+      allow get: if isAdmin()
+        || (documentId == 'update' && isStaff())
+        || (documentId == 'manager_access' && (isManager() || isOperator()));
+      allow list: if false;
+      allow create, update, delete: if isAdmin()
+        && (documentId == 'update' || documentId == 'manager_access');
+    }
+
+    match /broadcast_alerts/{alertId} {
+      allow read: if isStaff();
+      allow write: if isAdmin();
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -662,6 +662,20 @@
             });
         }
 
+        function getUniquePendingVehicles(vehicles) {
+            const map = new Map();
+            vehicles.forEach(v => {
+                if ((v.status || "PENDING") === "PENDING") {
+                    const key = v.normalizedNumber || v.vehicleNumber;
+                    const existing = map.get(key);
+                    if (!existing || (v.entryDateTime || 0) > (existing.entryDateTime || 0)) {
+                        map.set(key, v);
+                    }
+                }
+            });
+            return Array.from(map.values());
+        }
+
         function handlePasswordChange(e) {
             e.preventDefault();
             const oldPass = document.getElementById("oldPasswordInput").value.trim();
@@ -724,7 +738,7 @@
         function closePhotoModal() { document.getElementById("photoModal").style.display = "none"; }
 
         function viewVehicleDetailsByIndex(idx) {
-            const pendingVehicles = rawVehicles.filter(v => (v.status || "PENDING") === "PENDING");
+            const pendingVehicles = getUniquePendingVehicles(rawVehicles);
             const v = pendingVehicles[idx];
             if (!v) return;
 
@@ -761,7 +775,8 @@
         function viewOverdueVehicleDetailsByIndex(idx) {
             const tenDaysMs = 10 * 24 * 60 * 60 * 1000;
             const now = Date.now();
-            const overdueVehicles = rawVehicles.filter(v => (v.status || "PENDING") === "PENDING" && (now - (v.entryDateTime || now)) >= tenDaysMs);
+            const uniquePending = getUniquePendingVehicles(rawVehicles);
+            const overdueVehicles = uniquePending.filter(v => (now - (v.entryDateTime || now)) >= tenDaysMs);
             const v = overdueVehicles[idx];
             if (!v) return;
 
@@ -872,12 +887,13 @@
             return Math.round((startOfNow - startOfEntry) / (1000 * 60 * 60 * 24));
         }
 
+        // Render Vehicles
         function renderVehiclesTable() {
             const query = (document.getElementById("searchVehicleInput").value || "").trim().toLowerCase();
             const tbody = document.getElementById("vehiclesTbody");
             const mobileCardsContainer = document.getElementById("vehiclesCardsMobile");
 
-            const pendingVehicles = rawVehicles.filter(v => (v.status || "PENDING") === "PENDING");
+            const pendingVehicles = getUniquePendingVehicles(rawVehicles);
             document.getElementById("statParked").innerText = pendingVehicles.length;
 
             const filtered = pendingVehicles.filter(v => {
@@ -959,10 +975,10 @@
 
             const tenDaysMs = 10 * 24 * 60 * 60 * 1000;
             const now = Date.now();
-            const overdueList = rawVehicles.filter(v => {
-                const isPending = (v.status || "PENDING") === "PENDING";
+            const uniquePending = getUniquePendingVehicles(rawVehicles);
+            const overdueList = uniquePending.filter(v => {
                 const isTenDaysOld = (now - (v.entryDateTime || now)) >= tenDaysMs;
-                return isPending && isTenDaysOld;
+                return isTenDaysOld;
             });
 
             document.getElementById("statOverdue").innerText = overdueList.length;
@@ -1121,7 +1137,7 @@
         }
 
         function deleteAllVehicles() {
-            const pendingList = rawVehicles.filter(v => (v.status || "PENDING") === "PENDING");
+            const pendingList = getUniquePendingVehicles(rawVehicles);
             if (pendingList.length === 0) return alert("No active parked vehicles to delete.");
             if (!confirm(`⚠️ DANGER: CLEAR ALL ${pendingList.length} active parked vehicles?`)) return;
 

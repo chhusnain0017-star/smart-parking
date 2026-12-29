@@ -1,0 +1,23 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+    function signedInStaff() {
+      return request.auth != null
+        && (
+          firestore.exists(/databases/(default)/documents/admin_users/$(request.auth.uid))
+          || firestore.exists(/databases/(default)/documents/manager_users/$(request.auth.uid))
+          || firestore.exists(/databases/(default)/documents/operator_users/$(request.auth.uid))
+        );
+    }
+
+    match /vehicle_photos/{fileName} {
+      allow read: if signedInStaff();
+      allow create, update: if signedInStaff()
+        && request.resource.size < 10 * 1024 * 1024
+        && request.resource.contentType.matches('image/.*');
+      allow delete: if request.auth != null
+        && firestore.exists(/databases/(default)/documents/admin_users/$(request.auth.uid));
+    }
+  }
+}

@@ -5,6 +5,11 @@ plugins {
     alias(libs.plugins.google.services)
 }
 
+val releaseStoreFile = providers.environmentVariable("SMARTPARKING_KEYSTORE_FILE").orNull
+val releaseStorePassword = providers.environmentVariable("SMARTPARKING_KEYSTORE_PASSWORD").orNull
+val releaseKeyAlias = providers.environmentVariable("SMARTPARKING_KEY_ALIAS").orNull
+val releaseKeyPassword = providers.environmentVariable("SMARTPARKING_KEY_PASSWORD").orNull
+
 android {
     namespace = "com.example.smartparking"
     compileSdk = 37
@@ -13,27 +18,24 @@ android {
         applicationId = "com.example.smartparking"
         minSdk = 26
         targetSdk = 35
-        versionCode = 25
-        versionName = "1.18"
+        versionCode = 26
+        versionName = "1.19"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     signingConfigs {
         create("releaseConfig") {
-            storeFile = file("release.keystore")
-            storePassword = "smartparking123"
-            keyAlias = "smartparking"
-            keyPassword = "smartparking123"
+            if (releaseStoreFile != null) storeFile = file(releaseStoreFile)
+            if (releaseStorePassword != null) storePassword = releaseStorePassword
+            if (releaseKeyAlias != null) keyAlias = releaseKeyAlias
+            if (releaseKeyPassword != null) keyPassword = releaseKeyPassword
         }
     }
 
     buildTypes {
         release {
             isMinifyEnabled = false
-            signingConfig = signingConfigs.getByName("releaseConfig")
-        }
-        debug {
             signingConfig = signingConfigs.getByName("releaseConfig")
         }
     }

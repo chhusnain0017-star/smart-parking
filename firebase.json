@@ -1,4 +1,10 @@
 {
+  "firestore": {
+    "rules": "firestore.rules"
+  },
+  "storage": {
+    "rules": "storage.rules"
+  },
   "hosting": {
     "public": "web",
     "ignore": [
@@ -7,6 +13,14 @@
       "**/node_modules/**"
     ],
     "rewrites": [
+      {
+        "source": "/admin",
+        "destination": "/admin.html"
+      },
+      {
+        "source": "/manager",
+        "destination": "/manager.html"
+      },
       {
         "source": "**",
         "destination": "/index.html"

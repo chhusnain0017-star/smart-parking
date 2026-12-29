@@ -53,6 +53,13 @@ object FirebaseSyncManager {
         }
     }
 
+    fun stopRealtimeListener() {
+        if (listenerRegistration != null) {
+            listenerRegistration?.remove()
+            listenerRegistration = null
+        }
+    }
+
     suspend fun uploadPhotoToStorage(localFilePath: String): String? {
         val file = File(localFilePath)
         if (!file.exists()) return null
@@ -93,6 +100,28 @@ object FirebaseSyncManager {
 
             val formattedVehicleNumber = VehicleNumberNormalizer.formatDisplay(rawVehicleNumber)
             val normalizedNum = VehicleNumberNormalizer.normalize(rawVehicleNumber)
+
+            if (status == ParkingSessionEntity.STATUS_PENDING && normalizedNum.isNotBlank()) {
+                try {
+                    val existingDocs = firestore.collection(COLLECTION_SESSIONS)
+                        .whereEqualTo("normalizedNumber", normalizedNum)
+                        .whereEqualTo("status", ParkingSessionEntity.STATUS_PENDING)
+                        .get()
+                        .await()
+
+                    for (oldDoc in existingDocs.documents) {
+                        if (oldDoc.id != firestoreId) {
+                            firestore.collection(COLLECTION_SESSIONS)
+                                .document(oldDoc.id)
+                                .update("status", ParkingSessionEntity.STATUS_COMPLETED, "removalDateTime", System.currentTimeMillis())
+                                .await()
+                            Log.d(TAG, "Anti-duplicate: Closed older pending session ${oldDoc.id} for vehicle $normalizedNum")
+                        }
+                    }
+                } catch (ex: Exception) {
+                    Log.e(TAG, "Anti-duplicate query error", ex)
+                }
+            }
 
             val sessionData = hashMapOf(
                 "firestoreId" to firestoreId,
@@ -213,7 +242,6 @@ object FirebaseSyncManager {
                                     }
                                 } else if (status == ParkingSessionEntity.STATUS_PENDING) {
                                     if (completedSession != null) {
-                                        // Vehicle was marked COMPLETED locally on this device! Sync COMPLETED status to Firestore so Firestore updates too!
                                         syncSessionToFirestore(
                                             firestoreId = firestoreId,
                                             rawVehicleNumber = displayVehicleNumber,
@@ -226,7 +254,6 @@ object FirebaseSyncManager {
                                             ownerInfo = ownerInfo
                                         )
                                     } else if (activePendingSession == null) {
-                                        // Brand new pending session from another device
                                         val newSession = ParkingSessionEntity(
                                             vehicleId = vehicleId,
                                             parkingLocation = location,

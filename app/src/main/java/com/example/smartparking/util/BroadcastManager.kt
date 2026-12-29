@@ -1,7 +1,9 @@
 package com.example.smartparking.util
 
 import android.util.Log
+import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.ListenerRegistration
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -11,11 +13,17 @@ object BroadcastManager {
 
     private val _broadcastMessage = MutableStateFlow<String?>(null)
     val broadcastMessage: StateFlow<String?> = _broadcastMessage.asStateFlow()
+    private var listenerRegistration: ListenerRegistration? = null
 
     fun startBroadcastListener() {
         try {
+            if (FirebaseAuth.getInstance().currentUser == null) {
+                Log.e(TAG, "Cannot listen for broadcasts without an authenticated staff account.")
+                return
+            }
+            stopListening()
             val firestore = FirebaseFirestore.getInstance()
-            firestore.collection("broadcast_alerts")
+            listenerRegistration = firestore.collection("broadcast_alerts")
                 .document("current")
                 .addSnapshotListener { snapshot, error ->
                     if (error != null) {
@@ -38,6 +46,12 @@ object BroadcastManager {
         } catch (e: Exception) {
             Log.e(TAG, "Failed to attach broadcast listener", e)
         }
+    }
+
+    fun stopListening() {
+        listenerRegistration?.remove()
+        listenerRegistration = null
+        _broadcastMessage.value = null
     }
 
     fun dismissBroadcast() {
