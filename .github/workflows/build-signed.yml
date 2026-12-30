@@ -1,0 +1,37 @@
+name: Build signed Smart Parking APK (manual, artifact only)
+on:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Unit tests
+        run: ./gradlew :app:testDebugUnitTest --no-daemon
+      - name: Apply signing from GitHub Secrets (CI checkout only, never committed)
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          python3 - <<'PY'
+          import os, pathlib, re
+          p = pathlib.Path("app/build.gradle.kts")
+          s = p.read_text()
+          s = re.sub(r'storePassword = "[^"]*"', 'storePassword = "' + os.environ["KEYSTORE_PASSWORD"] + '"', s)
+          s = re.sub(r'keyAlias = "[^"]*"', 'keyAlias = "' + os.environ["KEY_ALIAS"] + '"', s)
+          s = re.sub(r'keyPassword = "[^"]*"', 'keyPassword = "' + os.environ["KEY_PASSWORD"] + '"', s)
+          p.write_text(s)
+          print("signing applied from secrets (values not printed)")
+          PY
+      - name: Assemble signed release
+        run: ./gradlew :app:assembleRelease --no-daemon
+      - name: Upload APK artifact only (no publish)
+        uses: actions/upload-artifact@v4
+        with:
+          name: SmartParking-v1.19-signed
+          path: app/build/outputs/apk/release/*.apk
