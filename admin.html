@@ -6,7 +6,7 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
     <meta http-equiv="Pragma" content="no-cache" />
     <meta http-equiv="Expires" content="0" />
-    <title>Smart Parking Tracker - Super Admin Console</title>
+    <title>Smart Parking Tracker - Live Web Console</title>
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- FontAwesome Icons -->
@@ -23,29 +23,43 @@
 </head>
 <body class="bg-[#0b1329] text-slate-100 antialiased min-h-screen flex flex-col md:flex-row pb-16 md:pb-0">
 
-    <!-- LOGIN SCREEN -->
+    <!-- FULL SCREEN MANAGER ACCESS BLOCKED LOCK SCREEN -->
+    <div id="blockedScreen" class="hidden fixed inset-0 z-50 bg-[#0b1329] flex items-center justify-center p-6 text-center">
+        <div class="max-w-md w-full bg-[#131c38] border border-rose-500/40 rounded-3xl p-8 shadow-2xl space-y-5">
+            <div class="inline-flex items-center justify-center w-20 h-20 bg-rose-500/10 text-rose-500 rounded-3xl border border-rose-500/30 animate-pulse">
+                <i class="fa-solid fa-user-lock text-4xl"></i>
+            </div>
+            <h2 class="text-2xl font-black text-rose-500 tracking-tight">ACCESS BLOCKED BY SUPER ADMIN</h2>
+            <p class="text-xs text-slate-300 leading-relaxed">Your Manager Web Dashboard access has been temporarily disabled by the Super Admin. Please contact the administrator to restore your access.</p>
+            <div class="bg-rose-500/10 border border-rose-500/20 text-rose-400 font-mono text-[11px] p-3 rounded-2xl">
+                Status: Manager Web Access Restricted
+            </div>
+        </div>
+    </div>
+
+    <!-- UNIFIED SINGLE LOGIN SCREEN -->
     <div id="loginSection" class="fixed inset-0 z-50 flex items-center justify-center px-4 py-8 bg-[#0b1329]">
         <div class="max-w-md w-full bg-[#131c38] border border-slate-800 rounded-3xl p-6 sm:p-8 shadow-2xl space-y-6">
             <div class="text-center space-y-2">
                 <div class="inline-flex items-center justify-center w-16 h-16 bg-blue-500/10 text-blue-400 rounded-2xl mb-2 border border-blue-500/20">
-                    <i class="fa-solid fa-user-shield text-3xl"></i>
+                    <i class="fa-solid fa-square-parking text-3xl"></i>
                 </div>
-                <h2 class="text-2xl font-black text-white tracking-tight">Super Admin Console</h2>
-                <p class="text-xs text-slate-400">Master Control Panel for Smart Parking System</p>
+                <h2 class="text-2xl font-black text-white tracking-tight">Smart Parking Web Portal</h2>
+                <p class="text-xs text-slate-400">Single Sign-On for Super Admin & Manager Dashboards</p>
             </div>
 
-            <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-4">
+            <form id="loginForm" onsubmit="handleUnifiedLogin(event)" class="space-y-4">
                 <div>
-                    <label class="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-2">Admin Email</label>
+                    <label class="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-2">Account Email</label>
                     <div class="relative">
-                        <input type="email" id="loginEmail" required placeholder="chhusnain0017@gmail.com"
+                        <input type="email" id="loginEmail" required placeholder="admin@gmail.com or manager@smartparking.com"
                                class="w-full bg-[#0b1329] border border-slate-800 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-blue-500 pl-10">
                         <i class="fa-solid fa-envelope absolute left-3.5 top-3.5 text-slate-500 text-sm"></i>
                     </div>
                 </div>
 
                 <div>
-                    <label class="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-2">Admin Password</label>
+                    <label class="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-2">Password</label>
                     <div class="relative">
                         <input type="password" id="loginPassword" required placeholder="••••••••"
                                class="w-full bg-[#0b1329] border border-slate-800 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-blue-500 pl-10 pr-10">
@@ -57,23 +71,23 @@
                 </div>
 
                 <div id="loginError" class="hidden bg-rose-500/10 border border-rose-500/30 text-rose-400 text-xs p-3 rounded-xl text-center font-semibold">
-                    Invalid Super Admin Email or Password!
+                    Invalid Credentials! Please check your email or password.
                 </div>
 
                 <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-extrabold py-3.5 rounded-xl shadow-lg shadow-blue-600/20 transition-all flex items-center justify-center gap-2">
-                    <i class="fa-solid fa-shield-halved"></i> ACCESS SUPER ADMIN CONSOLE
+                    <i class="fa-solid fa-right-to-bracket"></i> LOG IN TO WEB DASHBOARD
                 </button>
             </form>
         </div>
     </div>
 
-    <!-- MAIN ADMIN DASHBOARD CONTENT -->
+    <!-- MAIN DASHBOARD CONTENT (DYNAMICALLY LOADED BY ROLE) -->
     <div id="dashboardSection" class="hidden min-h-screen w-full flex flex-col md:flex-row">
 
         <!-- DESKTOP LEFT SIDEBAR NAVIGATION -->
         <aside class="hidden md:flex flex-col w-64 bg-[#131c38] border-r border-slate-800/80 p-5 space-y-6 shrink-0">
             <div class="flex items-center space-x-3">
-                <div class="bg-emerald-500 text-white p-2.5 rounded-2xl flex items-center justify-center shadow-md">
+                <div id="brandLogoBg" class="bg-emerald-500 text-white p-2.5 rounded-2xl flex items-center justify-center shadow-md">
                     <i class="fa-solid fa-square-parking text-2xl"></i>
                 </div>
                 <div>
@@ -82,7 +96,7 @@
             </div>
 
             <nav class="space-y-1.5">
-                <button onclick="switchTab('parked')" id="sideNavParked" class="w-full flex items-center space-x-3 px-4 py-3 rounded-2xl text-xs font-bold transition-all text-slate-400 hover:text-white hover:bg-slate-800/50">
+                <button onclick="switchTab('parked')" id="sideNavParked" class="w-full flex items-center space-x-3 px-4 py-3 rounded-2xl text-xs font-bold transition-all bg-emerald-600 text-white shadow-lg shadow-emerald-600/30">
                     <i class="fa-solid fa-car text-base"></i>
                     <span>Currently Parked</span>
                 </button>
@@ -100,7 +114,8 @@
                     <span>History</span>
                 </button>
 
-                <button onclick="switchTab('devices')" id="sideNavDevices" class="w-full flex items-center space-x-3 px-4 py-3 rounded-2xl text-xs font-bold transition-all bg-blue-600 text-white shadow-lg shadow-blue-600/30">
+                <!-- ADMIN-ONLY SIDEBAR TAB -->
+                <button onclick="switchTab('devices')" id="sideNavDevices" class="hidden w-full flex items-center space-x-3 px-4 py-3 rounded-2xl text-xs font-bold transition-all text-slate-400 hover:text-white hover:bg-slate-800/50">
                     <i class="fa-solid fa-mobile-screen text-base"></i>
                     <span>Devices & Access</span>
                 </button>
@@ -110,16 +125,16 @@
                     <span>User Profile & Pass</span>
                 </button>
 
-                <!-- USER ACCOUNT BADGE (Placed Directly Below User Profile & Pass Button) -->
+                <!-- DYNAMIC USER ACCOUNT BADGE -->
                 <div class="pt-3">
                     <div class="bg-[#0b1329] border border-slate-800 rounded-2xl p-3 flex items-center justify-between">
                         <div class="flex items-center space-x-2.5">
-                            <div class="w-8 h-8 rounded-full bg-blue-500/20 text-blue-400 flex items-center justify-center font-bold text-xs border border-blue-500/30">
-                                <i class="fa-solid fa-user-shield"></i>
+                            <div id="userRoleIconBg" class="w-8 h-8 rounded-full bg-blue-500/20 text-blue-400 flex items-center justify-center font-bold text-xs border border-blue-500/30">
+                                <i id="userRoleIcon" class="fa-solid fa-user-shield"></i>
                             </div>
                             <div>
-                                <p class="text-xs font-bold text-white">Super Admin</p>
-                                <p class="text-[10px] text-emerald-400 font-semibold">Master Controller</p>
+                                <p id="sidebarRoleTitle" class="text-xs font-bold text-white">Super Admin</p>
+                                <p id="sidebarRoleSubtitle" class="text-[10px] text-emerald-400 font-semibold">Master Controller</p>
                             </div>
                         </div>
                     </div>
@@ -159,8 +174,8 @@
             <!-- MAIN CONTAINER BODY -->
             <main class="p-4 sm:p-8 space-y-6 flex-1 max-w-7xl mx-auto w-full">
 
-                <!-- 4 VIBRANT GRADIENT METRIC CARDS -->
-                <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                <!-- 4 DYNAMIC METRIC CARDS -->
+                <div id="metricsGrid" class="grid grid-cols-2 lg:grid-cols-3 gap-4">
                     <!-- CARD 1: PENDING -->
                     <div onclick="switchTab('parked')" class="bg-gradient-to-br from-[#0284c7] to-[#38bdf8] rounded-3xl p-5 text-white shadow-xl shadow-sky-500/10 cursor-pointer hover:scale-[1.02] transition-transform relative overflow-hidden">
                         <div class="flex justify-between items-start">
@@ -215,8 +230,8 @@
                         </div>
                     </div>
 
-                    <!-- CARD 4: ACTIVE MOBILES -->
-                    <div onclick="switchTab('devices')" class="bg-gradient-to-br from-[#6366f1] to-[#a855f7] rounded-3xl p-5 text-white shadow-xl shadow-indigo-500/10 cursor-pointer hover:scale-[1.02] transition-transform relative overflow-hidden">
+                    <!-- CARD 4: ACTIVE MOBILES (ADMIN-ONLY) -->
+                    <div id="devicesMetricCard" onclick="switchTab('devices')" class="hidden bg-gradient-to-br from-[#6366f1] to-[#a855f7] rounded-3xl p-5 text-white shadow-xl shadow-indigo-500/10 cursor-pointer hover:scale-[1.02] transition-transform relative overflow-hidden">
                         <div class="flex justify-between items-start">
                             <div>
                                 <p class="text-[10px] font-extrabold uppercase tracking-wider text-indigo-100">Active Mobiles</p>
@@ -234,8 +249,8 @@
                     </div>
                 </div>
 
-                <!-- BROADCAST LIVE ANNOUNCEMENT BANNER CONTAINER -->
-                <section class="bg-[#131c38] border border-blue-500/30 rounded-3xl p-5 shadow-xl space-y-3">
+                <!-- BROADCAST LIVE ANNOUNCEMENT BANNER CONTAINER (ADMIN-ONLY) -->
+                <section id="adminBroadcastSection" class="hidden bg-[#131c38] border border-blue-500/30 rounded-3xl p-5 shadow-xl space-y-3">
                     <div class="flex items-center space-x-2 text-blue-400">
                         <i class="fa-solid fa-bullhorn text-lg"></i>
                         <h2 class="text-sm font-bold text-white">Broadcast Live Announcement Banner to Mobiles</h2>
@@ -266,10 +281,10 @@
 
                 <!-- MOBILE HORIZONTAL SCROLL TABS -->
                 <div class="flex md:hidden space-x-2 overflow-x-auto pb-1">
-                    <button onclick="switchTab('devices')" id="mobTabDevices" class="px-4 py-2 rounded-2xl text-xs font-bold whitespace-nowrap transition-all bg-blue-600 text-white shadow-lg">Devices & Access</button>
-                    <button onclick="switchTab('parked')" id="mobTabParked" class="px-4 py-2 rounded-2xl text-xs font-bold whitespace-nowrap transition-all bg-[#131c38] text-slate-400 border border-slate-800">Currently Parked</button>
+                    <button onclick="switchTab('parked')" id="mobTabParked" class="px-4 py-2 rounded-2xl text-xs font-bold whitespace-nowrap transition-all bg-emerald-600 text-white shadow-lg">Currently Parked</button>
                     <button onclick="switchTab('overdue')" id="mobTabOverdue" class="px-4 py-2 rounded-2xl text-xs font-bold whitespace-nowrap transition-all bg-[#131c38] text-amber-400 border border-slate-800">Overdue (<span id="mobOverdueCount">0</span>)</button>
                     <button onclick="switchTab('completed')" id="mobTabCompleted" class="px-4 py-2 rounded-2xl text-xs font-bold whitespace-nowrap transition-all bg-[#131c38] text-slate-400 border border-slate-800">Completed</button>
+                    <button onclick="switchTab('devices')" id="mobTabDevices" class="hidden px-4 py-2 rounded-2xl text-xs font-bold whitespace-nowrap transition-all bg-[#131c38] text-blue-400 border border-slate-800">Devices</button>
                     <button onclick="switchTab('profile')" id="mobTabProfile" class="px-4 py-2 rounded-2xl text-xs font-bold whitespace-nowrap transition-all bg-[#131c38] text-slate-400 border border-slate-800">User Profile</button>
                 </div>
 
@@ -397,8 +412,8 @@
                     </div>
                 </section>
 
-                <!-- TAB 3: CONNECTED DEVICES & ACCESS CONTROL LIST -->
-                <section id="tabDevices" class="bg-[#131c38] border border-slate-800/80 rounded-3xl p-5 shadow-xl space-y-4">
+                <!-- TAB 3: CONNECTED DEVICES & ACCESS CONTROL LIST (ADMIN-ONLY) -->
+                <section id="tabDevices" class="hidden bg-[#131c38] border border-slate-800/80 rounded-3xl p-5 shadow-xl space-y-4">
                     <div class="flex flex-wrap justify-between items-center gap-3">
                         <div>
                             <h2 class="text-base font-bold text-white flex items-center gap-2">
@@ -465,7 +480,7 @@
                 <section id="tabProfile" class="hidden bg-[#131c38] border border-slate-800/80 rounded-3xl p-5 sm:p-6 shadow-xl space-y-6">
                     <div>
                         <h2 class="text-base font-bold text-white flex items-center gap-2">
-                            <i class="fa-solid fa-user-gear text-blue-400"></i> User Account & Password Settings
+                            <i class="fa-solid fa-user-gear text-emerald-400"></i> User Account & Password Settings
                         </h2>
                         <p class="text-xs text-slate-400">View logged-in credentials and change your password in real-time</p>
                     </div>
@@ -473,19 +488,19 @@
                     <!-- USER INFO CARD -->
                     <div class="bg-[#0b1329] border border-slate-800 rounded-2xl p-5 space-y-3">
                         <div class="flex items-center space-x-3 border-b border-slate-800 pb-3">
-                            <div class="w-12 h-12 bg-blue-500/20 text-blue-400 rounded-2xl flex items-center justify-center text-xl font-bold border border-blue-500/30">
-                                <i class="fa-solid fa-user-shield"></i>
+                            <div id="profileAvatarBg" class="w-12 h-12 bg-blue-500/20 text-blue-400 rounded-2xl flex items-center justify-center text-xl font-bold border border-blue-500/30">
+                                <i id="profileAvatarIcon" class="fa-solid fa-user-shield"></i>
                             </div>
                             <div>
-                                <h3 class="text-sm font-extrabold text-white">Super Admin Account</h3>
-                                <p id="profileEmailDisplay" class="text-xs font-mono text-blue-400 font-semibold">chhusnain0017@gmail.com</p>
+                                <h3 id="profileAccountTitle" class="text-sm font-extrabold text-white">Web Account</h3>
+                                <p id="profileEmailDisplay" class="text-xs font-mono text-emerald-400 font-semibold">user@smartparking.com</p>
                             </div>
                         </div>
 
                         <div class="grid grid-cols-2 gap-3 text-xs pt-1">
                             <div>
                                 <span class="text-slate-500">Account Role:</span>
-                                <p class="font-bold text-slate-200">Super Administrator</p>
+                                <p id="profileRoleText" class="font-bold text-slate-200">User</p>
                             </div>
                             <div>
                                 <span class="text-slate-500">Cloud Status:</span>
@@ -549,7 +564,7 @@
 
         <!-- EXACT APK BOTTOM NAVIGATION BAR (Visible on Phones) -->
         <nav class="md:hidden fixed bottom-0 left-0 right-0 bg-[#131c38] border-t border-slate-800 flex justify-around items-center py-2 z-40 text-[9px]">
-            <button onclick="switchTab('parked')" id="mobNavParked" class="flex flex-col items-center text-slate-400 font-bold">
+            <button onclick="switchTab('parked')" id="mobNavParked" class="flex flex-col items-center text-emerald-400 font-bold">
                 <i class="fa-solid fa-car text-sm mb-0.5"></i>
                 <span>Pending</span>
             </button>
@@ -561,7 +576,7 @@
                 <i class="fa-solid fa-clock-rotate-left text-sm mb-0.5"></i>
                 <span>Completed</span>
             </button>
-            <button onclick="switchTab('devices')" id="mobNavDevices" class="flex flex-col items-center text-blue-400 font-bold">
+            <button onclick="switchTab('devices')" id="mobNavDevices" class="hidden flex flex-col items-center text-blue-400 font-bold">
                 <i class="fa-solid fa-mobile-screen text-sm mb-0.5"></i>
                 <span>Devices</span>
             </button>
@@ -572,7 +587,7 @@
         </nav>
     </div>
 
-    <!-- VEHICLE DETAILS OVERLAY MODAL (EXACT LIGHT CARD DESIGN WITH 2 SEPARATE BOXES) -->
+    <!-- VEHICLE DETAILS OVERLAY MODAL -->
     <div id="detailsModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-3" style="display: none;" onclick="closeDetailsModal()">
         <div class="bg-white text-slate-800 rounded-3xl max-w-md w-full max-h-[90vh] flex flex-col overflow-hidden shadow-2xl" onclick="event.stopPropagation()">
             <!-- Header -->
@@ -633,7 +648,7 @@
                     </div>
                 </div>
 
-                <!-- BOX 2: OWNER INFO / MANAGER REMARK (SEPARATE BOX) -->
+                <!-- BOX 2: OWNER INFO / MANAGER REMARK -->
                 <div class="bg-white border border-slate-200/80 rounded-2xl p-3.5 space-y-2 shadow-sm">
                     <label class="block text-xs font-bold text-slate-700 flex items-center gap-1.5">
                         <i class="fa-solid fa-user-gear text-emerald-600"></i> Owner Info / Manager Remark
@@ -670,7 +685,7 @@
         </div>
     </div>
 
-    <!-- Firebase Script Configuration -->
+    <!-- Firebase & Dynamic Single Sign-On Logic -->
     <script>
         const firebaseConfig = {
             apiKey: "AIzaSyCA6tk7MOP4bS7w-Lru_E4H9rD-mqNv514",
@@ -688,6 +703,7 @@
         let rawDevices = [];
         let activeSelectedDocId = null;
         let isManagerBlocked = false;
+        let currentUserRole = null; // 'SUPER_ADMIN' or 'MANAGER'
         let userPassConfig = { adminPass: "Iphone15pro", managerPass: "Manager123" };
 
         setInterval(() => {
@@ -704,8 +720,11 @@
                 }
             });
 
-            const loggedUser = localStorage.getItem('smart_parking_admin');
-            if (loggedUser) showDashboard(loggedUser);
+            const loggedRole = localStorage.getItem('smart_parking_user_role');
+            const loggedEmail = localStorage.getItem('smart_parking_user_email');
+            if (loggedRole && loggedEmail) {
+                showDashboard(loggedRole, loggedEmail);
+            }
         });
 
         function togglePasswordVisibility(inputId, iconId) {
@@ -723,30 +742,45 @@
             }
         }
 
-        function handleLogin(event) {
+        // UNIFIED SINGLE AUTHENTICATION ENDPOINT
+        function handleUnifiedLogin(event) {
             event.preventDefault();
-            const email = document.getElementById('loginEmail').value.trim();
+            const email = document.getElementById('loginEmail').value.trim().toLowerCase();
             const password = document.getElementById('loginPassword').value.trim();
             const errorDiv = document.getElementById('loginError');
 
+            let role = null;
+
             if (email === 'chhusnain0017@gmail.com' && password === userPassConfig.adminPass) {
+                role = 'SUPER_ADMIN';
+            } else if ((email === 'manager@smartparking.com' || email === 'chhusnain0017@gmail.com') && (password === userPassConfig.managerPass || password === userPassConfig.adminPass)) {
+                role = (email === 'chhusnain0017@gmail.com' && password === userPassConfig.adminPass) ? 'SUPER_ADMIN' : 'MANAGER';
+            }
+
+            if (role) {
                 errorDiv.classList.add('hidden');
-                localStorage.setItem('smart_parking_admin', email);
-                showDashboard(email);
+                localStorage.setItem('smart_parking_user_role', role);
+                localStorage.setItem('smart_parking_user_email', email);
+                showDashboard(role, email);
             } else {
                 errorDiv.classList.remove('hidden');
             }
         }
 
         function handleLogout() {
-            localStorage.removeItem('smart_parking_admin');
+            localStorage.removeItem('smart_parking_user_role');
+            localStorage.removeItem('smart_parking_user_email');
             document.getElementById('dashboardSection').classList.add('hidden');
             document.getElementById('loginSection').classList.remove('hidden');
         }
 
-        function showDashboard(email) {
+        function showDashboard(role, email) {
+            currentUserRole = role;
             document.getElementById('loginSection').classList.add('hidden');
             document.getElementById('dashboardSection').classList.remove('hidden');
+
+            // Apply Role-Based Permissions & Dynamic UI
+            applyRolePermissions(role, email);
 
             firebase.auth().signInAnonymously().then(() => {
                 db.collection("app_config").doc("update").set({
@@ -758,6 +792,18 @@
                 }, { merge: true }).catch(err => console.log("Update doc sync:", err));
             }).catch(err => console.error("Auth error:", err));
 
+            // Realtime Manager Access Block Switch Check
+            db.collection("app_config").doc("manager_access").onSnapshot(doc => {
+                isManagerBlocked = doc.exists && doc.data().isBlocked === true;
+                if (currentUserRole === 'MANAGER' && isManagerBlocked) {
+                    document.getElementById("blockedScreen").classList.remove("hidden");
+                } else {
+                    document.getElementById("blockedScreen").classList.add("hidden");
+                }
+                if (currentUserRole === 'SUPER_ADMIN') updateManagerAccessUI();
+            });
+
+            // Live Parking Sessions Listener
             db.collection("parking_sessions").onSnapshot(snapshot => {
                 rawVehicles = [];
                 snapshot.forEach(doc => rawVehicles.push(doc.data()));
@@ -766,30 +812,79 @@
                 renderCompletedTable();
             });
 
-            db.collection("devices").onSnapshot(snapshot => {
-                rawDevices = [];
-                snapshot.forEach(doc => rawDevices.push(doc.data()));
-                renderDevicesTable();
-            });
-
-            db.collection("app_config").doc("manager_access").onSnapshot(doc => {
-                isManagerBlocked = doc.exists && doc.data().isBlocked === true;
-                updateManagerAccessUI();
-            });
+            // Live Devices Listener (Only for Super Admin)
+            if (role === 'SUPER_ADMIN') {
+                db.collection("devices").onSnapshot(snapshot => {
+                    rawDevices = [];
+                    snapshot.forEach(doc => rawDevices.push(doc.data()));
+                    renderDevicesTable();
+                });
+            }
         }
 
-        function getUniquePendingVehicles(vehicles) {
-            const map = new Map();
-            vehicles.forEach(v => {
-                if ((v.status || "PENDING") === "PENDING") {
-                    const key = v.normalizedNumber || v.vehicleNumber;
-                    const existing = map.get(key);
-                    if (!existing || (v.entryDateTime || 0) > (existing.entryDateTime || 0)) {
-                        map.set(key, v);
-                    }
-                }
-            });
-            return Array.from(map.values());
+        function applyRolePermissions(role, email) {
+            const sideNavDevices = document.getElementById('sideNavDevices');
+            const mobNavDevices = document.getElementById('mobTabDevices');
+            const devicesMetricCard = document.getElementById('devicesMetricCard');
+            const adminBroadcastSection = document.getElementById('adminBroadcastSection');
+            const metricsGrid = document.getElementById('metricsGrid');
+
+            const sidebarRoleTitle = document.getElementById('sidebarRoleTitle');
+            const sidebarRoleSubtitle = document.getElementById('sidebarRoleSubtitle');
+            const userRoleIcon = document.getElementById('userRoleIcon');
+            const userRoleIconBg = document.getElementById('userRoleIconBg');
+            const brandLogoBg = document.getElementById('brandLogoBg');
+
+            const profileAvatarIcon = document.getElementById('profileAvatarIcon');
+            const profileAvatarBg = document.getElementById('profileAvatarBg');
+            const profileAccountTitle = document.getElementById('profileAccountTitle');
+            const profileEmailDisplay = document.getElementById('profileEmailDisplay');
+            const profileRoleText = document.getElementById('profileRoleText');
+
+            if (role === 'SUPER_ADMIN') {
+                // Show Admin Controls
+                if (sideNavDevices) sideNavDevices.classList.remove('hidden');
+                if (mobNavDevices) mobNavDevices.classList.remove('hidden');
+                if (devicesMetricCard) devicesMetricCard.classList.remove('hidden');
+                if (adminBroadcastSection) adminBroadcastSection.classList.remove('hidden');
+                if (metricsGrid) metricsGrid.className = "grid grid-cols-2 lg:grid-cols-4 gap-4";
+
+                // Admin Sidebar & Branding
+                if (sidebarRoleTitle) sidebarRoleTitle.innerText = "Super Admin";
+                if (sidebarRoleSubtitle) sidebarRoleSubtitle.innerText = "Master Controller";
+                if (userRoleIcon) userRoleIcon.className = "fa-solid fa-user-shield";
+                if (userRoleIconBg) userRoleIconBg.className = "w-8 h-8 rounded-full bg-blue-500/20 text-blue-400 flex items-center justify-center font-bold text-xs border border-blue-500/30";
+                if (brandLogoBg) brandLogoBg.className = "bg-blue-600 text-white p-2.5 rounded-2xl flex items-center justify-center shadow-md";
+
+                // Admin Profile Tab Info
+                if (profileAvatarIcon) profileAvatarIcon.className = "fa-solid fa-user-shield";
+                if (profileAvatarBg) profileAvatarBg.className = "w-12 h-12 bg-blue-500/20 text-blue-400 rounded-2xl flex items-center justify-center text-xl font-bold border border-blue-500/30";
+                if (profileAccountTitle) profileAccountTitle.innerText = "Super Admin Account";
+                if (profileEmailDisplay) { profileEmailDisplay.innerText = email; profileEmailDisplay.className = "text-xs font-mono text-blue-400 font-semibold"; }
+                if (profileRoleText) profileRoleText.innerText = "Super Administrator";
+
+            } else {
+                // Restricted Manager Access
+                if (sideNavDevices) sideNavDevices.classList.add('hidden');
+                if (mobNavDevices) mobNavDevices.classList.add('hidden');
+                if (devicesMetricCard) devicesMetricCard.classList.add('hidden');
+                if (adminBroadcastSection) adminBroadcastSection.classList.add('hidden');
+                if (metricsGrid) metricsGrid.className = "grid grid-cols-1 sm:grid-cols-3 gap-4";
+
+                // Manager Sidebar & Branding
+                if (sidebarRoleTitle) sidebarRoleTitle.innerText = "Manager";
+                if (sidebarRoleSubtitle) sidebarRoleSubtitle.innerText = "Web Console";
+                if (userRoleIcon) userRoleIcon.className = "fa-solid fa-user";
+                if (userRoleIconBg) userRoleIconBg.className = "w-8 h-8 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-bold text-xs border border-emerald-500/30";
+                if (brandLogoBg) brandLogoBg.className = "bg-emerald-500 text-white p-2.5 rounded-2xl flex items-center justify-center shadow-md";
+
+                // Manager Profile Tab Info
+                if (profileAvatarIcon) profileAvatarIcon.className = "fa-solid fa-user";
+                if (profileAvatarBg) profileAvatarBg.className = "w-12 h-12 bg-emerald-500/20 text-emerald-400 rounded-2xl flex items-center justify-center text-xl font-bold border border-emerald-500/30";
+                if (profileAccountTitle) profileAccountTitle.innerText = "Manager Web Account";
+                if (profileEmailDisplay) { profileEmailDisplay.innerText = email; profileEmailDisplay.className = "text-xs font-mono text-emerald-400 font-semibold"; }
+                if (profileRoleText) profileRoleText.innerText = "Manager Dashboard";
+            }
         }
 
         function handlePasswordChange(e) {
@@ -798,7 +893,9 @@
             const newPass = document.getElementById("newPasswordInput").value.trim();
             const confirmPass = document.getElementById("confirmPasswordInput").value.trim();
 
-            if (oldPass !== userPassConfig.adminPass) {
+            const targetOldPass = (currentUserRole === 'SUPER_ADMIN') ? userPassConfig.adminPass : userPassConfig.managerPass;
+
+            if (oldPass !== targetOldPass) {
                 return alert("⚠️ Incorrect Old Password!");
             }
             if (newPass.length < 4) {
@@ -808,12 +905,14 @@
                 return alert("⚠️ New Password and Confirm Password do not match!");
             }
 
-            db.collection("app_config").doc("user_credentials").set({
-                adminPass: newPass,
-                managerPass: userPassConfig.managerPass,
+            const updatedCreds = {
+                adminPass: (currentUserRole === 'SUPER_ADMIN') ? newPass : userPassConfig.adminPass,
+                managerPass: (currentUserRole === 'MANAGER') ? newPass : userPassConfig.managerPass,
                 lastUpdated: Date.now()
-            }, { merge: true }).then(() => {
-                alert("🎉 SUCCESS: Super Admin Password updated in Realtime!");
+            };
+
+            db.collection("app_config").doc("user_credentials").set(updatedCreds, { merge: true }).then(() => {
+                alert(`🎉 SUCCESS: ${currentUserRole === 'SUPER_ADMIN' ? 'Super Admin' : 'Manager'} Password updated in Realtime!`);
                 document.getElementById("oldPasswordInput").value = "";
                 document.getElementById("newPasswordInput").value = "";
                 document.getElementById("confirmPasswordInput").value = "";
@@ -837,6 +936,7 @@
         }
 
         function toggleManagerAccess() {
+            if (currentUserRole !== 'SUPER_ADMIN') return;
             const newBlockedState = !isManagerBlocked;
             const actionText = newBlockedState ? "BLOCK" : "ALLOW";
             if (!confirm(`Are you sure you want to ${actionText} Manager Web Dashboard access?`)) return;
@@ -851,23 +951,15 @@
             const tabs = ['parked', 'overdue', 'completed', 'devices', 'profile'];
             tabs.forEach(t => {
                 const section = document.getElementById(`tab${capitalize(t)}`);
-                const btn = document.getElementById(`tabBtn${capitalize(t)}`);
                 const sideBtn = document.getElementById(`sideNav${capitalize(t)}`);
                 const mobBtn = document.getElementById(`mobNav${capitalize(t)}`);
-                const mobTabBtn = document.getElementById(`mobTab${capitalize(t)}`);
 
                 if (t === tab) {
                     if (section) section.classList.remove('hidden');
-                    if (btn) btn.className = "px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 bg-emerald-500 text-white shadow-lg shadow-emerald-500/20";
-                    if (sideBtn) sideBtn.className = "w-full flex items-center space-x-3 px-4 py-3 rounded-2xl text-xs font-bold transition-all bg-blue-600 text-white shadow-lg shadow-blue-600/30";
-                    if (mobBtn) mobBtn.className = "flex flex-col items-center text-blue-400 font-bold";
-                    if (mobTabBtn) mobTabBtn.className = "px-4 py-2 rounded-2xl text-xs font-bold whitespace-nowrap transition-all bg-blue-600 text-white shadow-lg";
+                    if (sideBtn) sideBtn.className = `w-full flex items-center space-x-3 px-4 py-3 rounded-2xl text-xs font-bold transition-all ${currentUserRole === 'SUPER_ADMIN' ? 'bg-blue-600' : 'bg-emerald-600'} text-white shadow-lg`;
                 } else {
                     if (section) section.classList.add('hidden');
-                    if (btn) btn.className = "px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 bg-slate-900 text-slate-400 hover:text-white border border-slate-800";
                     if (sideBtn) sideBtn.className = "w-full flex items-center space-x-3 px-4 py-3 rounded-2xl text-xs font-bold transition-all text-slate-400 hover:text-white hover:bg-slate-800/50";
-                    if (mobBtn) mobBtn.className = "flex flex-col items-center text-slate-400 font-bold";
-                    if (mobTabBtn) mobTabBtn.className = "px-4 py-2 rounded-2xl text-xs font-bold whitespace-nowrap transition-all bg-[#131c38] text-slate-400 border border-slate-800";
                 }
             });
         }
@@ -875,6 +967,7 @@
         function capitalize(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
 
         function sendBroadcast() {
+            if (currentUserRole !== 'SUPER_ADMIN') return;
             const text = (document.getElementById("broadcastInput").value || "").trim();
             if (!text) return alert("Please enter a message to broadcast.");
             db.collection("broadcast_alerts").doc("current").set({ message: text, active: true, timestamp: Date.now() })
@@ -886,6 +979,7 @@
         }
 
         function clearBroadcast() {
+            if (currentUserRole !== 'SUPER_ADMIN') return;
             db.collection("broadcast_alerts").doc("current").set({ message: "", active: false, timestamp: Date.now() })
                 .then(() => { document.getElementById("broadcastInput").value = ""; alert("Broadcast banner cleared!"); });
         }
@@ -898,6 +992,20 @@
         }
 
         function closePhotoModal() { document.getElementById("photoModal").style.display = "none"; }
+
+        function getUniquePendingVehicles(vehicles) {
+            const map = new Map();
+            vehicles.forEach(v => {
+                if ((v.status || "PENDING") === "PENDING") {
+                    const key = v.normalizedNumber || v.vehicleNumber;
+                    const existing = map.get(key);
+                    if (!existing || (v.entryDateTime || 0) > (existing.entryDateTime || 0)) {
+                        map.set(key, v);
+                    }
+                }
+            });
+            return Array.from(map.values());
+        }
 
         function viewVehicleDetailsByIndex(idx) {
             const pendingVehicles = getUniquePendingVehicles(rawVehicles);
@@ -1049,7 +1157,6 @@
             return Math.round((startOfNow - startOfEntry) / (1000 * 60 * 60 * 24));
         }
 
-        // Render Vehicles
         function renderVehiclesTable() {
             const query = (document.getElementById("searchVehicleInput").value || "").trim().toLowerCase();
             const tbody = document.getElementById("vehiclesTbody");
@@ -1290,6 +1397,7 @@
         }
 
         function renderDevicesTable() {
+            if (currentUserRole !== 'SUPER_ADMIN') return;
             const query = (document.getElementById("searchDeviceInput")?.value || "").trim().toLowerCase();
             const tbody = document.getElementById("devicesTbody");
             const mobileCardsContainer = document.getElementById("devicesCardsMobile");
@@ -1363,7 +1471,7 @@
             db.collection("parking_sessions").doc(firestoreId).update({
                 status: "COMPLETED",
                 removalDateTime: Date.now(),
-                notes: "Removed from Super Admin Console"
+                notes: `Removed from Web Console (${currentUserRole})`
             }).then(() => alert("Vehicle removed successfully!"));
         }
 
@@ -1394,6 +1502,7 @@
         }
 
         function toggleDeviceBlock(deviceId, shouldBlock) {
+            if (currentUserRole !== 'SUPER_ADMIN') return;
             const actionText = shouldBlock ? "BLOCK" : "ALLOW";
             if (!confirm(`Are you sure you want to ${actionText} access for device ${deviceId}?`)) return;
             db.collection("devices").doc(deviceId).update({ isBlocked: shouldBlock })
@@ -1407,9 +1516,9 @@
                 csv += `"${v.vehicleNumber || v.normalizedNumber}","${v.location || ''}","${v.slotNumber || ''}","${v.entryDateTime ? new Date(v.entryDateTime).toLocaleString() : ''}","${v.removalDateTime ? new Date(v.removalDateTime).toLocaleString() : ''}","${v.status || 'PENDING'}","${v.notes || ''}","${v.ownerInfo || ''}"\n`;
             });
             const blobObj = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-            const link = document.append("a");
+            const link = document.createElement("a");
             link.href = URL.createObjectURL(blobObj);
-            link.download = `SmartParking_Admin_Report_${Date.now()}.csv`;
+            link.download = `SmartParking_Report_${Date.now()}.csv`;
             link.click();
         }
     </script>
