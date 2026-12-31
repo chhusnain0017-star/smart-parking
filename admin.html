@@ -71,7 +71,7 @@
     <div id="dashboardSection" class="hidden min-h-screen w-full flex flex-col md:flex-row">
 
         <!-- DESKTOP LEFT SIDEBAR NAVIGATION -->
-        <aside class="hidden md:flex flex-col w-64 bg-[#131c38] border-r border-slate-800/80 p-5 space-y-8 shrink-0">
+        <aside class="hidden md:flex flex-col w-64 bg-[#131c38] border-r border-slate-800/80 p-5 space-y-6 shrink-0">
             <div class="flex items-center space-x-3">
                 <div class="bg-emerald-500 text-white p-2.5 rounded-2xl flex items-center justify-center shadow-md">
                     <i class="fa-solid fa-square-parking text-2xl"></i>
@@ -81,7 +81,7 @@
                 </div>
             </div>
 
-            <nav class="space-y-1.5 flex-1">
+            <nav class="space-y-1.5">
                 <button onclick="switchTab('parked')" id="sideNavParked" class="w-full flex items-center space-x-3 px-4 py-3 rounded-2xl text-xs font-bold transition-all text-slate-400 hover:text-white hover:bg-slate-800/50">
                     <i class="fa-solid fa-car text-base"></i>
                     <span>Currently Parked</span>
@@ -109,19 +109,22 @@
                     <i class="fa-solid fa-user-gear text-base"></i>
                     <span>User Profile & Pass</span>
                 </button>
-            </nav>
 
-            <div class="bg-[#0b1329] border border-slate-800 rounded-2xl p-3 flex items-center justify-between">
-                <div class="flex items-center space-x-2.5">
-                    <div class="w-8 h-8 rounded-full bg-blue-500/20 text-blue-400 flex items-center justify-center font-bold text-xs">
-                        <i class="fa-solid fa-user"></i>
-                    </div>
-                    <div>
-                        <p class="text-xs font-bold text-white">Super Admin</p>
-                        <p class="text-[10px] text-emerald-400 font-semibold">Master Controller</p>
+                <!-- USER ACCOUNT BADGE (Placed Directly Below User Profile & Pass Button) -->
+                <div class="pt-3">
+                    <div class="bg-[#0b1329] border border-slate-800 rounded-2xl p-3 flex items-center justify-between">
+                        <div class="flex items-center space-x-2.5">
+                            <div class="w-8 h-8 rounded-full bg-blue-500/20 text-blue-400 flex items-center justify-center font-bold text-xs border border-blue-500/30">
+                                <i class="fa-solid fa-user-shield"></i>
+                            </div>
+                            <div>
+                                <p class="text-xs font-bold text-white">Super Admin</p>
+                                <p class="text-[10px] text-emerald-400 font-semibold">Master Controller</p>
+                            </div>
+                        </div>
                     </div>
                 </div>
-            </div>
+            </nav>
         </aside>
 
         <!-- MAIN CONTENT AREA -->
@@ -1404,7 +1407,7 @@
                 csv += `"${v.vehicleNumber || v.normalizedNumber}","${v.location || ''}","${v.slotNumber || ''}","${v.entryDateTime ? new Date(v.entryDateTime).toLocaleString() : ''}","${v.removalDateTime ? new Date(v.removalDateTime).toLocaleString() : ''}","${v.status || 'PENDING'}","${v.notes || ''}","${v.ownerInfo || ''}"\n`;
             });
             const blobObj = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-            const link = document.createElement("a");
+            const link = document.append("a");
             link.href = URL.createObjectURL(blobObj);
             link.download = `SmartParking_Admin_Report_${Date.now()}.csv`;
             link.click();
