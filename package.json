@@ -1,0 +1,8 @@
+{
+  "name": "smart-parking",
+  "version": "1.18.0",
+  "private": true,
+  "scripts": {
+    "build": "echo 'Static HTML ready'"
+  }
+}

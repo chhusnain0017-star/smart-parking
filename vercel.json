@@ -1,26 +1,13 @@
 {
   "version": 2,
-  "builds": [
-    {
-      "src": "index.html",
-      "use": "@vercel/static"
-    },
-    {
-      "src": "admin.html",
-      "use": "@vercel/static"
-    },
-    {
-      "src": "manager.html",
-      "use": "@vercel/static"
-    }
-  ],
+  "cleanUrls": true,
   "routes": [
     {
-      "src": "/admin",
+      "src": "/admin(.*)",
       "dest": "/admin.html"
     },
     {
-      "src": "/manager",
+      "src": "/manager(.*)",
       "dest": "/manager.html"
     },
     {
