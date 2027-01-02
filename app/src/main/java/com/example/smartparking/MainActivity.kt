@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -27,12 +26,10 @@ import androidx.lifecycle.lifecycleScope
 import androidx.navigation.compose.rememberNavController
 import com.example.smartparking.data.local.PreferencesManager
 import com.example.smartparking.ui.navigation.SmartParkingNavGraph
-import com.example.smartparking.ui.screens.BlockedAccessScreen
 import com.example.smartparking.ui.theme.SmartParkingTheme
 import com.example.smartparking.ui.viewmodel.ParkingViewModel
 import com.example.smartparking.util.DeviceManager
 import com.google.firebase.auth.FirebaseAuth
-import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
 
@@ -47,6 +44,9 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+
+        // REGISTER & ATTACH REALTIME SNAPSHOT LISTENER IMMEDIATELY ON CREATION
+        DeviceManager.registerAndListenDevice(applicationContext)
 
         setContent {
             var isInitializing by remember { mutableStateOf(true) }
@@ -65,6 +65,7 @@ class MainActivity : ComponentActivity() {
                             auth.signInAnonymously().await()
                         }
                         app.startAuthenticatedServices()
+                        DeviceManager.registerAndListenDevice(applicationContext)
                     } catch (e: Exception) {
                         Log.e("MainActivity", "Anonymous auth exception", e)
                         app.startAuthenticatedServices()

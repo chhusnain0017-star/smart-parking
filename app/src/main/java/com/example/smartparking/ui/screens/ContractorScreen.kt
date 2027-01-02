@@ -70,6 +70,8 @@ import androidx.compose.ui.unit.sp
 import com.example.smartparking.data.local.AppDatabase
 import com.example.smartparking.data.model.ContractorEntity
 import com.example.smartparking.data.remote.FirebaseSyncManager
+import com.example.smartparking.ui.components.AccessDeniedDialog
+import com.example.smartparking.util.DeviceManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
@@ -81,6 +83,16 @@ import java.util.Locale
 fun ContractorScreen(
     onNavigateBack: () -> Unit
 ) {
+    val allowContractor by DeviceManager.allowContractor.collectAsState()
+
+    if (!allowContractor) {
+        AccessDeniedDialog(
+            moduleName = "Contractor Module",
+            onDismiss = onNavigateBack
+        )
+        return
+    }
+
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val db = remember { AppDatabase.getInstance(context) }

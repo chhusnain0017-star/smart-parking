@@ -5,7 +5,6 @@ import android.os.Build
 import android.provider.Settings
 import android.util.Log
 import com.example.smartparking.data.local.PreferencesManager
-import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.DocumentReference
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.ListenerRegistration
@@ -39,13 +38,15 @@ object DeviceManager {
         val finalName = userName.ifBlank { prefs.staffName }
         val finalStaffId = staffId.ifBlank { prefs.staffId }
 
-        stopListening()
         val deviceId = getDeviceId(context)
         val deviceModel = "${Build.MANUFACTURER} ${Build.MODEL}"
         val appVersion = UpdateChecker.getInstalledVersionName(context)
 
         val firestore = FirebaseFirestore.getInstance()
         val deviceRef = firestore.collection("devices").document(deviceId)
+
+        // ATTACH REALTIME SNAPSHOT LISTENER IMMEDIATELY FOR INSTANT LOCK & PERMISSION SYNC
+        attachListener(deviceRef)
 
         val deviceData = hashMapOf(
             "deviceId" to deviceId,
@@ -63,7 +64,6 @@ object DeviceManager {
                 deviceData["allowContractor"] = true
                 deviceData["closeRequested"] = false
                 deviceRef.set(deviceData)
-                    .addOnSuccessListener { attachListener(deviceRef) }
                     .addOnFailureListener { error -> Log.e(TAG, "Could not register device.", error) }
             } else {
                 deviceRef.update(
@@ -71,8 +71,7 @@ object DeviceManager {
                     "appVersion", appVersion,
                     "userName", finalName,
                     "staffId", finalStaffId
-                ).addOnSuccessListener { attachListener(deviceRef) }
-                    .addOnFailureListener { error -> Log.e(TAG, "Could not update device status.", error) }
+                ).addOnFailureListener { error -> Log.e(TAG, "Could not update device status.", error) }
             }
         }.addOnFailureListener { error ->
             Log.e(TAG, "Could not read device registration.", error)
