@@ -1,6 +1,5 @@
 package com.example.smartparking.ui.screens
 
-import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -20,6 +19,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.DirectionsCar
+import androidx.compose.material.icons.filled.Engineering
 import androidx.compose.material.icons.filled.HourglassTop
 import androidx.compose.material.icons.filled.QrCodeScanner
 import androidx.compose.material.icons.filled.Warning
@@ -53,7 +53,6 @@ import com.example.smartparking.ui.theme.SuccessGreen
 import com.example.smartparking.ui.theme.WarningOrange
 import com.example.smartparking.ui.viewmodel.ParkingViewModel
 import com.example.smartparking.util.AppUpdateInfo
-import com.example.smartparking.util.CsvExporter
 import com.example.smartparking.util.NewUpdateDialog
 import com.example.smartparking.util.UpdateChecker
 
@@ -63,7 +62,8 @@ fun HomeScreen(
     onNavigateToScan: () -> Unit,
     onNavigateToPending: () -> Unit,
     onNavigateToCompleted: () -> Unit,
-    onNavigateToDetail: (Long) -> Unit
+    onNavigateToDetail: (Long) -> Unit,
+    onNavigateToContractor: () -> Unit = {}
 ) {
     val context = LocalContext.current
     val stats by viewModel.dashboardStats.collectAsState()
@@ -137,6 +137,55 @@ fun HomeScreen(
                 }
             }
 
+            // CONTRACTOR ENTRY QUICK CARD
+            item {
+                Card(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(18.dp))
+                        .clickable { onNavigateToContractor() },
+                    colors = CardDefaults.cardColors(containerColor = Color(0xFF1E293B)),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.padding(16.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(48.dp)
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(Color(0xFF0284C7).copy(alpha = 0.2f)),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Engineering,
+                                contentDescription = "Contractor Entry",
+                                tint = Color(0xFF38BDF8),
+                                modifier = Modifier.size(26.dp)
+                            )
+                        }
+
+                        Spacer(modifier = Modifier.width(14.dp))
+
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = "Contractor Entry & Passes",
+                                color = Color.White,
+                                fontSize = 16.sp,
+                                fontWeight = FontWeight.Bold
+                            )
+                            Spacer(modifier = Modifier.height(2.dp))
+                            Text(
+                                text = "Register contractors, workers & focal person",
+                                color = Color.LightGray,
+                                fontSize = 12.sp
+                            )
+                        }
+                    }
+                }
+            }
+
             // CARDS 2 & 3: PENDING & COMPLETED
             item {
                 Row(
@@ -184,7 +233,7 @@ fun HomeScreen(
                             Spacer(modifier = Modifier.height(12.dp))
 
                             Text(
-                                text = "Pending Vehicles",
+                                text = "Pending",
                                 fontSize = 15.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.onSurface
@@ -384,7 +433,7 @@ private fun StatMiniBox(
                 modifier = Modifier
                     .size(36.dp)
                     .clip(RoundedCornerShape(8.dp))
-                    .background(accentColor.copy(alpha = 0.12f)),
+                    .background(accentColor.copy(alpha = 0.15f)),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
@@ -399,8 +448,8 @@ private fun StatMiniBox(
 
             Column {
                 Text(
-                    text = count.toString(),
-                    fontSize = 18.sp,
+                    text = "$count",
+                    fontSize = 20.sp,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurface
                 )

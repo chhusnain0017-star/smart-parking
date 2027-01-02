@@ -44,15 +44,15 @@
                 <div class="inline-flex items-center justify-center w-16 h-16 bg-blue-500/10 text-blue-400 rounded-2xl mb-2 border border-blue-500/20">
                     <i class="fa-solid fa-square-parking text-3xl"></i>
                 </div>
-                <h2 class="text-2xl font-black text-white tracking-tight">Smart Parking Web Portal</h2>
-                <p class="text-xs text-slate-400">Single Sign-On for Super Admin & Manager Dashboards</p>
+                <h2 class="text-2xl font-black text-white tracking-tight">Smart Parking Login</h2>
+                <p class="text-xs text-slate-400">Enter your credentials to access your dashboard</p>
             </div>
 
             <form id="loginForm" onsubmit="handleUnifiedLogin(event)" class="space-y-4">
                 <div>
                     <label class="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-2">Account Email</label>
                     <div class="relative">
-                        <input type="email" id="loginEmail" required placeholder="admin@gmail.com or manager@smartparking.com"
+                        <input type="email" id="loginEmail" required placeholder="name@example.com"
                                class="w-full bg-[#0b1329] border border-slate-800 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-blue-500 pl-10">
                         <i class="fa-solid fa-envelope absolute left-3.5 top-3.5 text-slate-500 text-sm"></i>
                     </div>
@@ -75,7 +75,7 @@
                 </div>
 
                 <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-extrabold py-3.5 rounded-xl shadow-lg shadow-blue-600/20 transition-all flex items-center justify-center gap-2">
-                    <i class="fa-solid fa-right-to-bracket"></i> LOG IN TO WEB DASHBOARD
+                    <i class="fa-solid fa-right-to-bracket"></i> LOG IN TO DASHBOARD
                 </button>
             </form>
         </div>
@@ -112,6 +112,12 @@
                 <button onclick="switchTab('completed')" id="sideNavCompleted" class="w-full flex items-center space-x-3 px-4 py-3 rounded-2xl text-xs font-bold transition-all text-slate-400 hover:text-white hover:bg-slate-800/50">
                     <i class="fa-solid fa-clock-rotate-left text-base"></i>
                     <span>History</span>
+                </button>
+
+                <!-- CONTRACTORS MANAGEMENT TAB -->
+                <button onclick="switchTab('contractor')" id="sideNavContractor" class="w-full flex items-center space-x-3 px-4 py-3 rounded-2xl text-xs font-bold transition-all text-slate-400 hover:text-white hover:bg-slate-800/50">
+                    <i class="fa-solid fa-helmet-safety text-base text-sky-400"></i>
+                    <span>Contractor Entry</span>
                 </button>
 
                 <!-- ADMIN-ONLY SIDEBAR TAB -->
@@ -175,7 +181,7 @@
             <main class="p-4 sm:p-8 space-y-6 flex-1 max-w-7xl mx-auto w-full">
 
                 <!-- 4 DYNAMIC METRIC CARDS -->
-                <div id="metricsGrid" class="grid grid-cols-2 lg:grid-cols-3 gap-4">
+                <div id="metricsGrid" class="grid grid-cols-2 lg:grid-cols-4 gap-4">
                     <!-- CARD 1: PENDING -->
                     <div onclick="switchTab('parked')" class="bg-gradient-to-br from-[#0284c7] to-[#38bdf8] rounded-3xl p-5 text-white shadow-xl shadow-sky-500/10 cursor-pointer hover:scale-[1.02] transition-transform relative overflow-hidden">
                         <div class="flex justify-between items-start">
@@ -194,7 +200,25 @@
                         </div>
                     </div>
 
-                    <!-- CARD 2: OVERDUE (>10 DAYS) -->
+                    <!-- CARD 2: CONTRACTORS ON SITE -->
+                    <div onclick="switchTab('contractor')" class="bg-gradient-to-br from-[#0284c7] to-[#0ea5e9] rounded-3xl p-5 text-white shadow-xl shadow-sky-500/10 cursor-pointer hover:scale-[1.02] transition-transform relative overflow-hidden">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <p class="text-[10px] font-extrabold uppercase tracking-wider text-sky-100">Contractors</p>
+                                <h3 id="statContractorsActive" class="text-3xl font-black mt-1">0</h3>
+                                <p class="text-[11px] font-bold text-sky-100 mt-1">Active On Site</p>
+                            </div>
+                            <div class="w-10 h-10 bg-white/20 rounded-2xl flex items-center justify-center text-xl backdrop-blur-md">
+                                <i class="fa-solid fa-helmet-safety"></i>
+                            </div>
+                        </div>
+                        <div class="mt-4 pt-3 border-t border-white/20 flex justify-between items-center text-[10px] font-bold text-sky-100">
+                            <span>Contractor Workers</span>
+                            <span class="bg-white/20 px-2 py-0.5 rounded-full font-mono">Realtime</span>
+                        </div>
+                    </div>
+
+                    <!-- CARD 3: OVERDUE (>10 DAYS) -->
                     <div onclick="switchTab('overdue')" class="bg-gradient-to-br from-[#f97316] to-[#ef4444] rounded-3xl p-5 text-white shadow-xl shadow-orange-500/10 cursor-pointer hover:scale-[1.02] transition-transform relative overflow-hidden">
                         <div class="flex justify-between items-start">
                             <div>
@@ -209,24 +233,6 @@
                         <div class="mt-4 pt-3 border-t border-white/20 flex justify-between items-center text-[10px] font-bold text-orange-100">
                             <span>Requires Immediate Review</span>
                             <span class="bg-white/20 px-2 py-0.5 rounded-full font-mono">⚠️ Alert</span>
-                        </div>
-                    </div>
-
-                    <!-- CARD 3: COMPLETED -->
-                    <div onclick="switchTab('completed')" class="bg-gradient-to-br from-[#10b981] to-[#34d399] rounded-3xl p-5 text-white shadow-xl shadow-emerald-500/10 cursor-pointer hover:scale-[1.02] transition-transform relative overflow-hidden">
-                        <div class="flex justify-between items-start">
-                            <div>
-                                <p class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-100">Completed</p>
-                                <h3 id="statCompleted" class="text-3xl font-black mt-1">0</h3>
-                                <p class="text-[11px] font-bold text-emerald-100 mt-1">Vehicles Removed</p>
-                            </div>
-                            <div class="w-10 h-10 bg-white/20 rounded-2xl flex items-center justify-center text-xl backdrop-blur-md">
-                                <i class="fa-solid fa-circle-check"></i>
-                            </div>
-                        </div>
-                        <div class="mt-4 pt-3 border-t border-white/20 flex justify-between items-center text-[10px] font-bold text-emerald-100">
-                            <span>Total History</span>
-                            <span class="bg-white/20 px-2 py-0.5 rounded-full font-mono">Saved</span>
                         </div>
                     </div>
 
@@ -282,6 +288,7 @@
                 <!-- MOBILE HORIZONTAL SCROLL TABS -->
                 <div class="flex md:hidden space-x-2 overflow-x-auto pb-1">
                     <button onclick="switchTab('parked')" id="mobTabParked" class="px-4 py-2 rounded-2xl text-xs font-bold whitespace-nowrap transition-all bg-emerald-600 text-white shadow-lg">Currently Parked</button>
+                    <button onclick="switchTab('contractor')" id="mobTabContractor" class="px-4 py-2 rounded-2xl text-xs font-bold whitespace-nowrap transition-all bg-[#131c38] text-sky-400 border border-slate-800">Contractors</button>
                     <button onclick="switchTab('overdue')" id="mobTabOverdue" class="px-4 py-2 rounded-2xl text-xs font-bold whitespace-nowrap transition-all bg-[#131c38] text-amber-400 border border-slate-800">Overdue (<span id="mobOverdueCount">0</span>)</button>
                     <button onclick="switchTab('completed')" id="mobTabCompleted" class="px-4 py-2 rounded-2xl text-xs font-bold whitespace-nowrap transition-all bg-[#131c38] text-slate-400 border border-slate-800">Completed</button>
                     <button onclick="switchTab('devices')" id="mobTabDevices" class="hidden px-4 py-2 rounded-2xl text-xs font-bold whitespace-nowrap transition-all bg-[#131c38] text-blue-400 border border-slate-800">Devices</button>
@@ -331,6 +338,58 @@
                             <tbody id="vehiclesTbody" class="divide-y divide-slate-800 font-medium">
                                 <tr>
                                     <td colspan="6" class="px-4 py-6 text-center text-slate-500">Loading live vehicle records...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- TAB 1C: CONTRACTOR MANAGEMENT TAB (NEW 8 FIELDS TABLE & DATE FILTER) -->
+                <section id="tabContractor" class="hidden bg-[#131c38] border border-slate-800/80 rounded-3xl p-5 shadow-xl space-y-4">
+                    <div class="flex flex-wrap justify-between items-center gap-3">
+                        <div>
+                            <h2 class="text-base font-bold text-white flex items-center gap-2">
+                                <i class="fa-solid fa-helmet-safety text-sky-400"></i> Contractor Entry & Passes (8 Fields Record)
+                            </h2>
+                            <p class="text-xs text-slate-400">Manage contractors, firms, workers, and focal persons on site</p>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-2">
+                            <input type="date" id="contractorDateFilter" onchange="renderContractorsTable()"
+                                   class="bg-[#0b1329] border border-slate-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-sky-500">
+
+                            <input type="text" id="searchContractorInput" oninput="renderContractorsTable()" placeholder="Search firm, focal person, location..."
+                                   class="bg-[#0b1329] border border-slate-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-sky-500 w-44 sm:w-56">
+
+                            <button onclick="exportContractorsToCsv()" class="bg-sky-600 hover:bg-sky-700 text-white font-bold px-3.5 py-2 rounded-xl text-xs transition-all shadow-md">
+                                <i class="fa-solid fa-file-excel mr-1"></i> Export CSV
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="contractorCardsMobile" class="grid grid-cols-1 gap-3 md:hidden">
+                        <p class="text-center text-slate-500 py-6 text-xs">Loading contractor records...</p>
+                    </div>
+
+                    <div class="hidden md:block overflow-x-auto rounded-2xl border border-slate-800">
+                        <table class="w-full text-left text-xs text-slate-300">
+                            <thead class="bg-[#0b1329] text-slate-400 font-bold uppercase tracking-wider border-b border-slate-800">
+                                <tr>
+                                    <th class="px-4 py-3 whitespace-nowrap">Company Name</th>
+                                    <th class="px-4 py-3 whitespace-nowrap">Workers</th>
+                                    <th class="px-4 py-3 whitespace-nowrap">Work Description</th>
+                                    <th class="px-4 py-3 whitespace-nowrap">Location</th>
+                                    <th class="px-4 py-3 whitespace-nowrap">Focal Person</th>
+                                    <th class="px-4 py-3 whitespace-nowrap">Contact Number</th>
+                                    <th class="px-4 py-3 whitespace-nowrap">Time In</th>
+                                    <th class="px-4 py-3 whitespace-nowrap">Time Out</th>
+                                    <th class="px-4 py-3 whitespace-nowrap">Status</th>
+                                    <th class="px-4 py-3 text-right whitespace-nowrap">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="contractorsTbody" class="divide-y divide-slate-800 font-medium">
+                                <tr>
+                                    <td colspan="10" class="px-4 py-6 text-center text-slate-500">Loading live contractor entries...</td>
                                 </tr>
                             </tbody>
                         </table>
@@ -412,14 +471,14 @@
                     </div>
                 </section>
 
-                <!-- TAB 3: CONNECTED DEVICES & ACCESS CONTROL LIST (ADMIN-ONLY) -->
+                <!-- TAB 3: CONNECTED DEVICES & ACCESS CONTROL LIST WITH 3-DOTS PERMISSIONS MENU -->
                 <section id="tabDevices" class="hidden bg-[#131c38] border border-slate-800/80 rounded-3xl p-5 shadow-xl space-y-4">
                     <div class="flex flex-wrap justify-between items-center gap-3">
                         <div>
                             <h2 class="text-base font-bold text-white flex items-center gap-2">
                                 <i class="fa-solid fa-mobile-screen text-indigo-400"></i> Connected Devices & Access Control List
                             </h2>
-                            <p class="text-xs text-slate-400">Manage connected mobile phones and Manager Web Console access in one place</p>
+                            <p class="text-xs text-slate-400">Click 3-Dots menu (...) next to any mobile to customize Parking or Contractor access permissions</p>
                         </div>
 
                         <div class="relative w-full sm:w-64">
@@ -462,9 +521,9 @@
                                     <th class="px-4 py-3 whitespace-nowrap">Device Model</th>
                                     <th class="px-4 py-3 whitespace-nowrap">Device ID</th>
                                     <th class="px-4 py-3 whitespace-nowrap">App Version</th>
-                                    <th class="px-4 py-3 whitespace-nowrap">Last Active</th>
-                                    <th class="px-4 py-3 whitespace-nowrap">Access Status</th>
-                                    <th class="px-4 py-3 text-right whitespace-nowrap">Toggle Access</th>
+                                    <th class="px-4 py-3 whitespace-nowrap">Module Permissions</th>
+                                    <th class="px-4 py-3 whitespace-nowrap">Status</th>
+                                    <th class="px-4 py-3 text-right whitespace-nowrap">Actions</th>
                                 </tr>
                             </thead>
                             <tbody id="devicesTbody" class="divide-y divide-slate-800 font-medium">
@@ -568,6 +627,10 @@
                 <i class="fa-solid fa-car text-sm mb-0.5"></i>
                 <span>Pending</span>
             </button>
+            <button onclick="switchTab('contractor')" id="mobNavContractor" class="flex flex-col items-center text-sky-400 font-bold">
+                <i class="fa-solid fa-helmet-safety text-sm mb-0.5"></i>
+                <span>Contractor</span>
+            </button>
             <button onclick="switchTab('overdue')" id="mobNavOverdue" class="flex flex-col items-center text-amber-400 font-bold">
                 <i class="fa-solid fa-triangle-exclamation text-sm mb-0.5"></i>
                 <span>Overdue</span>
@@ -585,6 +648,73 @@
                 <span>User</span>
             </button>
         </nav>
+    </div>
+
+    <!-- DEVICE PERMISSIONS 3-DOTS MODAL -->
+    <div id="devicePermissionsModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-3" style="display: none;" onclick="closePermissionsModal()">
+        <div class="bg-[#131c38] border border-slate-800 text-white rounded-3xl max-w-md w-full p-6 space-y-5 shadow-2xl" onclick="event.stopPropagation()">
+            <div class="flex justify-between items-center border-b border-slate-800 pb-3">
+                <div class="flex items-center space-x-2.5">
+                    <div class="w-10 h-10 rounded-2xl bg-indigo-500/20 text-indigo-400 flex items-center justify-center text-lg border border-indigo-500/30">
+                        <i class="fa-solid fa-sliders"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-sm font-extrabold text-white">Edit Device Permissions</h3>
+                        <p id="permModalDeviceId" class="text-xs font-mono text-slate-400"></p>
+                    </div>
+                </div>
+                <button onclick="closePermissionsModal()" class="text-slate-400 hover:text-white text-lg">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="space-y-4 text-xs">
+                <!-- Toggle 1: Parking Module -->
+                <div class="bg-[#0b1329] border border-slate-800 rounded-2xl p-4 flex justify-between items-center">
+                    <div class="flex items-center space-x-3">
+                        <i class="fa-solid fa-car text-emerald-400 text-lg"></i>
+                        <div>
+                            <p class="font-bold text-white">Parking Module Access</p>
+                            <p class="text-[10px] text-slate-400">Allow device to register & view parked cars</p>
+                        </div>
+                    </div>
+                    <input type="checkbox" id="permToggleParking" class="w-5 h-5 accent-emerald-500 cursor-pointer">
+                </div>
+
+                <!-- Toggle 2: Contractor Module -->
+                <div class="bg-[#0b1329] border border-slate-800 rounded-2xl p-4 flex justify-between items-center">
+                    <div class="flex items-center space-x-3">
+                        <i class="fa-solid fa-helmet-safety text-sky-400 text-lg"></i>
+                        <div>
+                            <p class="font-bold text-white">Contractor Module Access</p>
+                            <p class="text-[10px] text-slate-400">Allow device to register & view contractors</p>
+                        </div>
+                    </div>
+                    <input type="checkbox" id="permToggleContractor" class="w-5 h-5 accent-sky-500 cursor-pointer">
+                </div>
+
+                <!-- Toggle 3: Block Switch -->
+                <div class="bg-rose-500/10 border border-rose-500/30 rounded-2xl p-4 flex justify-between items-center">
+                    <div class="flex items-center space-x-3">
+                        <i class="fa-solid fa-lock text-rose-400 text-lg"></i>
+                        <div>
+                            <p class="font-bold text-rose-300">Block Device Entirely</p>
+                            <p class="text-[10px] text-slate-400">Completely lock mobile app on this phone</p>
+                        </div>
+                    </div>
+                    <input type="checkbox" id="permToggleBlock" class="w-5 h-5 accent-rose-500 cursor-pointer">
+                </div>
+            </div>
+
+            <div class="flex gap-2 pt-2">
+                <button onclick="saveDevicePermissions()" class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold py-3 rounded-2xl text-xs shadow-lg transition-all flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-check-double"></i> SAVE PERMISSIONS
+                </button>
+                <button onclick="closePermissionsModal()" class="bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold px-5 py-3 rounded-2xl text-xs transition-all">
+                    Cancel
+                </button>
+            </div>
+        </div>
     </div>
 
     <!-- VEHICLE DETAILS OVERLAY MODAL -->
@@ -700,8 +830,10 @@
         const db = firebase.firestore();
 
         let rawVehicles = [];
+        let rawContractors = [];
         let rawDevices = [];
         let activeSelectedDocId = null;
+        let activeEditDeviceId = null;
         let isManagerBlocked = false;
         let currentUserRole = null; // 'SUPER_ADMIN' or 'MANAGER'
         let userPassConfig = { adminPass: "Iphone15pro", managerPass: "Manager123" };
@@ -742,7 +874,7 @@
             }
         }
 
-        // UNIFIED SINGLE AUTHENTICATION ENDPOINT
+        // UNIFIED SINGLE AUTHENTICATION ENDPOINT & ROLE-BASED ROUTING
         function handleUnifiedLogin(event) {
             event.preventDefault();
             const email = document.getElementById('loginEmail').value.trim().toLowerCase();
@@ -779,7 +911,7 @@
             document.getElementById('loginSection').classList.add('hidden');
             document.getElementById('dashboardSection').classList.remove('hidden');
 
-            // Apply Role-Based Permissions & Dynamic UI
+            // Apply Role-Based Routing Permissions & Dynamic UI
             applyRolePermissions(role, email);
 
             firebase.auth().signInAnonymously().then(() => {
@@ -812,6 +944,13 @@
                 renderCompletedTable();
             });
 
+            // Live Contractors Listener
+            db.collection("contractors").onSnapshot(snapshot => {
+                rawContractors = [];
+                snapshot.forEach(doc => rawContractors.push(doc.data()));
+                renderContractorsTable();
+            });
+
             // Live Devices Listener (Only for Super Admin)
             if (role === 'SUPER_ADMIN') {
                 db.collection("devices").onSnapshot(snapshot => {
@@ -827,7 +966,6 @@
             const mobNavDevices = document.getElementById('mobTabDevices');
             const devicesMetricCard = document.getElementById('devicesMetricCard');
             const adminBroadcastSection = document.getElementById('adminBroadcastSection');
-            const metricsGrid = document.getElementById('metricsGrid');
 
             const sidebarRoleTitle = document.getElementById('sidebarRoleTitle');
             const sidebarRoleSubtitle = document.getElementById('sidebarRoleSubtitle');
@@ -847,7 +985,6 @@
                 if (mobNavDevices) mobNavDevices.classList.remove('hidden');
                 if (devicesMetricCard) devicesMetricCard.classList.remove('hidden');
                 if (adminBroadcastSection) adminBroadcastSection.classList.remove('hidden');
-                if (metricsGrid) metricsGrid.className = "grid grid-cols-2 lg:grid-cols-4 gap-4";
 
                 // Admin Sidebar & Branding
                 if (sidebarRoleTitle) sidebarRoleTitle.innerText = "Super Admin";
@@ -869,7 +1006,6 @@
                 if (mobNavDevices) mobNavDevices.classList.add('hidden');
                 if (devicesMetricCard) devicesMetricCard.classList.add('hidden');
                 if (adminBroadcastSection) adminBroadcastSection.classList.add('hidden');
-                if (metricsGrid) metricsGrid.className = "grid grid-cols-1 sm:grid-cols-3 gap-4";
 
                 // Manager Sidebar & Branding
                 if (sidebarRoleTitle) sidebarRoleTitle.innerText = "Manager";
@@ -885,6 +1021,250 @@
                 if (profileEmailDisplay) { profileEmailDisplay.innerText = email; profileEmailDisplay.className = "text-xs font-mono text-emerald-400 font-semibold"; }
                 if (profileRoleText) profileRoleText.innerText = "Manager Dashboard";
             }
+        }
+
+        function switchTab(tab) {
+            const tabs = ['parked', 'contractor', 'overdue', 'completed', 'devices', 'profile'];
+            tabs.forEach(t => {
+                const section = document.getElementById(`tab${capitalize(t)}`);
+                const sideBtn = document.getElementById(`sideNav${capitalize(t)}`);
+
+                if (t === tab) {
+                    if (section) section.classList.remove('hidden');
+                    if (sideBtn) sideBtn.className = `w-full flex items-center space-x-3 px-4 py-3 rounded-2xl text-xs font-bold transition-all ${currentUserRole === 'SUPER_ADMIN' ? 'bg-blue-600' : 'bg-emerald-600'} text-white shadow-lg`;
+                } else {
+                    if (section) section.classList.add('hidden');
+                    if (sideBtn) sideBtn.className = "w-full flex items-center space-x-3 px-4 py-3 rounded-2xl text-xs font-bold transition-all text-slate-400 hover:text-white hover:bg-slate-800/50";
+                }
+            });
+        }
+
+        function capitalize(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+
+        // RENDER CONTRACTORS TABLE WITH ALL 8 FIELDS & DATE FILTER
+        function renderContractorsTable() {
+            const query = (document.getElementById("searchContractorInput")?.value || "").trim().toLowerCase();
+            const dateFilter = (document.getElementById("contractorDateFilter")?.value || "").trim();
+            const tbody = document.getElementById("contractorsTbody");
+            const mobileCardsContainer = document.getElementById("contractorCardsMobile");
+
+            const activeContractors = rawContractors.filter(c => (c.status || "ACTIVE ON SITE") === "ACTIVE ON SITE");
+            const statActive = document.getElementById("statContractorsActive");
+            if (statActive) statActive.innerText = activeContractors.length;
+
+            const filtered = rawContractors.filter(c => {
+                const firm = (c.companyName || "").toLowerCase();
+                const focal = (c.focalPerson || "").toLowerCase();
+                const loc = (c.workLocation || "").toLowerCase();
+                const desc = (c.workDescription || "").toLowerCase();
+                const dateMatch = dateFilter ? (c.entryDateStr === dateFilter) : true;
+
+                return dateMatch && (firm.includes(query) || focal.includes(query) || loc.includes(query) || desc.includes(query));
+            });
+
+            if (filtered.length === 0) {
+                if (tbody) tbody.innerHTML = `<tr><td colspan="10" class="px-4 py-6 text-center text-slate-500">No contractor records found.</td></tr>`;
+                if (mobileCardsContainer) mobileCardsContainer.innerHTML = `<p class="text-center text-slate-500 py-6 text-xs">No contractor records found.</p>`;
+                return;
+            }
+
+            if (mobileCardsContainer) {
+                mobileCardsContainer.innerHTML = filtered.map(c => {
+                    const isActive = c.status === "ACTIVE ON SITE";
+                    const timeInStr = c.timeIn ? new Date(c.timeIn).toLocaleString() : "N/A";
+                    const timeOutStr = c.timeOut ? new Date(c.timeOut).toLocaleString() : "N/A";
+                    const docId = c.firestoreId || c.companyName;
+
+                    return `
+                        <div class="bg-[#131c38] border ${isActive ? 'border-sky-500/50' : 'border-slate-800'} rounded-3xl p-4 shadow-xl space-y-3">
+                            <div class="flex justify-between items-center">
+                                <span class="font-extrabold text-white text-sm"><i class="fa-solid fa-building text-sky-400 mr-1.5"></i>${c.companyName}</span>
+                                <span class="${isActive ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30' : 'bg-slate-700 text-slate-300'} px-2.5 py-0.5 rounded-full text-[10px] font-extrabold">${c.status || 'ACTIVE'}</span>
+                            </div>
+                            <div class="bg-[#0b1329] p-3 rounded-2xl space-y-1 text-xs">
+                                <p class="text-slate-300 font-semibold"><i class="fa-solid fa-users text-sky-400 mr-1"></i>Workers: <span class="text-white font-bold">${c.noOfWorkers || 1}</span></p>
+                                <p class="text-slate-300"><i class="fa-solid fa-wrench text-amber-400 mr-1"></i>Work: ${c.workDescription || 'N/A'}</p>
+                                <p class="text-slate-300"><i class="fa-solid fa-location-dot text-emerald-400 mr-1"></i>Location: ${c.workLocation || 'N/A'}</p>
+                                <p class="text-slate-300"><i class="fa-solid fa-user text-indigo-400 mr-1"></i>Focal: ${c.focalPerson || 'N/A'} (${c.contactNumber || 'N/A'})</p>
+                                <p class="text-[10px] text-slate-400">Time In: ${timeInStr}</p>
+                                ${!isActive ? `<p class="text-[10px] text-emerald-400">Time Out: ${timeOutStr}</p>` : ''}
+                            </div>
+                            ${isActive ? `
+                                <button onclick="checkOutContractor('${docId}')" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-2 rounded-2xl text-xs transition-all shadow-md">
+                                    <i class="fa-solid fa-check mr-1"></i> CHECK OUT CONTRACTOR
+                                </button>
+                            ` : ''}
+                        </div>
+                    `;
+                }).join("");
+            }
+
+            if (tbody) {
+                tbody.innerHTML = filtered.map(c => {
+                    const isActive = c.status === "ACTIVE ON SITE";
+                    const timeInStr = c.timeIn ? new Date(c.timeIn).toLocaleString() : "N/A";
+                    const timeOutStr = c.timeOut ? new Date(c.timeOut).toLocaleString() : "N/A";
+                    const docId = c.firestoreId || c.companyName;
+
+                    return `
+                        <tr class="hover:bg-slate-800/70 border-b border-slate-800">
+                            <td class="px-4 py-3 font-bold text-white whitespace-nowrap"><i class="fa-solid fa-building text-sky-400 mr-1.5"></i>${c.companyName}</td>
+                            <td class="px-4 py-3 font-bold text-emerald-400 whitespace-nowrap">${c.noOfWorkers || 1}</td>
+                            <td class="px-4 py-3 whitespace-nowrap text-slate-300">${c.workDescription || 'N/A'}</td>
+                            <td class="px-4 py-3 whitespace-nowrap text-slate-300">${c.workLocation || 'N/A'}</td>
+                            <td class="px-4 py-3 whitespace-nowrap font-semibold text-white">${c.focalPerson || 'N/A'}</td>
+                            <td class="px-4 py-3 whitespace-nowrap font-mono text-slate-400">${c.contactNumber || 'N/A'}</td>
+                            <td class="px-4 py-3 whitespace-nowrap text-slate-400 font-mono">${timeInStr}</td>
+                            <td class="px-4 py-3 whitespace-nowrap text-slate-400 font-mono">${timeOutStr}</td>
+                            <td class="px-4 py-3 whitespace-nowrap">
+                                <span class="${isActive ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30' : 'bg-slate-800 text-slate-400'} px-2.5 py-1 rounded-full text-[10px] font-bold">
+                                    ${c.status || 'ACTIVE'}
+                                </span>
+                            </td>
+                            <td class="px-4 py-3 text-right whitespace-nowrap">
+                                <div class="flex justify-end gap-1.5">
+                                    ${isActive ? `
+                                        <button onclick="checkOutContractor('${docId}')" class="bg-emerald-600/20 hover:bg-emerald-600 text-emerald-300 hover:text-white border border-emerald-500/40 px-3 py-1 rounded-lg text-xs font-bold">CHECK OUT</button>
+                                    ` : ''}
+                                    <button onclick="deleteContractorRecord('${docId}')" class="bg-rose-500/20 hover:bg-rose-500 text-rose-300 hover:text-white border border-rose-500/40 px-2.5 py-1 rounded-lg text-xs font-bold"><i class="fa-solid fa-trash-can"></i></button>
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+                }).join("");
+            }
+        }
+
+        function checkOutContractor(firestoreId) {
+            if (!confirm("Are you sure you want to Check Out this contractor?")) return;
+            const now = Date.now();
+            db.collection("contractors").doc(firestoreId).update({
+                status: "CHECKED OUT",
+                timeOut: now,
+                lastUpdated: now
+            }).then(() => alert("Contractor checked out successfully!"));
+        }
+
+        function deleteContractorRecord(firestoreId) {
+            if (!confirm("Permanently delete this contractor record?")) return;
+            db.collection("contractors").doc(firestoreId).delete()
+                .then(() => alert("Contractor record deleted permanently!"));
+        }
+
+        // RENDER DEVICES TABLE WITH 3-DOTS PERMISSIONS ACTION MENU
+        function renderDevicesTable() {
+            if (currentUserRole !== 'SUPER_ADMIN') return;
+            const query = (document.getElementById("searchDeviceInput")?.value || "").trim().toLowerCase();
+            const tbody = document.getElementById("devicesTbody");
+            const mobileCardsContainer = document.getElementById("devicesCardsMobile");
+
+            const statDev = document.getElementById("statDevices");
+            if (statDev) statDev.innerText = rawDevices.length;
+
+            const filteredDevices = rawDevices.filter(d => {
+                const model = (d.deviceModel || "").toLowerCase();
+                const id = (d.deviceId || "").toLowerCase();
+                const ver = (d.appVersion || "").toLowerCase();
+                return model.includes(query) || id.includes(query) || ver.includes(query);
+            });
+
+            if (filteredDevices.length === 0) {
+                if (tbody) tbody.innerHTML = `<tr><td colspan="6" class="px-4 py-6 text-center text-slate-500">No mobile devices registered yet. Open mobile app to register device.</td></tr>`;
+                if (mobileCardsContainer) mobileCardsContainer.innerHTML = `<p class="text-center text-slate-500 py-6 text-xs">No mobile devices registered yet.</p>`;
+                return;
+            }
+
+            if (mobileCardsContainer) {
+                mobileCardsContainer.innerHTML = filteredDevices.map(d => {
+                    const dateStr = d.lastActive ? new Date(d.lastActive).toLocaleString() : "N/A";
+                    const isBlocked = d.isBlocked === true;
+                    const allowParking = d.allowParking !== false;
+                    const allowContractor = d.allowContractor !== false;
+
+                    return `
+                        <div class="bg-[#131c38] border border-slate-800 rounded-3xl p-4 shadow-xl space-y-2.5">
+                            <div class="flex justify-between items-center">
+                                <span class="font-bold text-white text-xs"><i class="fa-solid fa-mobile text-indigo-400 mr-1.5"></i>${d.deviceModel || 'Android Device'}</span>
+                                <button onclick="openPermissionsModal('${d.deviceId}')" class="text-slate-400 hover:text-white p-1.5 bg-[#0b1329] border border-slate-800 rounded-xl text-xs font-bold flex items-center gap-1">
+                                    <i class="fa-solid fa-ellipsis-vertical text-sm"></i>
+                                </button>
+                            </div>
+                            <p class="text-[11px] font-mono text-slate-400">ID: ${d.deviceId} • v${d.appVersion || '1.18'}</p>
+                            <div class="flex gap-1.5 pt-1 text-[10px]">
+                                <span class="${allowParking ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30' : 'bg-slate-800 text-slate-500'} px-2 py-0.5 rounded-md font-bold">🚗 Parking</span>
+                                <span class="${allowContractor ? 'bg-sky-500/20 text-sky-400 border border-sky-500/30' : 'bg-slate-800 text-slate-500'} px-2 py-0.5 rounded-md font-bold">👷 Contractor</span>
+                            </div>
+                        </div>
+                    `;
+                }).join("");
+            }
+
+            if (tbody) {
+                tbody.innerHTML = filteredDevices.map(d => {
+                    const dateStr = d.lastActive ? new Date(d.lastActive).toLocaleString() : "N/A";
+                    const isBlocked = d.isBlocked === true;
+                    const allowParking = d.allowParking !== false;
+                    const allowContractor = d.allowContractor !== false;
+
+                    return `
+                        <tr class="hover:bg-slate-800/70 border-b border-slate-800">
+                            <td class="px-4 py-3 font-bold text-white whitespace-nowrap"><i class="fa-solid fa-mobile text-indigo-400 mr-2"></i>${d.deviceModel || 'Android Device'}</td>
+                            <td class="px-4 py-3 font-mono text-xs text-slate-400 whitespace-nowrap">${d.deviceId}</td>
+                            <td class="px-4 py-3 whitespace-nowrap"><span class="bg-slate-800 text-slate-300 px-2.5 py-1 rounded-xl font-mono text-[11px]">v${d.appVersion || '1.18'}</span></td>
+                            <td class="px-4 py-3 whitespace-nowrap">
+                                <div class="flex gap-1.5 text-[10px]">
+                                    <span class="${allowParking ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30' : 'bg-slate-800 text-slate-500'} px-2 py-0.5 rounded-md font-bold">🚗 Parking</span>
+                                    <span class="${allowContractor ? 'bg-sky-500/20 text-sky-400 border border-sky-500/30' : 'bg-slate-800 text-slate-500'} px-2 py-0.5 rounded-md font-bold">👷 Contractor</span>
+                                </div>
+                            </td>
+                            <td class="px-4 py-3 whitespace-nowrap">
+                                ${isBlocked
+                                    ? `<span class="bg-rose-500/10 text-rose-400 border border-rose-500/30 px-2.5 py-1 rounded-full text-[10px] font-extrabold"><i class="fa-solid fa-lock mr-1"></i>BLOCKED</span>`
+                                    : `<span class="bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 px-2.5 py-1 rounded-full text-[10px] font-extrabold"><i class="fa-solid fa-check mr-1"></i>ACTIVE</span>`}
+                            </td>
+                            <td class="px-4 py-3 text-right whitespace-nowrap">
+                                <button onclick="openPermissionsModal('${d.deviceId}')" title="Edit Permissions" class="bg-indigo-600/20 hover:bg-indigo-600 text-indigo-300 hover:text-white border border-indigo-500/40 px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 ml-auto">
+                                    <i class="fa-solid fa-ellipsis-vertical"></i> Permissions
+                                </button>
+                            </td>
+                        </tr>
+                    `;
+                }).join("");
+            }
+        }
+
+        function openPermissionsModal(deviceId) {
+            activeEditDeviceId = deviceId;
+            const device = rawDevices.find(d => d.deviceId === deviceId);
+            if (!device) return;
+
+            document.getElementById("permModalDeviceId").innerText = `ID: ${deviceId} (${device.deviceModel || 'Device'})`;
+            document.getElementById("permToggleParking").checked = device.allowParking !== false;
+            document.getElementById("permToggleContractor").checked = device.allowContractor !== false;
+            document.getElementById("permToggleBlock").checked = device.isBlocked === true;
+
+            document.getElementById("devicePermissionsModal").style.display = "flex";
+        }
+
+        function closePermissionsModal() {
+            document.getElementById("devicePermissionsModal").style.display = "none";
+        }
+
+        function saveDevicePermissions() {
+            if (!activeEditDeviceId) return;
+            const allowParking = document.getElementById("permToggleParking").checked;
+            const allowContractor = document.getElementById("permToggleContractor").checked;
+            const isBlocked = document.getElementById("permToggleBlock").checked;
+
+            db.collection("devices").doc(activeEditDeviceId).update({
+                allowParking: allowParking,
+                allowContractor: allowContractor,
+                isBlocked: isBlocked,
+                lastUpdated: Date.now()
+            }).then(() => {
+                alert("🎉 SUCCESS: Device permissions updated in Realtime!");
+                closePermissionsModal();
+            }).catch(err => alert("Error updating device permissions: " + err.message));
         }
 
         function handlePasswordChange(e) {
@@ -947,578 +1327,16 @@
             }).then(() => alert(`Manager Web Access successfully ${newBlockedState ? "BLOCKED" : "ALLOWED"}!`));
         }
 
-        function switchTab(tab) {
-            const tabs = ['parked', 'overdue', 'completed', 'devices', 'profile'];
-            tabs.forEach(t => {
-                const section = document.getElementById(`tab${capitalize(t)}`);
-                const sideBtn = document.getElementById(`sideNav${capitalize(t)}`);
-                const mobBtn = document.getElementById(`mobNav${capitalize(t)}`);
-
-                if (t === tab) {
-                    if (section) section.classList.remove('hidden');
-                    if (sideBtn) sideBtn.className = `w-full flex items-center space-x-3 px-4 py-3 rounded-2xl text-xs font-bold transition-all ${currentUserRole === 'SUPER_ADMIN' ? 'bg-blue-600' : 'bg-emerald-600'} text-white shadow-lg`;
-                } else {
-                    if (section) section.classList.add('hidden');
-                    if (sideBtn) sideBtn.className = "w-full flex items-center space-x-3 px-4 py-3 rounded-2xl text-xs font-bold transition-all text-slate-400 hover:text-white hover:bg-slate-800/50";
-                }
-            });
-        }
-
-        function capitalize(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
-
-        function sendBroadcast() {
-            if (currentUserRole !== 'SUPER_ADMIN') return;
-            const text = (document.getElementById("broadcastInput").value || "").trim();
-            if (!text) return alert("Please enter a message to broadcast.");
-            db.collection("broadcast_alerts").doc("current").set({ message: text, active: true, timestamp: Date.now() })
-                .then(() => alert("Broadcast Announcement sent live!"));
-        }
-
-        function setBroadcastTemplate(txt) {
-            document.getElementById("broadcastInput").value = txt;
-        }
-
-        function clearBroadcast() {
-            if (currentUserRole !== 'SUPER_ADMIN') return;
-            db.collection("broadcast_alerts").doc("current").set({ message: "", active: false, timestamp: Date.now() })
-                .then(() => { document.getElementById("broadcastInput").value = ""; alert("Broadcast banner cleared!"); });
-        }
-
-        function openPhotoModal(imgSrc, event) {
-            if (event) event.stopPropagation();
-            const modal = document.getElementById("photoModal");
-            document.getElementById("modalImage").src = imgSrc;
-            modal.style.display = "flex";
-        }
-
-        function closePhotoModal() { document.getElementById("photoModal").style.display = "none"; }
-
-        function getUniquePendingVehicles(vehicles) {
-            const map = new Map();
-            vehicles.forEach(v => {
-                if ((v.status || "PENDING") === "PENDING") {
-                    const key = v.normalizedNumber || v.vehicleNumber;
-                    const existing = map.get(key);
-                    if (!existing || (v.entryDateTime || 0) > (existing.entryDateTime || 0)) {
-                        map.set(key, v);
-                    }
-                }
-            });
-            return Array.from(map.values());
-        }
-
-        function viewVehicleDetailsByIndex(idx) {
-            const pendingVehicles = getUniquePendingVehicles(rawVehicles);
-            const v = pendingVehicles[idx];
-            if (!v) return;
-
-            activeSelectedDocId = v.firestoreId || v.normalizedNumber;
-            document.getElementById("detailPlate").innerText = v.vehicleNumber || v.normalizedNumber;
-            document.getElementById("detailLocation").innerText = `${v.location || 'General'} • Slot: ${v.slotNumber || 'N/A'}`;
-            document.getElementById("detailTime").innerText = v.entryDateTime ? new Date(v.entryDateTime).toLocaleString() : "N/A";
-            document.getElementById("detailNotesInput").value = v.notes || "";
-            document.getElementById("detailOwnerInfoInput").value = v.ownerInfo || "";
-
-            let imgSrc = getVehiclePhotoSrc(v);
-            const container = document.getElementById("detailsPhotoContainer");
-            if (imgSrc) {
-                container.innerHTML = `<img src="${imgSrc}" onclick="openPhotoModal('${imgSrc}', event)" class="w-full h-full object-cover cursor-pointer">`;
-            } else {
-                container.innerHTML = `<div class="text-center text-slate-400 py-6"><i class="fa-solid fa-car text-4xl mb-1 text-slate-300"></i><p class="text-xs font-semibold">No Photo Available</p></div>`;
-            }
-
-            const statusBadge = document.getElementById("detailStatusBadge");
-            if (statusBadge) { statusBadge.innerText = "PARKED"; statusBadge.className = "bg-emerald-500 text-white font-extrabold px-2.5 py-0.5 rounded-full text-[10px] tracking-wider"; }
-
-            const removeBtn = document.getElementById("detailRemoveBtn");
-            if (removeBtn) {
-                removeBtn.style.display = "flex";
-                removeBtn.onclick = () => {
-                    closeDetailsModal();
-                    removeVehicle(activeSelectedDocId);
-                };
-            }
-
-            document.getElementById("detailsModal").style.display = "flex";
-        }
-
-        function viewOverdueVehicleDetailsByIndex(idx) {
-            const tenDaysMs = 10 * 24 * 60 * 60 * 1000;
-            const now = Date.now();
-            const uniquePending = getUniquePendingVehicles(rawVehicles);
-            const overdueVehicles = uniquePending.filter(v => (now - (v.entryDateTime || now)) >= tenDaysMs);
-            const v = overdueVehicles[idx];
-            if (!v) return;
-
-            activeSelectedDocId = v.firestoreId || v.normalizedNumber;
-            document.getElementById("detailPlate").innerText = v.vehicleNumber || v.normalizedNumber;
-            document.getElementById("detailLocation").innerText = `${v.location || 'General'} • Slot: ${v.slotNumber || 'N/A'}`;
-            document.getElementById("detailTime").innerText = v.entryDateTime ? new Date(v.entryDateTime).toLocaleString() : "N/A";
-            document.getElementById("detailNotesInput").value = v.notes || "";
-            document.getElementById("detailOwnerInfoInput").value = v.ownerInfo || "";
-
-            let imgSrc = getVehiclePhotoSrc(v);
-            const container = document.getElementById("detailsPhotoContainer");
-            if (imgSrc) {
-                container.innerHTML = `<img src="${imgSrc}" onclick="openPhotoModal('${imgSrc}', event)" class="w-full h-full object-cover cursor-pointer">`;
-            } else {
-                container.innerHTML = `<div class="text-center text-slate-400 py-6"><i class="fa-solid fa-car text-4xl mb-1 text-slate-300"></i><p class="text-xs font-semibold">No Photo Available</p></div>`;
-            }
-
-            const statusBadge = document.getElementById("detailStatusBadge");
-            if (statusBadge) { statusBadge.innerText = "OVERDUE"; statusBadge.className = "bg-orange-500 text-white font-extrabold px-2.5 py-0.5 rounded-full text-[10px] tracking-wider"; }
-
-            const removeBtn = document.getElementById("detailRemoveBtn");
-            if (removeBtn) {
-                removeBtn.style.display = "flex";
-                removeBtn.onclick = () => {
-                    closeDetailsModal();
-                    removeVehicle(activeSelectedDocId);
-                };
-            }
-
-            document.getElementById("detailsModal").style.display = "flex";
-        }
-
-        function viewCompletedVehicleDetailsByIndex(idx) {
-            const completedList = rawVehicles.filter(v => v.status === "COMPLETED");
-            const v = completedList[idx];
-            if (!v) return;
-
-            activeSelectedDocId = v.firestoreId || v.normalizedNumber;
-            document.getElementById("detailPlate").innerText = v.vehicleNumber || v.normalizedNumber;
-            document.getElementById("detailLocation").innerText = `${v.location || 'General'} • Slot: ${v.slotNumber || 'N/A'}`;
-            document.getElementById("detailTime").innerText = v.entryDateTime ? new Date(v.entryDateTime).toLocaleString() : "N/A";
-            document.getElementById("detailNotesInput").value = v.notes || "";
-            document.getElementById("detailOwnerInfoInput").value = v.ownerInfo || "";
-
-            let imgSrc = getVehiclePhotoSrc(v);
-            const container = document.getElementById("detailsPhotoContainer");
-            if (imgSrc) {
-                container.innerHTML = `<img src="${imgSrc}" onclick="openPhotoModal('${imgSrc}', event)" class="w-full h-full object-cover cursor-pointer">`;
-            } else {
-                container.innerHTML = `<div class="text-center text-slate-400 py-6"><i class="fa-solid fa-car text-4xl mb-1 text-slate-300"></i><p class="text-xs font-semibold">No Photo Available</p></div>`;
-            }
-
-            const statusBadge = document.getElementById("detailStatusBadge");
-            if (statusBadge) { statusBadge.innerText = "REMOVED"; statusBadge.className = "bg-slate-600 text-white font-extrabold px-2.5 py-0.5 rounded-full text-[10px] tracking-wider"; }
-
-            const removeBtn = document.getElementById("detailRemoveBtn");
-            if (removeBtn) removeBtn.style.display = "none";
-
-            document.getElementById("detailsModal").style.display = "flex";
-        }
-
-        function deleteCompletedVehicle(firestoreId, event) {
-            if (event) event.stopPropagation();
-            if (!confirm("Are you sure you want to PERMANENTLY DELETE this completed vehicle record?")) return;
-            db.collection("parking_sessions").doc(firestoreId).delete()
-                .then(() => alert("Vehicle record deleted permanently!"))
-                .catch(err => alert("Error deleting record: " + err.message));
-        }
-
-        function closeDetailsModal() { document.getElementById("detailsModal").style.display = "none"; }
-
-        function saveNotes() {
-            if (!activeSelectedDocId) return;
-            const txt = (document.getElementById("detailNotesInput").value || "").trim();
-            db.collection("parking_sessions").doc(activeSelectedDocId).update({ notes: txt })
-                .then(() => alert("Current Notes saved successfully!"));
-        }
-
-        function saveOwnerInfo() {
-            if (!activeSelectedDocId) return;
-            const txt = (document.getElementById("detailOwnerInfoInput").value || "").trim();
-            db.collection("parking_sessions").doc(activeSelectedDocId).update({ ownerInfo: txt })
-                .then(() => alert("Owner Info saved successfully!"));
-        }
-
-        function getVehiclePhotoSrc(v) {
-            if (v.photoUrls && v.photoUrls.length > 0) {
-                for (let url of v.photoUrls) {
-                    if (url && (url.startsWith("http://") || url.startsWith("https://"))) return url;
-                    if (url && url.startsWith("data:image")) return url;
-                    if (url && url.length > 100 && !url.startsWith("/")) return `data:image/jpeg;base64,${url}`;
-                }
-            }
-            if (v.base64Photos && v.base64Photos.length > 0) {
-                const firstB64 = v.base64Photos[0];
-                if (firstB64) return firstB64.startsWith("data:") ? firstB64 : `data:image/jpeg;base64,${firstB64}`;
-            }
-            return null;
-        }
-
-        function calculateDays(entryTime) {
-            if (!entryTime) return 0;
-            const entryDate = new Date(entryTime);
-            const nowDate = new Date();
-            const startOfEntry = new Date(entryDate.getFullYear(), entryDate.getMonth(), entryDate.getDate());
-            const startOfNow = new Date(nowDate.getFullYear(), nowDate.getMonth(), nowDate.getDate());
-            return Math.round((startOfNow - startOfEntry) / (1000 * 60 * 60 * 24));
-        }
-
-        function renderVehiclesTable() {
-            const query = (document.getElementById("searchVehicleInput").value || "").trim().toLowerCase();
-            const tbody = document.getElementById("vehiclesTbody");
-            const mobileCardsContainer = document.getElementById("vehiclesCardsMobile");
-
-            const pendingVehicles = getUniquePendingVehicles(rawVehicles);
-            document.getElementById("statParked").innerText = pendingVehicles.length;
-
-            const filtered = pendingVehicles.filter(v => {
-                const num = (v.vehicleNumber || "").toLowerCase();
-                const loc = (v.location || "").toLowerCase();
-                const slot = (v.slotNumber || "").toLowerCase();
-                return num.includes(query) || loc.includes(query) || slot.includes(query);
-            });
-
-            if (filtered.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="6" class="px-4 py-6 text-center text-slate-500">No active vehicles found.</td></tr>`;
-                mobileCardsContainer.innerHTML = `<p class="text-center text-slate-500 py-6 text-xs">No active vehicles found.</p>`;
-                return;
-            }
-
-            mobileCardsContainer.innerHTML = filtered.map((v, idx) => {
-                const dateStr = v.entryDateTime ? new Date(v.entryDateTime).toLocaleString() : "N/A";
-                const days = calculateDays(v.entryDateTime);
-                const isOverdue = days >= 10;
-                const docId = v.firestoreId || v.normalizedNumber;
-                let imgSrc = getVehiclePhotoSrc(v);
-
-                const photoImg = imgSrc
-                    ? `<img src="${imgSrc}" onclick="openPhotoModal('${imgSrc}', event)" class="w-20 h-20 object-cover rounded-2xl border border-slate-800">`
-                    : `<div class="w-20 h-20 bg-[#0b1329] text-slate-500 rounded-2xl flex items-center justify-center text-2xl"><i class="fa-solid fa-car"></i></div>`;
-
-                return `
-                    <div onclick="viewVehicleDetailsByIndex(${idx})" class="bg-[#131c38] border ${isOverdue ? 'border-orange-500/60' : 'border-slate-800'} rounded-3xl p-4 shadow-xl space-y-3 cursor-pointer">
-                        ${isOverdue ? `<div class="bg-orange-500/20 border border-orange-500/40 text-orange-400 text-[10px] font-bold px-2.5 py-1 rounded-xl flex items-center gap-1.5"><i class="fa-solid fa-triangle-exclamation"></i> OVERDUE VEHICLE • Parked for ${days} Days</div>` : ''}
-                        <div class="flex items-center gap-3">
-                            ${photoImg}
-                            <div class="flex-1 space-y-1">
-                                <div class="inline-block bg-[#FFFFFAEC] border border-slate-900 rounded-xl px-3 py-0.5">
-                                    <span class="text-slate-900 font-extrabold text-sm tracking-wider font-mono">${v.vehicleNumber || v.normalizedNumber}</span>
-                                </div>
-                                <p class="text-xs text-slate-300"><i class="fa-solid fa-location-dot text-emerald-400 mr-1"></i>${v.location || 'General'} • Slot: <span class="text-emerald-400 font-bold">${v.slotNumber || 'N/A'}</span></p>
-                                <p class="text-[11px] text-slate-400"><i class="fa-solid fa-clock text-slate-500 mr-1"></i>${dateStr}</p>
-                            </div>
-                        </div>
-                        <div class="flex gap-2 pt-1" onclick="event.stopPropagation()">
-                            <button onclick="removeVehicle('${docId}')" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-2.5 rounded-2xl text-xs flex items-center justify-center gap-1 shadow-md">
-                                <i class="fa-solid fa-check"></i> REMOVE
-                            </button>
-                        </div>
-                    </div>
-                `;
-            }).join("");
-
-            tbody.innerHTML = filtered.map((v, idx) => {
-                const dateStr = v.entryDateTime ? new Date(v.entryDateTime).toLocaleString() : "N/A";
-                const docId = v.firestoreId || v.normalizedNumber;
-                let imgSrc = getVehiclePhotoSrc(v);
-
-                const photoHtml = imgSrc
-                    ? `<img src="${imgSrc}" onclick="openPhotoModal('${imgSrc}', event)" class="w-10 h-10 object-cover rounded-xl border border-slate-700 cursor-pointer">`
-                    : `<div class="w-10 h-10 bg-slate-800 text-slate-500 rounded-xl flex items-center justify-center text-sm"><i class="fa-solid fa-car"></i></div>`;
-
-                return `
-                    <tr onclick="viewVehicleDetailsByIndex(${idx})" class="hover:bg-slate-800/70 cursor-pointer transition-colors border-b border-slate-800">
-                        <td class="px-4 py-3 shrink-0">${photoHtml}</td>
-                        <td class="px-4 py-3 font-bold text-white whitespace-nowrap"><i class="fa-solid fa-car text-emerald-400 mr-1.5"></i>${v.vehicleNumber || v.normalizedNumber}</td>
-                        <td class="px-4 py-3 whitespace-nowrap">${v.location || 'N/A'} • Slot: <span class="font-bold text-emerald-400">${v.slotNumber || 'N/A'}</span></td>
-                        <td class="px-4 py-3 text-slate-400 font-mono whitespace-nowrap">${dateStr}</td>
-                        <td class="px-4 py-3 whitespace-nowrap"><span class="bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 px-2.5 py-0.5 rounded-full text-[10px] font-bold">PARKED</span></td>
-                        <td class="px-4 py-3 text-right whitespace-nowrap" onclick="event.stopPropagation()">
-                            <div class="flex justify-end gap-1.5">
-                                <button onclick="viewVehicleDetailsByIndex(${idx})" class="bg-blue-600/20 hover:bg-blue-600 text-blue-300 hover:text-white border border-blue-500/40 px-3 py-1 rounded-lg text-xs font-bold">DETAILS</button>
-                                <button onclick="removeVehicle('${docId}')" class="bg-rose-500/20 hover:bg-rose-500 text-rose-300 hover:text-white border border-rose-500/40 px-3 py-1 rounded-lg text-xs font-bold">REMOVE</button>
-                            </div>
-                        </td>
-                    </tr>
-                `;
-            }).join("");
-        }
-
-        function renderOverdueTable() {
-            const tbody = document.getElementById("overdueTbody");
-            const mobileCardsContainer = document.getElementById("overdueCardsMobile");
-
-            const tenDaysMs = 10 * 24 * 60 * 60 * 1000;
-            const now = Date.now();
-            const uniquePending = getUniquePendingVehicles(rawVehicles);
-            const overdueList = uniquePending.filter(v => {
-                const isTenDaysOld = (now - (v.entryDateTime || now)) >= tenDaysMs;
-                return isTenDaysOld;
-            });
-
-            document.getElementById("statOverdue").innerText = overdueList.length;
-            const mobBadge = document.getElementById("mobOverdueCount");
-            if (mobBadge) mobBadge.innerText = overdueList.length;
-            const sideBadge = document.getElementById("sideNavOverdueBadge");
-            if (sideBadge) sideBadge.innerText = overdueList.length;
-
-            if (overdueList.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="6" class="px-4 py-6 text-center text-slate-500">No overdue vehicles found. All parked vehicles are within 10 days.</td></tr>`;
-                mobileCardsContainer.innerHTML = `<p class="text-center text-slate-500 py-6 text-xs">No overdue vehicles found.</p>`;
-                return;
-            }
-
-            mobileCardsContainer.innerHTML = overdueList.map((v, idx) => {
-                const dateStr = v.entryDateTime ? new Date(v.entryDateTime).toLocaleString() : "N/A";
-                const days = calculateDays(v.entryDateTime);
-                const docId = v.firestoreId || v.normalizedNumber;
-                let imgSrc = getVehiclePhotoSrc(v);
-
-                const photoImg = imgSrc
-                    ? `<img src="${imgSrc}" onclick="openPhotoModal('${imgSrc}', event)" class="w-20 h-20 object-cover rounded-2xl border border-orange-500/40">`
-                    : `<div class="w-20 h-20 bg-slate-800 text-orange-400 rounded-2xl flex items-center justify-center text-2xl"><i class="fa-solid fa-car"></i></div>`;
-
-                return `
-                    <div onclick="viewOverdueVehicleDetailsByIndex(${idx})" class="bg-[#131c38] border border-orange-500/60 rounded-3xl p-4 shadow-xl space-y-3 cursor-pointer">
-                        <div class="bg-orange-500/20 border border-orange-500/40 text-orange-400 text-[10px] font-bold px-2.5 py-1 rounded-xl flex items-center gap-1.5"><i class="fa-solid fa-triangle-exclamation"></i> OVERDUE VEHICLE • Parked for ${days} Days</div>
-                        <div class="flex items-center gap-3">
-                            ${photoImg}
-                            <div class="flex-1 space-y-1">
-                                <span class="text-white font-extrabold text-sm font-mono">${v.vehicleNumber || v.normalizedNumber}</span>
-                                <p class="text-xs text-slate-300">${v.location || 'N/A'} • Slot: ${v.slotNumber || 'N/A'}</p>
-                                <p class="text-[10px] text-slate-400">${dateStr}</p>
-                            </div>
-                        </div>
-                        <div class="flex gap-2 pt-1" onclick="event.stopPropagation()">
-                            <button onclick="viewOverdueVehicleDetailsByIndex(${idx})" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-2xl text-xs">DETAILS</button>
-                            <button onclick="removeVehicle('${docId}')" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-2 rounded-2xl text-xs flex items-center justify-center gap-1 shadow-md">
-                                <i class="fa-solid fa-check"></i> REMOVE
-                            </button>
-                        </div>
-                    </div>
-                `;
-            }).join("");
-
-            tbody.innerHTML = overdueList.map((v, idx) => {
-                const entryStr = v.entryDateTime ? new Date(v.entryDateTime).toLocaleString() : "N/A";
-                const days = calculateDays(v.entryDateTime);
-                const docId = v.firestoreId || v.normalizedNumber;
-                let imgSrc = getVehiclePhotoSrc(v);
-
-                const photoHtml = imgSrc
-                    ? `<img src="${imgSrc}" onclick="openPhotoModal('${imgSrc}', event)" class="w-10 h-10 object-cover rounded-xl border border-orange-500/40 cursor-pointer">`
-                    : `<div class="w-10 h-10 bg-slate-800 text-orange-400 rounded-xl flex items-center justify-center text-sm"><i class="fa-solid fa-car"></i></div>`;
-
-                return `
-                    <tr onclick="viewOverdueVehicleDetailsByIndex(${idx})" class="hover:bg-slate-800/70 cursor-pointer transition-colors border-b border-slate-800">
-                        <td class="px-4 py-3 shrink-0">${photoHtml}</td>
-                        <td class="px-4 py-3 font-bold text-white whitespace-nowrap">${v.vehicleNumber || v.normalizedNumber}</td>
-                        <td class="px-4 py-3 whitespace-nowrap">${v.location || 'N/A'} • Slot: <span class="font-bold text-emerald-400">${v.slotNumber || 'N/A'}</span></td>
-                        <td class="px-4 py-3 text-slate-400 font-mono whitespace-nowrap">${entryStr}</td>
-                        <td class="px-4 py-3 whitespace-nowrap">
-                            <span class="bg-orange-500/20 text-orange-400 border border-orange-500/40 px-3 py-1 rounded-full text-xs font-bold whitespace-nowrap inline-flex items-center gap-1">
-                                <i class="fa-solid fa-triangle-exclamation"></i> ${days} Days
-                            </span>
-                        </td>
-                        <td class="px-4 py-3 text-right whitespace-nowrap" onclick="event.stopPropagation()">
-                            <div class="flex justify-end gap-1.5">
-                                <button onclick="viewOverdueVehicleDetailsByIndex(${idx})" class="bg-blue-600/20 hover:bg-blue-600 text-blue-300 hover:text-white border border-blue-500/40 px-3 py-1 rounded-lg text-xs font-bold">DETAILS</button>
-                                <button onclick="removeVehicle('${docId}')" class="bg-rose-500/20 hover:bg-rose-500 text-rose-300 hover:text-white border border-rose-500/40 px-3 py-1 rounded-lg text-xs font-bold">REMOVE</button>
-                            </div>
-                        </td>
-                    </tr>
-                `;
-            }).join("");
-        }
-
-        function renderCompletedTable() {
-            const tbody = document.getElementById("completedTbody");
-            const mobileCardsContainer = document.getElementById("completedCardsMobile");
-            const completedList = rawVehicles.filter(v => v.status === "COMPLETED");
-            document.getElementById("statCompleted").innerText = completedList.length;
-
-            if (completedList.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="6" class="px-4 py-6 text-center text-slate-500">No completed history found.</td></tr>`;
-                mobileCardsContainer.innerHTML = `<p class="text-center text-slate-500 py-6 text-xs">No completed history found.</p>`;
-                return;
-            }
-
-            mobileCardsContainer.innerHTML = completedList.map((v, idx) => {
-                const entryStr = v.entryDateTime ? new Date(v.entryDateTime).toLocaleString() : "N/A";
-                const removalStr = v.removalDateTime ? new Date(v.removalDateTime).toLocaleString() : "N/A";
-                const docId = v.firestoreId || v.normalizedNumber;
-                let imgSrc = getVehiclePhotoSrc(v);
-
-                const photoImg = imgSrc
-                    ? `<img src="${imgSrc}" onclick="openPhotoModal('${imgSrc}', event)" class="w-20 h-20 object-cover rounded-2xl border border-slate-700 cursor-pointer shadow-sm">`
-                    : `<div class="w-20 h-20 bg-slate-800 text-slate-500 rounded-2xl flex items-center justify-center text-2xl border border-slate-700"><i class="fa-solid fa-car"></i></div>`;
-
-                return `
-                    <div onclick="viewCompletedVehicleDetailsByIndex(${idx})" class="bg-[#131c38] border border-slate-800 rounded-3xl p-4 shadow-xl space-y-3 cursor-pointer hover:border-slate-700">
-                        <div class="flex items-center gap-3">
-                            ${photoImg}
-                            <div class="flex-1 space-y-1">
-                                <span class="text-white font-extrabold text-sm font-mono">${v.vehicleNumber || v.normalizedNumber}</span>
-                                <p class="text-xs text-slate-300">${v.location || 'N/A'} • Slot: ${v.slotNumber || 'N/A'}</p>
-                                <p class="text-[10px] text-slate-400">Entry: ${entryStr}</p>
-                                <p class="text-[10px] text-emerald-400">Removed: ${removalStr}</p>
-                            </div>
-                        </div>
-                        <div class="flex gap-2 pt-1" onclick="event.stopPropagation()">
-                            <button onclick="viewCompletedVehicleDetailsByIndex(${idx})" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 rounded-2xl text-xs">DETAILS</button>
-                            <button onclick="deleteCompletedVehicle('${docId}', event)" class="bg-rose-600 hover:bg-rose-700 text-white font-bold py-2 px-4 rounded-2xl text-xs flex items-center gap-1">
-                                <i class="fa-solid fa-trash-can"></i> DELETE
-                            </button>
-                        </div>
-                    </div>
-                `;
-            }).join("");
-
-            tbody.innerHTML = completedList.map((v, idx) => {
-                const entryStr = v.entryDateTime ? new Date(v.entryDateTime).toLocaleString() : "N/A";
-                const removalStr = v.removalDateTime ? new Date(v.removalDateTime).toLocaleString() : "N/A";
-                const docId = v.firestoreId || v.normalizedNumber;
-                let imgSrc = getVehiclePhotoSrc(v);
-
-                const photoHtml = imgSrc
-                    ? `<img src="${imgSrc}" onclick="openPhotoModal('${imgSrc}', event)" class="w-12 h-12 object-cover rounded-xl border border-slate-700 cursor-pointer shadow-sm">`
-                    : `<div class="w-12 h-12 bg-slate-800 text-slate-500 rounded-xl flex items-center justify-center text-sm border border-slate-700"><i class="fa-solid fa-car"></i></div>`;
-
-                return `
-                    <tr onclick="viewCompletedVehicleDetailsByIndex(${idx})" class="hover:bg-slate-800/70 cursor-pointer transition-colors border-b border-slate-800">
-                        <td class="px-4 py-3 shrink-0">${photoHtml}</td>
-                        <td class="px-4 py-3 font-bold text-white whitespace-nowrap"><i class="fa-solid fa-car text-emerald-400 mr-1.5"></i>${v.vehicleNumber || v.normalizedNumber}</td>
-                        <td class="px-4 py-3 whitespace-nowrap">${v.location || 'N/A'} • Slot: <span class="font-bold text-emerald-400">${v.slotNumber || 'N/A'}</span></td>
-                        <td class="px-4 py-3 text-slate-400 font-mono whitespace-nowrap">${entryStr}</td>
-                        <td class="px-4 py-3 text-slate-400 font-mono whitespace-nowrap">${removalStr}</td>
-                        <td class="px-4 py-3 text-right whitespace-nowrap" onclick="event.stopPropagation()">
-                            <div class="flex justify-end gap-1.5">
-                                <button onclick="viewCompletedVehicleDetailsByIndex(${idx})" class="bg-blue-600/20 hover:bg-blue-600 text-blue-300 hover:text-white border border-blue-500/40 px-3 py-1 rounded-lg text-xs font-bold">DETAILS</button>
-                                <button onclick="deleteCompletedVehicle('${docId}', event)" class="bg-rose-500/20 hover:bg-rose-500 text-rose-300 hover:text-white border border-rose-500/40 px-3 py-1 rounded-lg text-xs font-bold"><i class="fa-solid fa-trash-can mr-1"></i>DELETE</button>
-                            </div>
-                        </td>
-                    </tr>
-                `;
-            }).join("");
-        }
-
-        function renderDevicesTable() {
-            if (currentUserRole !== 'SUPER_ADMIN') return;
-            const query = (document.getElementById("searchDeviceInput")?.value || "").trim().toLowerCase();
-            const tbody = document.getElementById("devicesTbody");
-            const mobileCardsContainer = document.getElementById("devicesCardsMobile");
-
-            const statDev = document.getElementById("statDevices");
-            if (statDev) statDev.innerText = rawDevices.length;
-
-            const filteredDevices = rawDevices.filter(d => {
-                const model = (d.deviceModel || "").toLowerCase();
-                const id = (d.deviceId || "").toLowerCase();
-                const ver = (d.appVersion || "").toLowerCase();
-                return model.includes(query) || id.includes(query) || ver.includes(query);
-            });
-
-            if (filteredDevices.length === 0) {
-                if (tbody) tbody.innerHTML = `<tr><td colspan="6" class="px-4 py-6 text-center text-slate-500">No mobile devices registered yet. Open mobile app to register device.</td></tr>`;
-                if (mobileCardsContainer) mobileCardsContainer.innerHTML = `<p class="text-center text-slate-500 py-6 text-xs">No mobile devices registered yet.</p>`;
-                return;
-            }
-
-            if (mobileCardsContainer) {
-                mobileCardsContainer.innerHTML = filteredDevices.map(d => {
-                    const dateStr = d.lastActive ? new Date(d.lastActive).toLocaleString() : "N/A";
-                    const isBlocked = d.isBlocked === true;
-                    return `
-                        <div class="bg-[#131c38] border border-slate-800 rounded-3xl p-4 shadow-xl space-y-2.5">
-                            <div class="flex justify-between items-center">
-                                <span class="font-bold text-white text-xs"><i class="fa-solid fa-mobile text-indigo-400 mr-1.5"></i>${d.deviceModel || 'Android Device'}</span>
-                                ${isBlocked
-                                    ? `<span class="bg-rose-500/10 text-rose-400 border border-rose-500/30 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold">BLOCKED</span>`
-                                    : `<span class="bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold">ACTIVE</span>`}
-                            </div>
-                            <p class="text-[11px] font-mono text-slate-400">ID: ${d.deviceId} • v${d.appVersion || '1.18'}</p>
-                            <p class="text-[10px] text-slate-400">Last Active: ${dateStr}</p>
-                            <button onclick="toggleDeviceBlock('${d.deviceId}', ${!isBlocked})" class="w-full ${isBlocked ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-rose-600 hover:bg-rose-700'} text-white py-2 rounded-2xl text-xs font-bold transition-all shadow-md">
-                                ${isBlocked ? 'ALLOW ACCESS' : 'BLOCK ACCESS'}
-                            </button>
-                        </div>
-                    `;
-                }).join("");
-            }
-
-            if (tbody) {
-                tbody.innerHTML = filteredDevices.map(d => {
-                    const dateStr = d.lastActive ? new Date(d.lastActive).toLocaleString() : "N/A";
-                    const isBlocked = d.isBlocked === true;
-                    return `
-                        <tr class="hover:bg-slate-800/70 border-b border-slate-800">
-                            <td class="px-4 py-3 font-bold text-white whitespace-nowrap"><i class="fa-solid fa-mobile text-indigo-400 mr-2"></i>${d.deviceModel || 'Android Device'}</td>
-                            <td class="px-4 py-3 font-mono text-xs text-slate-400 whitespace-nowrap">${d.deviceId}</td>
-                            <td class="px-4 py-3 whitespace-nowrap"><span class="bg-slate-800 text-slate-300 px-2.5 py-1 rounded-xl font-mono text-[11px]">v${d.appVersion || '1.18'}</span></td>
-                            <td class="px-4 py-3 text-slate-400 font-mono whitespace-nowrap">${dateStr}</td>
-                            <td class="px-4 py-3 whitespace-nowrap">
-                                ${isBlocked
-                                    ? `<span class="bg-rose-500/10 text-rose-400 border border-rose-500/30 px-2.5 py-1 rounded-full text-[10px] font-extrabold"><i class="fa-solid fa-lock mr-1"></i>BLOCKED</span>`
-                                    : `<span class="bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 px-2.5 py-1 rounded-full text-[10px] font-extrabold"><i class="fa-solid fa-check mr-1"></i>ACTIVE</span>`}
-                            </td>
-                            <td class="px-4 py-3 text-right whitespace-nowrap">
-                                <button onclick="toggleDeviceBlock('${d.deviceId}', ${!isBlocked})" class="${isBlocked ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-rose-600 hover:bg-rose-700'} text-white px-4 py-1.5 rounded-xl text-xs font-bold transition-all shadow-md">
-                                    ${isBlocked ? 'ALLOW ACCESS' : 'BLOCK ACCESS'}
-                                </button>
-                            </td>
-                        </tr>
-                    `;
-                }).join("");
-            }
-        }
-
-        function removeVehicle(firestoreId) {
-            if (!confirm("Are you sure you want to remove this vehicle?")) return;
-            db.collection("parking_sessions").doc(firestoreId).update({
-                status: "COMPLETED",
-                removalDateTime: Date.now(),
-                notes: `Removed from Web Console (${currentUserRole})`
-            }).then(() => alert("Vehicle removed successfully!"));
-        }
-
-        function deleteAllVehicles() {
-            const pendingList = getUniquePendingVehicles(rawVehicles);
-            if (pendingList.length === 0) return alert("No active parked vehicles to delete.");
-            if (!confirm(`⚠️ DANGER: CLEAR ALL ${pendingList.length} active parked vehicles?`)) return;
-
-            const batch = db.batch();
-            pendingList.forEach(v => {
-                const docRef = db.collection("parking_sessions").doc(v.firestoreId || v.normalizedNumber);
-                batch.delete(docRef);
-            });
-            batch.commit().then(() => alert(`SUCCESS: All ${pendingList.length} active parked vehicles cleared!`));
-        }
-
-        function deleteAllCompletedHistory() {
-            const completedList = rawVehicles.filter(v => v.status === "COMPLETED");
-            if (completedList.length === 0) return alert("No completed history to delete.");
-            if (!confirm(`⚠️ DANGER: PERMANENTLY DELETE ALL ${completedList.length} history records?`)) return;
-
-            const batch = db.batch();
-            completedList.forEach(v => {
-                const docRef = db.collection("parking_sessions").doc(v.firestoreId || v.normalizedNumber);
-                batch.delete(docRef);
-            });
-            batch.commit().then(() => alert(`SUCCESS: All ${completedList.length} history records deleted!`));
-        }
-
-        function toggleDeviceBlock(deviceId, shouldBlock) {
-            if (currentUserRole !== 'SUPER_ADMIN') return;
-            const actionText = shouldBlock ? "BLOCK" : "ALLOW";
-            if (!confirm(`Are you sure you want to ${actionText} access for device ${deviceId}?`)) return;
-            db.collection("devices").doc(deviceId).update({ isBlocked: shouldBlock })
-                .then(() => alert(`Device access ${shouldBlock ? "BLOCKED" : "ALLOWED"}!`));
-        }
-
-        function exportToCsv() {
-            if (rawVehicles.length === 0) return alert("No records to export.");
-            let csv = "Vehicle Plate,Location,Slot Number,Entry Time,Removal Time,Status,Notes,Owner Info\n";
-            rawVehicles.forEach(v => {
-                csv += `"${v.vehicleNumber || v.normalizedNumber}","${v.location || ''}","${v.slotNumber || ''}","${v.entryDateTime ? new Date(v.entryDateTime).toLocaleString() : ''}","${v.removalDateTime ? new Date(v.removalDateTime).toLocaleString() : ''}","${v.status || 'PENDING'}","${v.notes || ''}","${v.ownerInfo || ''}"\n`;
+        function exportContractorsToCsv() {
+            if (rawContractors.length === 0) return alert("No contractor records to export.");
+            let csv = "Company Name,No. of Workers,Work Description,Work Location,Focal Person,Contact Number,Time In,Time Out,Status,Entry Date\n";
+            rawContractors.forEach(c => {
+                csv += `"${c.companyName || ''}","${c.noOfWorkers || 1}","${c.workDescription || ''}","${c.workLocation || ''}","${c.focalPerson || ''}","${c.contactNumber || ''}","${c.timeIn ? new Date(c.timeIn).toLocaleString() : ''}","${c.timeOut ? new Date(c.timeOut).toLocaleString() : ''}","${c.status || 'ACTIVE ON SITE'}","${c.entryDateStr || ''}"\n`;
             });
             const blobObj = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
             const link = document.createElement("a");
             link.href = URL.createObjectURL(blobObj);
-            link.download = `SmartParking_Report_${Date.now()}.csv`;
+            link.download = `Contractors_Report_${Date.now()}.csv`;
             link.click();
         }
     </script>

@@ -8,6 +8,7 @@ import android.util.Base64
 import android.util.Log
 import com.example.smartparking.data.local.AppDatabase
 import com.example.smartparking.data.local.ImageStorageManager
+import com.example.smartparking.data.model.ContractorEntity
 import com.example.smartparking.data.model.ParkingSessionEntity
 import com.example.smartparking.data.model.VehicleEntity
 import com.example.smartparking.data.model.VehiclePhotoEntity
@@ -23,13 +24,18 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
 import java.io.ByteArrayOutputStream
 import java.io.File
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 object FirebaseSyncManager {
 
     private const val TAG = "FirebaseSyncManager"
     private const val COLLECTION_SESSIONS = "parking_sessions"
+    private const val COLLECTION_CONTRACTORS = "contractors"
 
     private var listenerRegistration: ListenerRegistration? = null
+    private var contractorListenerRegistration: ListenerRegistration? = null
 
     fun initialize(context: Context) {
         try {
@@ -54,10 +60,11 @@ object FirebaseSyncManager {
     }
 
     fun stopRealtimeListener() {
-        if (listenerRegistration != null) {
-            listenerRegistration?.remove()
-            listenerRegistration = null
-        }
+        listenerRegistration?.remove()
+        listenerRegistration = null
+
+        contractorListenerRegistration?.remove()
+        contractorListenerRegistration = null
     }
 
     suspend fun uploadPhotoToStorage(localFilePath: String): String? {
@@ -162,16 +169,70 @@ object FirebaseSyncManager {
         }
     }
 
-    private fun startRealtimeListener(context: Context) {
-        if (listenerRegistration != null) {
-            listenerRegistration?.remove()
-            listenerRegistration = null
+    suspend fun syncContractorToFirestore(
+        firestoreId: String = System.currentTimeMillis().toString(),
+        companyName: String,
+        noOfWorkers: Int,
+        workDescription: String,
+        workLocation: String,
+        focalPerson: String,
+        contactNumber: String,
+        timeIn: Long = System.currentTimeMillis(),
+        timeOut: Long? = null,
+        status: String = ContractorEntity.STATUS_ACTIVE,
+        entryDateStr: String = ""
+    ) {
+        try {
+            val firestore = FirebaseFirestore.getInstance()
+            val dateStr = entryDateStr.ifBlank { SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(Date(timeIn)) }
+
+            val data = hashMapOf(
+                "firestoreId" to firestoreId,
+                "companyName" to companyName,
+                "noOfWorkers" to noOfWorkers,
+                "workDescription" to workDescription,
+                "workLocation" to workLocation,
+                "focalPerson" to focalPerson,
+                "contactNumber" to contactNumber,
+                "timeIn" to timeIn,
+                "timeOut" to timeOut,
+                "status" to status,
+                "entryDateStr" to dateStr,
+                "lastUpdated" to System.currentTimeMillis()
+            )
+
+            firestore.collection(COLLECTION_CONTRACTORS)
+                .document(firestoreId)
+                .set(data)
+                .await()
+
+            Log.d(TAG, "Contractor synced to Firestore: $firestoreId")
+        } catch (e: Exception) {
+            Log.e(TAG, "Contractor sync failed", e)
         }
+    }
+
+    suspend fun deleteContractorFromFirestore(firestoreId: String) {
+        try {
+            val firestore = FirebaseFirestore.getInstance()
+            firestore.collection(COLLECTION_CONTRACTORS)
+                .document(firestoreId)
+                .delete()
+                .await()
+            Log.d(TAG, "Contractor deleted from Firestore: $firestoreId")
+        } catch (e: Exception) {
+            Log.e(TAG, "Contractor delete failed for $firestoreId", e)
+        }
+    }
+
+    private fun startRealtimeListener(context: Context) {
+        stopRealtimeListener()
 
         try {
             val firestore = FirebaseFirestore.getInstance()
             val db = AppDatabase.getInstance(context)
 
+            // 1. Parking Sessions Listener
             listenerRegistration = firestore.collection(COLLECTION_SESSIONS)
                 .addSnapshotListener { snapshots, e ->
                     if (e != null) {
@@ -223,7 +284,6 @@ object FirebaseSyncManager {
 
                                 val allSessions = sessionDao.getAllSessionsForVehicle(vehicleId)
                                 val activePendingSession = allSessions.firstOrNull { it.session.status == ParkingSessionEntity.STATUS_PENDING }
-                                val completedSession = allSessions.firstOrNull { it.session.status == ParkingSessionEntity.STATUS_COMPLETED }
 
                                 if (change.type == DocumentChange.Type.REMOVED) {
                                     allSessions.forEach { sessionDao.deleteSession(it.session.id) }
@@ -241,19 +301,7 @@ object FirebaseSyncManager {
                                         sessionDao.updateSession(updatedSession)
                                     }
                                 } else if (status == ParkingSessionEntity.STATUS_PENDING) {
-                                    if (completedSession != null) {
-                                        syncSessionToFirestore(
-                                            firestoreId = firestoreId,
-                                            rawVehicleNumber = displayVehicleNumber,
-                                            location = location,
-                                            slotNumber = slotNumber,
-                                            entryDateTime = entryDateTime,
-                                            status = ParkingSessionEntity.STATUS_COMPLETED,
-                                            notes = completedSession.session.notes.ifBlank { notes },
-                                            photoUrls = photoUrls,
-                                            ownerInfo = ownerInfo
-                                        )
-                                    } else if (activePendingSession == null) {
+                                    if (activePendingSession == null) {
                                         val newSession = ParkingSessionEntity(
                                             vehicleId = vehicleId,
                                             parkingLocation = location,
@@ -309,6 +357,59 @@ object FirebaseSyncManager {
                                         sessionDao.updateSession(updatedSession)
                                     }
                                 }
+                            }
+                        }
+                    }
+                }
+
+            // 2. Contractors Listener
+            contractorListenerRegistration = firestore.collection(COLLECTION_CONTRACTORS)
+                .addSnapshotListener { snapshots, e ->
+                    if (e != null) {
+                        Log.e(TAG, "Contractors listener error", e)
+                        return@addSnapshotListener
+                    }
+
+                    if (snapshots != null) {
+                        CoroutineScope(Dispatchers.IO).launch {
+                            val contractorDao = db.contractorDao()
+                            for (change in snapshots.documentChanges) {
+                                val doc = change.document
+                                val firestoreId = doc.id
+
+                                if (change.type == DocumentChange.Type.REMOVED) {
+                                    val existing = contractorDao.getContractorByFirestoreId(firestoreId)
+                                    if (existing != null) contractorDao.deleteContractor(existing.id)
+                                    continue
+                                }
+
+                                val companyName = doc.getString("companyName") ?: ""
+                                val noOfWorkers = doc.getLong("noOfWorkers")?.toInt() ?: 1
+                                val workDescription = doc.getString("workDescription") ?: ""
+                                val workLocation = doc.getString("workLocation") ?: ""
+                                val focalPerson = doc.getString("focalPerson") ?: ""
+                                val contactNumber = doc.getString("contactNumber") ?: ""
+                                val timeIn = doc.getLong("timeIn") ?: System.currentTimeMillis()
+                                val timeOut = doc.getLong("timeOut")
+                                val status = doc.getString("status") ?: ContractorEntity.STATUS_ACTIVE
+                                val entryDateStr = doc.getString("entryDateStr") ?: ""
+
+                                val existing = contractorDao.getContractorByFirestoreId(firestoreId)
+                                val contractor = ContractorEntity(
+                                    id = existing?.id ?: 0,
+                                    firestoreId = firestoreId,
+                                    companyName = companyName,
+                                    noOfWorkers = noOfWorkers,
+                                    workDescription = workDescription,
+                                    workLocation = workLocation,
+                                    focalPerson = focalPerson,
+                                    contactNumber = contactNumber,
+                                    timeIn = timeIn,
+                                    timeOut = timeOut,
+                                    status = status,
+                                    entryDateStr = entryDateStr
+                                )
+                                contractorDao.insertContractor(contractor)
                             }
                         }
                     }

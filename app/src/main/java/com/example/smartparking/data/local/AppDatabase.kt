@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
+import com.example.smartparking.data.model.ContractorEntity
 import com.example.smartparking.data.model.ParkingSessionEntity
 import com.example.smartparking.data.model.VehicleEntity
 import com.example.smartparking.data.model.VehiclePhotoEntity
@@ -12,9 +13,10 @@ import com.example.smartparking.data.model.VehiclePhotoEntity
     entities = [
         VehicleEntity::class,
         ParkingSessionEntity::class,
-        VehiclePhotoEntity::class
+        VehiclePhotoEntity::class,
+        ContractorEntity::class
     ],
-    version = 2,
+    version = 3,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -22,6 +24,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun vehicleDao(): VehicleDao
     abstract fun parkingSessionDao(): ParkingSessionDao
     abstract fun vehiclePhotoDao(): VehiclePhotoDao
+    abstract fun contractorDao(): ContractorDao
 
     companion object {
         @Volatile

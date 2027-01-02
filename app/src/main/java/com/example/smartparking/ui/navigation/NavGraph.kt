@@ -23,6 +23,7 @@ import com.example.smartparking.ui.screens.AddVehicleScreen
 import com.example.smartparking.ui.screens.BlockedAccessScreen
 import com.example.smartparking.ui.screens.CompletedScreen
 import com.example.smartparking.ui.screens.ConnectingToInternetScreen
+import com.example.smartparking.ui.screens.ContractorScreen
 import com.example.smartparking.ui.screens.HistoryScreen
 import com.example.smartparking.ui.screens.HomeScreen
 import com.example.smartparking.ui.screens.PendingScreen
@@ -72,6 +73,7 @@ fun SmartParkingNavGraph(
         currentRoute == null -> false
         currentRoute.startsWith(Screen.Splash.route) -> false
         currentRoute.startsWith(Screen.Scan.route) -> false
+        currentRoute.startsWith(Screen.Contractor.route) -> false
         else -> true
     }
 
@@ -79,6 +81,7 @@ fun SmartParkingNavGraph(
         currentRoute == null -> false
         currentRoute.startsWith(Screen.Splash.route) -> false
         currentRoute.startsWith(Screen.Scan.route) -> false
+        currentRoute.startsWith(Screen.Contractor.route) -> false
         else -> true
     }
 
@@ -135,6 +138,9 @@ fun SmartParkingNavGraph(
                     onNavigateToCompleted = { navController.navigate(Screen.Completed.route) },
                     onNavigateToDetail = { sessionId ->
                         navController.navigate(Screen.VehicleDetail.createRoute(sessionId))
+                    },
+                    onNavigateToContractor = {
+                        navController.navigate(Screen.Contractor.route)
                     }
                 )
             }
@@ -240,6 +246,15 @@ fun SmartParkingNavGraph(
                 VehicleDetailScreen(
                     sessionId = sessionId,
                     viewModel = viewModel,
+                    onNavigateBack = {
+                        navController.popBackStack()
+                    }
+                )
+            }
+
+            // CONTRACTORS MANAGEMENT SCREEN
+            composable(Screen.Contractor.route) {
+                ContractorScreen(
                     onNavigateBack = {
                         navController.popBackStack()
                     }

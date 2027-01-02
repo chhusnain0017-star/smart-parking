@@ -33,4 +33,5 @@ sealed class Screen(val route: String) {
         fun createRoute(sessionId: Long): String = "vehicle_detail/$sessionId"
     }
     object Settings : Screen("settings")
+    object Contractor : Screen("contractor")
 }

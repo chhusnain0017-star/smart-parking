@@ -66,3 +66,29 @@ data class VehiclePhotoEntity(
     val localImagePath: String,
     val createdAt: Long = System.currentTimeMillis()
 )
+
+@Entity(
+    tableName = "contractors",
+    indices = [Index("status"), Index("entryDateStr")]
+)
+data class ContractorEntity(
+    @PrimaryKey(autoGenerate = true)
+    val id: Long = 0,
+    val firestoreId: String = System.currentTimeMillis().toString(),
+    val companyName: String,
+    val noOfWorkers: Int,
+    val workDescription: String,
+    val workLocation: String,
+    val focalPerson: String,
+    val contactNumber: String,
+    val timeIn: Long = System.currentTimeMillis(),
+    val timeOut: Long? = null,
+    val status: String = STATUS_ACTIVE,
+    val entryDateStr: String = "",
+    val lastUpdated: Long = System.currentTimeMillis()
+) {
+    companion object {
+        const val STATUS_ACTIVE = "ACTIVE ON SITE"
+        const val STATUS_CHECKED_OUT = "CHECKED OUT"
+    }
+}
