@@ -90,6 +90,8 @@ fun ContractorScreen(
     var searchQuery by remember { mutableStateOf("") }
 
     // Form fields
+    val todayDate = remember { SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(Date()) }
+    var entryDate by remember { mutableStateOf(todayDate) }
     var companyName by remember { mutableStateOf("") }
     var noOfWorkers by remember { mutableStateOf("1") }
     var workDescription by remember { mutableStateOf("") }
@@ -100,7 +102,8 @@ fun ContractorScreen(
     val filteredContractors = contractors.filter { c ->
         c.companyName.contains(searchQuery, ignoreCase = true) ||
                 c.focalPerson.contains(searchQuery, ignoreCase = true) ||
-                c.workLocation.contains(searchQuery, ignoreCase = true)
+                c.workLocation.contains(searchQuery, ignoreCase = true) ||
+                c.entryDateStr.contains(searchQuery, ignoreCase = true)
     }
 
     val activeCount = contractors.count { it.status == ContractorEntity.STATUS_ACTIVE }
@@ -156,7 +159,7 @@ fun ContractorScreen(
                     value = searchQuery,
                     onValueChange = { searchQuery = it },
                     modifier = Modifier.fillMaxWidth(),
-                    placeholder = { Text("Search contractor, company, focal person...", color = Color.Gray, fontSize = 12.sp) },
+                    placeholder = { Text("Search contractor, company, date, location...", color = Color.Gray, fontSize = 12.sp) },
                     leadingIcon = { Icon(Icons.Default.Search, contentDescription = null, tint = Color.Gray) },
                     shape = RoundedCornerShape(16.dp),
                     colors = OutlinedTextFieldDefaults.colors(
@@ -188,6 +191,15 @@ fun ContractorScreen(
                                 fontSize = 15.sp
                             )
                             Spacer(modifier = Modifier.height(12.dp))
+
+                            // ENTRY DATE FIELD
+                            ContractorTextField(
+                                value = entryDate,
+                                onValueChange = { entryDate = it },
+                                label = "Entry Date (YYYY-MM-DD)",
+                                icon = Icons.Default.Event
+                            )
+                            Spacer(modifier = Modifier.height(8.dp))
 
                             ContractorTextField(
                                 value = companyName,
@@ -246,7 +258,7 @@ fun ContractorScreen(
                                         return@Button
                                     }
                                     val now = System.currentTimeMillis()
-                                    val dateStr = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(Date(now))
+                                    val finalDateStr = entryDate.trim().ifBlank { SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(Date(now)) }
                                     val workers = noOfWorkers.toIntOrNull() ?: 1
                                     val firestoreId = now.toString()
 
@@ -260,7 +272,7 @@ fun ContractorScreen(
                                         contactNumber = contactNumber.trim(),
                                         timeIn = now,
                                         status = ContractorEntity.STATUS_ACTIVE,
-                                        entryDateStr = dateStr
+                                        entryDateStr = finalDateStr
                                     )
 
                                     scope.launch(Dispatchers.IO) {
@@ -286,6 +298,7 @@ fun ContractorScreen(
                                     workLocation = ""
                                     focalPerson = ""
                                     contactNumber = ""
+                                    entryDate = todayDate
                                     showForm = false
                                 },
                                 modifier = Modifier.fillMaxWidth().height(48.dp),
@@ -387,8 +400,8 @@ fun ContractorCardItem(
     onCheckOut: () -> Unit
 ) {
     val isActive = contractor.status == ContractorEntity.STATUS_ACTIVE
-    val dateStr = remember(contractor.timeIn) {
-        SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).format(Date(contractor.timeIn))
+    val dateDisplay = remember(contractor.entryDateStr, contractor.timeIn) {
+        if (contractor.entryDateStr.isNotBlank()) contractor.entryDateStr else SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(Date(contractor.timeIn))
     }
     val timeInStr = remember(contractor.timeIn) {
         SimpleDateFormat("hh:mm:ss a", Locale.getDefault()).format(Date(contractor.timeIn))
@@ -464,44 +477,61 @@ fun ContractorCardItem(
                     .fillMaxWidth()
                     .background(Color(0xFF0B1329), RoundedCornerShape(16.dp))
                     .padding(12.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp)
+                verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 Text("📝 Work: ${contractor.workDescription}", fontSize = 11.sp, color = Color.White, fontWeight = FontWeight.Medium)
                 Text("👤 Focal Person: ${contractor.focalPerson} (${contractor.contactNumber})", fontSize = 11.sp, color = Color.White)
 
-                Spacer(modifier = Modifier.height(4.dp))
+                Spacer(modifier = Modifier.height(2.dp))
 
-                // DATE & TIME IN / TIME OUT HIGHLIGHTED ROWS
+                // PROMINENT ENTRY DATE & TIME IN / TIME OUT HIGHLIGHTED ROW
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Default.Event, contentDescription = null, tint = Color.Gray, modifier = Modifier.size(13.dp))
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text("Date: $dateStr", fontSize = 10.sp, color = Color.Gray, fontWeight = FontWeight.Bold)
+                    Surface(
+                        color = Color(0xFFF59E0B).copy(alpha = 0.15f),
+                        shape = RoundedCornerShape(8.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(Icons.Default.Event, contentDescription = null, tint = Color(0xFFF59E0B), modifier = Modifier.size(12.dp))
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Text("Date: $dateDisplay", fontSize = 10.sp, color = Color(0xFFF59E0B), fontWeight = FontWeight.ExtraBold)
+                        }
+                    }
+
+                    Surface(
+                        color = Color(0xFF0284C7).copy(alpha = 0.15f),
+                        shape = RoundedCornerShape(8.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(Icons.Default.Login, contentDescription = null, tint = Color(0xFF38BDF8), modifier = Modifier.size(12.dp))
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Text("In: $timeInStr", fontSize = 10.sp, color = Color(0xFF38BDF8), fontWeight = FontWeight.ExtraBold)
+                        }
                     }
                 }
 
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Default.Login, contentDescription = null, tint = Color(0xFF38BDF8), modifier = Modifier.size(13.dp))
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text("Time In: ", fontSize = 10.sp, color = Color.Gray)
-                        Text(timeInStr, fontSize = 10.sp, color = Color(0xFF38BDF8), fontWeight = FontWeight.Bold)
-                    }
-
-                    if (!isActive) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Default.Logout, contentDescription = null, tint = Color(0xFF10B981), modifier = Modifier.size(13.dp))
+                if (!isActive) {
+                    Surface(
+                        color = Color(0xFF10B981).copy(alpha = 0.15f),
+                        shape = RoundedCornerShape(8.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(Icons.Default.Logout, contentDescription = null, tint = Color(0xFF10B981), modifier = Modifier.size(12.dp))
                             Spacer(modifier = Modifier.width(4.dp))
-                            Text("Time Out: ", fontSize = 10.sp, color = Color.Gray)
-                            Text(timeOutStr, fontSize = 10.sp, color = Color(0xFF10B981), fontWeight = FontWeight.Bold)
+                            Text("Time Out: $timeOutStr", fontSize = 10.sp, color = Color(0xFF10B981), fontWeight = FontWeight.ExtraBold)
                         }
                     }
                 }
