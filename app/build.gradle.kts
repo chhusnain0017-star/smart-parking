@@ -34,9 +34,12 @@ android {
     }
 
     buildTypes {
+        debug {
+            signingConfig = signingConfigs.getByName("debug")
+        }
         release {
             isMinifyEnabled = false
-            signingConfig = signingConfigs.getByName("releaseConfig")
+            signingConfig = if (releaseStoreFile != null) signingConfigs.getByName("releaseConfig") else signingConfigs.getByName("debug")
         }
     }
 
