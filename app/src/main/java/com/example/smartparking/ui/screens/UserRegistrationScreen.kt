@@ -136,7 +136,7 @@ fun UserRegistrationScreen(
                         onValueChange = { sfId = it },
                         modifier = Modifier.fillMaxWidth(),
                         label = { Text("SF ID / Staff Employee ID", fontSize = 12.sp, color = Color.Gray) },
-                        placeholder = { Text("e.g. SF-1024", color = Color.Gray, fontSize = 12.sp) },
+                        placeholder = { Text("e.g. SF-123, 1024, or SF-12345", color = Color.Gray, fontSize = 12.sp) },
                         leadingIcon = { Icon(Icons.Default.Badge, contentDescription = null, tint = Color(0xFF0284C7)) },
                         singleLine = true,
                         shape = RoundedCornerShape(16.dp),
