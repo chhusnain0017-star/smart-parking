@@ -46,6 +46,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.smartparking.data.remote.CloudSyncManager
+import com.example.smartparking.ui.components.AccessDeniedDialog
 import com.example.smartparking.ui.components.ExpandableFabMenu
 import com.example.smartparking.ui.components.VehicleCard
 import com.example.smartparking.ui.theme.DangerRed
@@ -53,6 +54,7 @@ import com.example.smartparking.ui.theme.SuccessGreen
 import com.example.smartparking.ui.theme.WarningOrange
 import com.example.smartparking.ui.viewmodel.ParkingViewModel
 import com.example.smartparking.util.AppUpdateInfo
+import com.example.smartparking.util.DeviceManager
 import com.example.smartparking.util.NewUpdateDialog
 import com.example.smartparking.util.UpdateChecker
 
@@ -70,7 +72,11 @@ fun HomeScreen(
     val pendingList by viewModel.pendingSessions.collectAsState()
     val overdueThreshold by viewModel.overdueThresholdDays.collectAsState()
 
+    val allowParking by DeviceManager.allowParking.collectAsState()
+    val allowContractor by DeviceManager.allowContractor.collectAsState()
+
     var availableUpdateInfo by remember { mutableStateOf<AppUpdateInfo?>(null) }
+    var deniedModuleName by remember { mutableStateOf<String?>(null) }
 
     LaunchedEffect(Unit) {
         CloudSyncManager.forceSync(context)
@@ -94,7 +100,13 @@ fun HomeScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(18.dp))
-                        .clickable { onNavigateToScan() },
+                        .clickable {
+                            if (!allowParking) {
+                                deniedModuleName = "Parking Module"
+                            } else {
+                                onNavigateToScan()
+                            }
+                        },
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primary),
                     elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
                 ) {
@@ -143,7 +155,13 @@ fun HomeScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(18.dp))
-                        .clickable { onNavigateToContractor() },
+                        .clickable {
+                            if (!allowContractor) {
+                                deniedModuleName = "Contractor Module"
+                            } else {
+                                onNavigateToContractor()
+                            }
+                        },
                     colors = CardDefaults.cardColors(containerColor = Color(0xFF1E293B)),
                     elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
                 ) {
@@ -197,7 +215,13 @@ fun HomeScreen(
                         modifier = Modifier
                             .weight(1f)
                             .clip(RoundedCornerShape(16.dp))
-                            .clickable { onNavigateToPending() },
+                            .clickable {
+                                if (!allowParking) {
+                                    deniedModuleName = "Parking Module"
+                                } else {
+                                    onNavigateToPending()
+                                }
+                            },
                         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
                     ) {
@@ -251,7 +275,13 @@ fun HomeScreen(
                         modifier = Modifier
                             .weight(1f)
                             .clip(RoundedCornerShape(16.dp))
-                            .clickable { onNavigateToCompleted() },
+                            .clickable {
+                                if (!allowParking) {
+                                    deniedModuleName = "Parking Module"
+                                } else {
+                                    onNavigateToCompleted()
+                                }
+                            },
                         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
                     ) {
@@ -349,7 +379,13 @@ fun HomeScreen(
                         color = MaterialTheme.colorScheme.onSurface
                     )
 
-                    TextButton(onClick = onNavigateToPending) {
+                    TextButton(onClick = {
+                        if (!allowParking) {
+                            deniedModuleName = "Parking Module"
+                        } else {
+                            onNavigateToPending()
+                        }
+                    }) {
                         Text(text = "See All", color = MaterialTheme.colorScheme.primary)
                     }
                 }
@@ -380,9 +416,21 @@ fun HomeScreen(
                     VehicleCard(
                         fullSession = fullSession,
                         overdueThresholdDays = overdueThreshold,
-                        onRemoveClick = { viewModel.markVehicleAsCompleted(fullSession.session.id) },
+                        onRemoveClick = {
+                            if (!allowParking) {
+                                deniedModuleName = "Parking Module"
+                            } else {
+                                viewModel.markVehicleAsCompleted(fullSession.session.id)
+                            }
+                        },
                         onShareWhatsAppClick = { viewModel.shareSessionOnWhatsApp(context, fullSession) },
-                        onCardClick = { onNavigateToDetail(fullSession.session.id) }
+                        onCardClick = {
+                            if (!allowParking) {
+                                deniedModuleName = "Parking Module"
+                            } else {
+                                onNavigateToDetail(fullSession.session.id)
+                            }
+                        }
                     )
                 }
             }
@@ -395,10 +443,31 @@ fun HomeScreen(
                 .padding(16.dp)
         ) {
             ExpandableFabMenu(
-                onTakePhotoClick = onNavigateToScan,
-                onManualEntryClick = onNavigateToScan
+                onTakePhotoClick = {
+                    if (!allowParking) {
+                        deniedModuleName = "Parking Module"
+                    } else {
+                        onNavigateToScan()
+                    }
+                },
+                onManualEntryClick = {
+                    if (!allowParking) {
+                        deniedModuleName = "Parking Module"
+                    } else {
+                        onNavigateToScan()
+                    }
+                }
             )
         }
+    }
+
+    // Access Denied Dialog Modal
+    val deniedModule = deniedModuleName
+    if (deniedModule != null) {
+        AccessDeniedDialog(
+            moduleName = deniedModule,
+            onDismiss = { deniedModuleName = null }
+        )
     }
 
     // Auto In-App Update Dialog

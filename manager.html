@@ -357,7 +357,7 @@
                         <div class="flex flex-wrap items-center gap-2">
                             <!-- SUPER ADMIN MANAGE QUESTIONS BUTTON -->
                             <button id="manageQuestionsBtn" onclick="openQuestionsModal()" class="hidden bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold px-3.5 py-2 rounded-xl text-xs transition-all shadow-md flex items-center gap-1.5">
-                                <span>⚙️ Manage Form Questions</span>
+                                <i class="fa-solid fa-[#gear]"></i> ⚙️ Manage Form Questions
                             </button>
 
                             <input type="date" id="contractorDateFilter" onchange="renderContractorsTable()"
@@ -1313,7 +1313,9 @@
                 const model = (d.deviceModel || "").toLowerCase();
                 const id = (d.deviceId || "").toLowerCase();
                 const ver = (d.appVersion || "").toLowerCase();
-                return model.includes(query) || id.includes(query) || ver.includes(query);
+                const user = (d.userName || "").toLowerCase();
+                const staff = (d.staffId || "").toLowerCase();
+                return model.includes(query) || id.includes(query) || ver.includes(query) || user.includes(query) || staff.includes(query);
             });
 
             if (filteredDevices.length === 0) {
@@ -1328,11 +1330,15 @@
                     const isBlocked = d.isBlocked === true;
                     const allowParking = d.allowParking !== false;
                     const allowContractor = d.allowContractor !== false;
+                    const userStr = d.userName ? `${d.userName} (${d.staffId || 'SF-ID'})` : 'Unregistered Guard';
 
                     return `
                         <div class="bg-[#131c38] border border-slate-800 rounded-3xl p-4 shadow-xl space-y-2.5">
                             <div class="flex justify-between items-center">
-                                <span class="font-bold text-white text-xs"><i class="fa-solid fa-mobile text-indigo-400 mr-1.5"></i>${d.deviceModel || 'Android Device'}</span>
+                                <div>
+                                    <span class="font-bold text-white text-xs"><i class="fa-solid fa-mobile text-indigo-400 mr-1.5"></i>${d.deviceModel || 'Android Device'}</span>
+                                    <p class="text-xs font-extrabold text-emerald-400 pt-0.5"><i class="fa-solid fa-user-gear mr-1"></i>${userStr}</p>
+                                </div>
                                 <button onclick="openPermissionsModal('${d.deviceId}')" class="text-slate-400 hover:text-white p-1.5 bg-[#0b1329] border border-slate-800 rounded-xl text-xs font-bold flex items-center gap-1">
                                     <i class="fa-solid fa-ellipsis-vertical text-sm"></i>
                                 </button>
@@ -1353,10 +1359,16 @@
                     const isBlocked = d.isBlocked === true;
                     const allowParking = d.allowParking !== false;
                     const allowContractor = d.allowContractor !== false;
+                    const userStr = d.userName ? `${d.userName} (${d.staffId || 'SF-ID'})` : 'Unregistered Guard';
 
                     return `
                         <tr class="hover:bg-slate-800/70 border-b border-slate-800">
-                            <td class="px-4 py-3 font-bold text-white whitespace-nowrap"><i class="fa-solid fa-mobile text-indigo-400 mr-2"></i>${d.deviceModel || 'Android Device'}</td>
+                            <td class="px-4 py-3 font-bold text-white whitespace-nowrap">
+                                <div class="flex flex-col">
+                                    <span class="flex items-center gap-1.5"><i class="fa-solid fa-mobile text-indigo-400"></i> ${d.deviceModel || 'Android Device'}</span>
+                                    <span class="text-[11px] font-extrabold text-emerald-400 mt-0.5"><i class="fa-solid fa-user-gear mr-1"></i>${userStr}</span>
+                                </div>
+                            </td>
                             <td class="px-4 py-3 font-mono text-xs text-slate-400 whitespace-nowrap">${d.deviceId}</td>
                             <td class="px-4 py-3 whitespace-nowrap"><span class="bg-slate-800 text-slate-300 px-2.5 py-1 rounded-xl font-mono text-[11px]">v${d.appVersion || '1.18'}</span></td>
                             <td class="px-4 py-3 whitespace-nowrap">

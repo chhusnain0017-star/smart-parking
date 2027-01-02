@@ -17,6 +17,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.navArgument
+import com.example.smartparking.data.local.PreferencesManager
 import com.example.smartparking.ui.components.AppTopBar
 import com.example.smartparking.ui.components.BottomNavBar
 import com.example.smartparking.ui.screens.AddVehicleScreen
@@ -30,6 +31,7 @@ import com.example.smartparking.ui.screens.PendingScreen
 import com.example.smartparking.ui.screens.ScanScreen
 import com.example.smartparking.ui.screens.SettingsScreen
 import com.example.smartparking.ui.screens.SplashScreen
+import com.example.smartparking.ui.screens.UserRegistrationScreen
 import com.example.smartparking.ui.screens.VehicleDetailScreen
 import com.example.smartparking.ui.viewmodel.ParkingViewModel
 import com.example.smartparking.util.DeviceManager
@@ -41,6 +43,9 @@ fun SmartParkingNavGraph(
     viewModel: ParkingViewModel
 ) {
     val context = LocalContext.current
+    val prefs = remember { PreferencesManager(context) }
+    var isUserRegistered by remember { mutableStateOf(prefs.isUserRegistered) }
+
     var isNetworkConnected by remember { mutableStateOf(NetworkObserver.isOnline(context)) }
     val isDeviceBlocked by DeviceManager.isDeviceBlocked.collectAsState()
 
@@ -52,6 +57,15 @@ fun SmartParkingNavGraph(
 
     if (isDeviceBlocked) {
         BlockedAccessScreen()
+        return
+    }
+
+    if (!isUserRegistered) {
+        UserRegistrationScreen(
+            onRegistrationComplete = {
+                isUserRegistered = true
+            }
+        )
         return
     }
 
